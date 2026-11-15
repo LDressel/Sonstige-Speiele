@@ -1,0 +1,26 @@
+{
+  "_info": "Alle Sprechtexte des Spiels. Die MP3s in ton/ werden daraus erzeugt (siehe werkzeuge/sprache/LIESMICH.md). 'Belle' steht hier gleich so da, wie es gesprochen wird: 'Bell'. Helena spricht mit etwas höherer Stimme (Abschnitt 'stimmen').",
+  "erzaehler": {
+    "intro": "Hallo! Schau mal, das ist Bell. Helena wünscht sich bunte Herbstblätter. Hilf Bell, im Wald ganz viele Blätter zu sammeln!",
+    "los": "Halt den Pfeil nach rechts gedrückt. Dann läuft Bell in den Wald.",
+    "blatt1": "Ein Blatt! Sammle noch mehr.",
+    "baum": "Ein Baum! Halt den Pfeil nach oben gedrückt, dann klettert Bell hinauf. Mit dem Pfeil nach unten klettert sie wieder runter.",
+    "ast": "Super geklettert! Auf dem Ast kannst du nach links und rechts laufen.",
+    "mehr": "Oben in den Bäumen hängen noch mehr Blätter. Kletter hinauf!",
+    "genug": "Juhu, jetzt hast du genug Blätter! Geh mit Bell nach Hause zu Helena. Die Pfoten zeigen dir den Weg.",
+    "runter": "Halt den Pfeil nach unten gedrückt, dann klettert Bell vom Baum.",
+    "heim": "Halt den Pfeil nach links gedrückt. Da geht es nach Hause.",
+    "sortieren": "Wir sind zu Hause! Jetzt ordnen wir die Blätter. Zieh jedes Blatt mit dem Finger in den Korb mit der gleichen Farbe.",
+    "lob1": "Richtig!",
+    "lob2": "Super!",
+    "lob3": "Toll gemacht!",
+    "lob4": "Prima, das passt!",
+    "lob5": "Genau!",
+    "falsch": "Hoppla, das ist eine andere Farbe. Probier einen anderen Korb!",
+    "fertig": "Alle Blätter sind sortiert. Wunderbar! Jetzt bringt Bell die Blätter zu Helena.",
+    "ende": "Das hast du ganz toll gemacht! Helena freut sich riesig über die bunten Blätter. Willst du nochmal spielen?"
+  },
+  "stimmen": {
+    "helena_danke": { "text": "Oh, danke, Bell! Die Blätter sind ja wunderschön!", "hoehe": 1.3 }
+  }
+}

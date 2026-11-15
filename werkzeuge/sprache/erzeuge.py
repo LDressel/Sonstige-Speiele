@@ -51,6 +51,8 @@ def liste(texte):
             out[f'kommt_{tier}'] = (d['kommt'], 1.0, 1.0)
         for k, t in texte.get('tiersaetze', {}).items():
             out[f'{tier}_{k}'] = (t, d.get('hoehe', 1.0), d.get('tempo', 1.0))
+    for k, d in texte.get('stimmen', {}).items():  # einzelne Sätze mit eigener Stimmhöhe
+        out[k] = (d['text'], d.get('hoehe', 1.0), d.get('tempo', 1.0))
     return out
 
 

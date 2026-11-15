@@ -126,6 +126,33 @@ Deko für die Praxis (`DEKO` in `tierarzt/index.html`). Gekaufte Sachen lassen s
 - Auf dem Titelbild setzt der kleine Pfeil-Knopf oben rechts das Spiel zurück: 3 Sekunden gedrückt halten, dann eine
   kleine Rechenaufgabe lösen (Eltern-Sperre). Der alte Spielstand wird vorher noch einmal gesichert.
 
+## Belle sammelt Herbstblätter (`blaetter/`)
+
+Das vierte Spiel, für Helena (5): Die Katze **Belle** sammelt im Herbstwald bunte Blätter für **Helena**.
+Ganz ohne Lesen, ohne Zeitdruck und ohne Verlieren.
+
+**Spielen:** `https://ldressel.github.io/Sonstige-Speiele/blaetter/`
+
+### Ablauf
+1. Zu Hause: Die Stimme erklärt die Aufgabe, Helena winkt an der Tür.
+2. Mit den Pfeil-Knöpfen nach rechts in den Wald laufen. Blätter auf dem Boden und in den Bäumen werden eingesammelt,
+   sobald Belle sie berührt. Oben füllt sich die Blätter-Leiste (10 Plätze).
+3. Am Baumstamm „hoch“ halten: Belle klettert. Auf den Ästen nach links/rechts laufen, „runter“ klettert wieder herunter
+   (vom Ast aus läuft Belle dabei erst von selbst zum Stamm).
+4. Bei 10 Blättern: Pfotenspuren und ein großer Pfeil zeigen den Weg nach Hause.
+5. Zu Hause die Blätter mit dem Finger in die Körbe mit der gleichen Farbe ziehen (rot, orange, gelb, braun).
+   Falscher Korb: das Blatt hüpft zurück. Nach längerem Warten zeigt eine Hand, wie es geht.
+6. Belle bringt den Korb zu Helena, die Blätter wirbeln, danach „Nochmal spielen“ oder „Zurück zum Hub“.
+
+### Für Eltern
+- Steuerung: vier große Pfeil-Knöpfe (links/rechts unten links, hoch/runter unten rechts). Belle bewegt sich nur,
+  solange ein Knopf gehalten wird; mehrere Finger gleichzeitig gehen (z. B. rechts + hoch).
+- Der leuchtende Ring zeigt, welchen Knopf man gerade braucht.
+- Stimme aus fertigen Sprachdateien (`blaetter/ton/`, aus `blaetter/texte.json`). Der Lautsprecher-Knopf oben rechts
+  wiederholt die letzte Anweisung, nach längerem Warten kommt sie von selbst. Das Haus oben links pausiert
+  (dort geht es auch zurück zur Übersicht).
+- Kein Spielstand, keine Werbung, keine Daten werden gesendet. Läuft nach dem ersten Öffnen auch offline.
+
 ## Sprachdateien erzeugen (`werkzeuge/sprache/`)
 
 Alle Sprechtexte stehen in der `texte.json` des jeweiligen Spiels. Daraus macht `erzeuge.py` MP3s

@@ -2,7 +2,8 @@
 
 Die Stimme wird komplett offline erzeugt: Piper (Sprachmodell „thorsten-medium“) spricht den Text,
 danach rechnet `stimme_b.py` daraus eine freundliche Frauenstimme („Stimme B“). Tierstimmen sind dieselbe
-Stimme, nur höher oder tiefer (`hoehe` in der `texte.json`).
+Stimme, nur höher oder tiefer (`hoehe` in der `texte.json`). Einzelne Sätze mit eigener Stimmhöhe
+(z. B. ein Kind) kommen in den Abschnitt `stimmen`: `"name": { "text": "…", "hoehe": 1.3 }`.
 
 ## Einmalig einrichten
 ```
