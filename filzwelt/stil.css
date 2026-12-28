@@ -1,0 +1,31 @@
+/* --e = ein logischer Bühnenpunkt (Bühne 1600 x 1200), wird in kern.js gesetzt */
+:root{--e:.64px;--papier:#fff8ee;--naht:#e3b3a8;--braun:#6b4336}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;background:#e9cdbf;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+img{pointer-events:none;-webkit-user-drag:none}
+#hud{position:absolute;inset:0;pointer-events:none;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,sans-serif}
+#hud[hidden]{display:none}
+.schild{position:absolute;top:max(calc(34*var(--e)),env(safe-area-inset-top));height:calc(96*var(--e));min-width:calc(164*var(--e));padding:0 calc(34*var(--e)) 0 calc(18*var(--e));display:flex;align-items:center;justify-content:center;gap:calc(14*var(--e));background:var(--papier);border-radius:calc(48*var(--e));box-shadow:0 calc(6*var(--e)) calc(16*var(--e)) rgba(94,56,40,.28)}
+.schild::after,.knopf::after{content:"";position:absolute;inset:calc(7*var(--e));border:calc(3*var(--e)) dashed var(--naht);border-radius:inherit;pointer-events:none}
+.schild img{width:calc(66*var(--e));height:calc(66*var(--e))}
+.schild b{font-size:calc(50*var(--e));line-height:1;font-weight:800;color:var(--braun)}
+#muenzen{left:max(calc(40*var(--e)),env(safe-area-inset-left))}
+#schluessel{right:max(calc(40*var(--e)),env(safe-area-inset-right))}
+#leiste{position:absolute;left:0;right:0;bottom:max(calc(26*var(--e)),env(safe-area-inset-bottom));display:flex;justify-content:center;gap:calc(26*var(--e))}
+.knopf{position:relative;width:calc(136*var(--e));height:calc(136*var(--e));padding:0;border:0;border-radius:50%;background:var(--papier);box-shadow:0 calc(6*var(--e)) calc(16*var(--e)) rgba(94,56,40,.3);pointer-events:auto;touch-action:none;display:grid;place-items:center}
+.knopf img{width:calc(98*var(--e));height:calc(98*var(--e))}
+.knopf.an{background:#fbdc9c}.knopf.an::after{border-color:#d79a4c}
+.knopf.wackel,.schild.wackel{animation:wackel .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes wackel{0%{transform:scale(1)}25%{transform:scale(.88) rotate(-5deg)}55%{transform:scale(1.08) rotate(4deg)}100%{transform:none}}
+#start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,240,226,.12);transition:opacity .5s}
+#start.weg{opacity:0;pointer-events:none}
+#eltern{position:absolute;right:max(calc(36*var(--e)),env(safe-area-inset-right));bottom:max(calc(36*var(--e)),env(safe-area-inset-bottom));width:calc(100*var(--e));height:calc(100*var(--e));padding:0;border:0;border-radius:50%;background:var(--papier);opacity:.75;touch-action:none}
+#eltern svg{width:100%;height:100%;fill:none;stroke:#b98a7c;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+#eltern circle{stroke:#e58a99;stroke-dasharray:277;stroke-dashoffset:277;transform:rotate(-90deg);transform-origin:50% 50%}
+#eltern.haelt{opacity:1}#eltern.haelt circle{transition:stroke-dashoffset 3s linear;stroke-dashoffset:0}
+#los{position:relative;width:calc(236*var(--e));height:calc(236*var(--e));margin-top:calc(860*var(--e));border:0;border-radius:50%;background:var(--papier);box-shadow:0 calc(10*var(--e)) calc(30*var(--e)) rgba(94,56,40,.35);animation:atmen 2.4s ease-in-out infinite;touch-action:none}
+#los::after{content:"";position:absolute;inset:calc(12*var(--e));border:calc(4*var(--e)) dashed var(--naht);border-radius:50%}
+#los svg{width:62%;fill:#e58a99}
+#los[disabled]{opacity:.45}
+@keyframes atmen{50%{transform:scale(1.06)}}

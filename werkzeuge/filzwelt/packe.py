@@ -1,0 +1,44 @@
+"""Macht aus roh/*.png die WebP-Bilder des Spiels und bilder.json (Name -> Atlas, Ausschnitt, Lage).
+Aufruf: python packe.py"""
+import json,glob,os
+import numpy as np
+from PIL import Image
+H=os.path.dirname(os.path.abspath(__file__));R=H+'/roh/';Z=H+'/../../filzwelt/bilder/';os.makedirs(Z,exist_ok=True);T={}
+RAEUME='kueche bad wohnzimmer esszimmer katzenzimmer dachboden ankleide'.split();da=lambda n:os.path.exists(R+n+'.png')
+def lies(n):return Image.open(R+n+'.png').convert('RGBA'),json.load(open(R+n+'.json'))
+def zu(a,m):
+    al=np.array(a)[...,3]>5;ys=np.where(al.any(1))[0];xs=np.where(al.any(0))[0];b=(int(xs[0]),int(ys[0]),int(xs[-1])+1,int(ys[-1])+1);return a.crop(b),dict(m,x=m['x']+b[0]/m['k'],y=m['y']+b[1]/m['k'])
+def eintrag(n,at,x,y,a,m):T[n]=[at,x,y,a.width,a.height,round(m['x'],2),round(m['y'],2),round(a.width/m['k'],2),round(a.height/m['k'],2)]
+def kleiner(a,m,f):return (a,m) if f==1 else (a.resize((max(1,round(a.width*f)),max(1,round(a.height*f))),Image.LANCZOS),dict(m,k=m['k']*f))
+def atlas(name,liste,q=84,breite=2048,f=1):
+    L=sorted([(n,*kleiner(a,m,f)) for n,a,m in liste],key=lambda t:-t[1].height);x=y=h=0;pos=[];breite=min(breite,max(max(a.width for _,a,_ in L)+3,breite))
+    for n,a,m in L:
+        if x+a.width+3>breite:x=0;y+=h;h=0
+        pos.append((x,y));x+=a.width+3;h=max(h,a.height+3)
+    im=Image.new('RGBA',(breite,y+h))
+    for (n,a,m),(x,y) in zip(L,pos):im.paste(a,(x,y));eintrag(n,name,x,y,a,m)
+    im.save(Z+name+'.webp',quality=q,alpha_quality=90,method=6);print(name,im.size,os.path.getsize(Z+name+'.webp')//1024,'KB')
+def flaeche(n,q=78,deckend=False,grund='#b08a60'):
+    if not da(n):return print('FEHLT',n)
+    a,m=zu(*lies(n));a=Image.alpha_composite(Image.new('RGBA',a.size,grund),a).convert('RGB') if deckend else a;a.save(Z+n+'.webp',quality=q,alpha_quality=88,method=6);eintrag(n,n,0,0,a,m);print(n,a.size,os.path.getsize(Z+n+'.webp')//1024,'KB')
+namen=lambda p:sorted(os.path.basename(f)[:-4] for f in glob.glob(R+p+'*.png'));stuecke=lambda L:[(n,*zu(*lies(n))) for n in L]
+for n in('wand','boden','mitte','vorne'):flaeche('zimmer_'+n,80,n=='wand')
+for r in RAEUME:
+    for n in('wand','boden','vorne'):flaeche(f'{r}_{n}',78,n=='wand')
+    atlas(r+'_dinge',stuecke(namen(r+'_d_')))
+flaeche('haus_himmel',74,True,'#cfe3ea');flaeche('haus_wiese',76);flaeche('haus_rahmen',82);atlas('haus_dinge',stuecke(namen('haus_d_')))
+flaeche('zauber_himmel',76,True,'#8d7fc0');flaeche('zauber_wiese',76);kl=[n for n in namen('zauber_d_p_')];atlas('zauber_dinge',stuecke([n for n in namen('zauber_d_') if n not in kl]));atlas('zauber_klein',stuecke(kl),breite=512)
+gross=('zimmer_wand','zimmer_boden','zimmer_mitte','zimmer_vorne','zimmer_probe');P3=('zimmer_p_herz','zimmer_p_stern','zimmer_p_punkt')
+atlas('zimmer_dinge',stuecke([n for n in namen('zimmer_') if n not in gross+P3]));atlas('zimmer_klein',stuecke(P3),breite=512)
+for w in('helena','lewin','lotte'):atlas(w,stuecke([n for n in namen(w+'_') if not any(n.endswith(e) for e in('_kleid','_aermel','_schuh_l','_schuh_r'))]))
+atlas('tiger',stuecke(namen('tiger_')));atlas('kleidung',stuecke(namen('k_')))
+# kleine Zimmerbilder für das offene Haus: Ausschnitt im Seitenverhältnis der Fenster
+hp=json.load(open(R+'haus_punkte.json'));L=[]
+for r in RAEUME+['kinderzimmer']:
+    a,m=lies(r+'_haus');k=m['k'];_,_,w,h=hp['zimmer_'+r];hh=1080 if r!='dachboden' else 1000;ww=min(1960,hh*w/h);x0=(2000-ww)/2;y0=25 if r!='dachboden' else 60;c=a.crop([round(q*k) for q in(x0,y0,x0+ww,y0+hh)]);L.append(('mini_'+r,c,{'x':x0-200,'y':y0-25,'k':k}))
+atlas('haus_mini',L,80,2048)
+V=H+'/../../filzwelt_vorlage/sprites/'
+for n in('coin','key','house','dress','cat','cone','unicorn','sunflower'):
+    a,_=zu(Image.open(V+n+'.png').convert('RGBA'),{'x':0,'y':0,'k':1});a.thumbnail((190,190),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_'+n+'.webp',quality=88,method=6)
+P={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(R+'*_gelenke.json')+glob.glob(R+'*_punkte.json')}
+json.dump({'bilder':T,'punkte':P},open(Z+'bilder.json','w'),separators=(',',':'));print('gesamt',sum(os.path.getsize(f) for f in glob.glob(Z+'*'))//1024,'KB')

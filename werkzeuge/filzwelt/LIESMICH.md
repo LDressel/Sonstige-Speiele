@@ -1,0 +1,37 @@
+# Bilder für „Helenas Filzwelt“ erzeugen
+
+Alle Grafiken werden mit Blender (`bpy`) vorgerendert. `lib.py` und `assets.py` stammen aus der Vorlage
+(`filzwelt_vorlage/blender/`) und sind hier um Einzelteile, Gesichter und Ebenen erweitert.
+
+## Einmalig einrichten (Python 3.13)
+```
+python3.13 -m venv ~/.venvs/filzwelt && source ~/.venvs/filzwelt/bin/activate
+pip install bpy scikit-image scipy pillow
+```
+
+## Rendern (in diesem Ordner)
+```
+K=1.6 python puppen.py helena vorn     # Puppe in Einzelteilen, von vorn
+K=1.6 python puppen.py helena seite    # dieselben Teile fürs Laufen (nach links wird gespiegelt)
+K=1.6 python tiere.py tiger
+python zimmer.py probe                 # ganzes Zimmer als ein Bild, zum Beurteilen
+python zimmer.py alles                 # alle Ebenen und Dinge einzeln
+python zimmer.py 'schrank,tuer*'       # nur bestimmte
+python raeume.py kueche probe          # ebenso bad wohnzimmer esszimmer katzenzimmer dachboden ankleide
+python raeume.py kueche alles          # oder 'wand,d_*'; danach: haus (kleines Bild fürs Haus) und punkte
+python kleider.py alles                # Kleidung, passt allen drei Puppen; auch einzeln: kleid_bunt
+python haus.py haus alles              # offenes Haus; 'haus.py zauber alles' = Zauberwerkstatt
+python packe.py                        # roh/*.png -> filzwelt/bilder/*.webp und bilder.json
+```
+- `K` = Bildpunkte je Bühnenpunkt, `N` = Qualität (Vorschau: `K=.8 N=16`).
+- Immer nur **einen** Lauf gleichzeitig starten, sonst reicht der Grafikspeicher (16 GB) nicht.
+- Danach in `filzwelt/sw.js` die Zahl bei `CACHE` erhöhen.
+
+## Wo ändere ich was?
+- Aussehen von Helena, Lewin und Lotte: `PUPPEN` in `puppen.py`
+- Katzen: `KATZEN` in `tiere.py`
+- Zimmer: `zimmer.py`, je Gegenstand eine Funktion
+- Andere Zimmer: Einrichtung in `raeume.py`, Gegenstände in `dinge.py`, Verhalten beim Antippen in `filzwelt/daten/raeume.js`
+- Kleidung: `STUECKE` in `kleider.py` und `filzwelt/daten/kleidung.js`
+- Formen und Verwandlungen der Zauberwerkstatt: `filzwelt/daten/formen.js`
+- Kinderzimmer (Tippflächen, Startplätze, Hinweise): `filzwelt/daten/kinderzimmer.js`

@@ -30,3 +30,9 @@ Wörter, die falsch ausgesprochen werden, in `erzeuge.py` bei `AUSSPRACHE` eintr
 ## Hinweis zu Piper 1.8
 Liegt das Werkzeug in einem sehr langen Ordnerpfad, findet Piper seine Sprachdaten nicht („phontab: No such file“).
 Dann das Werkzeug in einen kurzen Ordner legen oder in `piper/phonemize_espeak.py` `ESPEAK_DATA_DIR` auf einen kurzen Verweis setzen.
+
+## Neue Stimme für „Helenas Filzwelt“ (`erzeuge_ki.py`)
+Die Filzwelt nutzt eine andere, natürlichere Frauenstimme (Qwen3-TTS, Apache 2.0, läuft lokal auf Macs mit Apple-Chip).
+Einrichten und Aufruf stehen oben in `erzeuge_ki.py`. **Für die Filzwelt nicht `erzeuge.py` benutzen**, das würde die alte Stimme zurückholen.
+Klangvorlage: `stimme_filzwelt.wav`. Falsch gesprochene Wörter dort bei `AUSSPRACHE` eintragen.
+Einen Satz neu sprechen: `python werkzeuge/sprache/erzeuge_ki.py filzwelt hallo`

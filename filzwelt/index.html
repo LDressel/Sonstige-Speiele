@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Filzwelt">
+<meta name="theme-color" content="#EBCFC2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="stil.css">
+<title>Helenas Filzwelt</title>
+</head>
+<body>
+<canvas id="buehne"></canvas>
+<div id="hud" hidden>
+  <div class="schild" id="muenzen"><img src="bilder/knopf_coin.webp" alt=""><b>0</b></div>
+  <div class="schild" id="schluessel"><img src="bilder/knopf_key.webp" alt=""><b>0</b></div>
+  <nav id="leiste"></nav>
+</div>
+<div id="start"><button id="eltern" aria-label="Eltern: 3 Sekunden halten für Neustart"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><path d="M32 38a21 21 0 1 1-3 20M32 22v17h17"/></svg></button><button id="los" aria-label="Start"><svg viewBox="0 0 100 100"><path d="M34 24 Q34 16 41 20 L78 44 Q85 50 78 56 L41 80 Q34 84 34 76Z"/></svg></button></div>
+<script type="module" src="js/spiel.js"></script>
+</body>
+</html>
