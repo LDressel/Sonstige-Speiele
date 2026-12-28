@@ -9,7 +9,7 @@ export function streue(art, x, y, n = 6, { v = 170, hoch = 120, g = 260, gross =
 }
 /** Ein einzelnes Teilchen mit fester Richtung: Dampf, Tropfen, Noten, Blasen. */
 export function steige(art, x, y) {
-  const o = { dampf: [18, -85, -8, 1.9, 1], blase: [30, -70, -10, 2.3, .8], tropfen: [14, 130, 520, .75, .8], note: [45, -110, 0, 2, 1], funke: [40, -120, 10, 1, .8], stern: [30, -80, 0, 1.6, .5], herz: [30, -80, 0, 1.6, .6] }[art];
+  const o = { dampf: [18, -85, -8, 1.9, 1], blase: [30, -70, -10, 2.3, .8], tropfen: [14, 130, 520, .75, .8], note: [45, -110, 0, 2, 1], funke: [40, -120, 10, 1, .8], stern: [30, -80, 0, 1.6, .5], herz: [30, -80, 0, 1.6, .6], punkt: [40, -90, 60, 1.2, .5] }[art] || [30, -80, 0, 1.6, .6];
   teilchen.push({ art, x, y, vx: zufall(-o[0], o[0]), vy: o[1], g: o[2], w: 0, vw: art === 'tropfen' ? 0 : zufall(-.7, .7), s: zufall(.6, 1.1) * o[4], t: 0, d: o[3] * zufall(.8, 1.2) });
 }
 export function maleTeilchen(dt) {

@@ -1,6 +1,7 @@
 // Übersicht: das offene Puppenhaus. Ein Zimmer antippen = hineinzoomen.
 import { ctx, male, lage, gibt, PUNKTE, klang, sage, stand, speichere, B, H } from './kern.js';
 import { Feder } from './figuren.js';
+import { woIst, setzeWo, IMHAUS } from './wo.js';
 import { streue, steige, maleTeilchen, mitFeder, zufall, glatt, gibMuenzen, verdiene } from './effekte.js';
 
 export function baueHaus(welt) {
@@ -13,7 +14,8 @@ export function baueHaus(welt) {
   for (const n in D) { const b = pre + n + (n === 'post' ? '_0' : ''), l = lage(b); ding[n] = { n, l, f: new Feder(0, 150, 6), h: 0, vh: 0, z: 0, dreh: 0, vd: 0, y: P[n === 'post' ? 'post_0' : n][2], ort: [l.x + l.w / 2, l.y + l.h / 2] }; }
   const fl = lage(pre + 'fluegel'), nabe = [fl.x + fl.w / 2, fl.y + fl.h / 2];
   const rechteck = n => P['zimmer_' + n];
-  const puppen = { helena: () => stand.ort, lotte: () => 'kueche', lewin: () => 'wohnzimmer' };
+  const puppen = { helena: () => zimmer.includes(stand.ort) ? stand.ort : 'kinderzimmer', lotte: () => woIst('lotte'), lewin: () => woIst('lewin') };
+  let traegt = null; const kisten = [];                                        // traegt: { wer, x, y, ziel }
   const haus = {
     name: 'haus', eigen: true, klopf: n => { geklopft = n; klopfT = .5; },
     /** Kamerafahrt: rein=true zoomt ins Zimmer, sonst heraus. */
@@ -29,18 +31,34 @@ export function baueHaus(welt) {
     },
     male(dt) {
       const [kx, ky, ks] = haus.kamera(), wo = f => { ctx.save(); ctx.translate(B / 2, H / 2); const s = 1 + (ks - 1) * f; ctx.scale(s, s); ctx.translate(-B / 2 - (kx - B / 2) * f, -H / 2 - (ky - H / 2) * f); };
-      wo(.5); male('haus_himmel'); maleDing('sonne'); for (const [n, v] of [['wolke', 1], ['wolke2', -1]]) { ctx.save(); ctx.translate(Math.sin(zeit * .11 * v) * 60, 0); maleDing(n); ctx.restore(); }
+      kisten.length = 0; wo(.5); male('haus_himmel'); maleDing('sonne'); for (const [n, v] of [['wolke', 1], ['wolke2', -1]]) { ctx.save(); ctx.translate(Math.sin(zeit * .11 * v) * 60, 0); maleDing(n); ctx.restore(); }
       if (bogen > 0) { const l = lage(pre + 'regenbogen'); ctx.save(); ctx.globalAlpha = Math.min(1, bogen, (7 - bogen)); ctx.translate(800, 560); ctx.scale(1100 / l.w, 760 / l.h); ctx.translate(-l.x - l.w / 2, -l.y - l.h); male(pre + 'regenbogen'); ctx.restore(); } ctx.restore();
       wo(1); male('haus_wiese'); maleDing('baum'); maleDing('baum2');
       ctx.save(); for (const n of zimmer) {
         const [x, y, w, h] = rechteck(n); ctx.save(); ctx.beginPath(); if (n === 'dachboden') P._dach.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); else ctx.rect(x - 3, y - 3, w + 6, h + 6); ctx.clip();
         const l = lage('mini_' + n), s = Math.max((w + 6) / l.w, (h + 6) / l.h); ctx.translate(x + w / 2, y + h / 2); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h / 2); male('mini_' + n);
-        for (const p of welt.puppen) if (puppen[p.wer]() === n) { ctx.save(); const m = .62, q = { x: p.x, y: p.y, s: p.sicht, d: p.dreh }; Object.assign(p, { x: p.wer === 'helena' ? 760 : 960, y: 1010, sicht: 'vorn', dreh: 1 }); p.male(); Object.assign(p, { x: q.x, y: q.y, sicht: q.s, dreh: q.d }); ctx.restore(); }
-        ctx.restore(); if (n === geklopft && klopfT > 0) { ctx.fillStyle = `rgba(255,236,180,${klopfT * .8})`; ctx.fillRect(x, y, w, h); }
+        const pos = (px, py) => [x + w / 2 + s * (px - l.x - l.w / 2), y + h / 2 + s * (py - l.y - l.h / 2)];
+        const da = welt.puppen.filter(p => puppen[p.wer]() === n && traegt?.wer !== p.wer), plz = da.length === 3 ? [600, 830, 1060] : [760, 1010];
+        for (const p of da) { const px = plz[da.indexOf(p)]; { const [a, b] = pos(px, 1010); kisten.push({ wer: p.wer, x: a, y: b - 230 * s, r: Math.max(44, 210 * s) }); } ctx.save(); const m = .62, q = { x: p.x, y: p.y, s: p.sicht, d: p.dreh }; const v = { an: p.an, platz: p.platz, hand: p.hand }; Object.assign(p, { x: px, y: 1010, sicht: 'vorn', dreh: 1, an: null, platz: null }); p.male(); welt.wuensche.maleBlase(p, 1.25); Object.assign(p, { x: q.x, y: q.y, sicht: q.s, dreh: q.d, ...v }); ctx.restore(); }
+        stand.katzen.filter(k => welt.katzenOrt[k] === n && traegt?.wer !== k).forEach((k, i) => { const kx = [400, 1290, 560, 1160, 270, 1410][i % 6]; { const [a, b] = pos(kx, 1015); kisten.push({ wer: k, katze: true, x: a, y: b - 90 * s, r: Math.max(38, 110 * s) }); } ctx.save(); ctx.translate(kx, 1015 - Math.max(0, Math.sin(zeit * 1.7 + i * 2 + x)) * 14); ctx.scale(1.15, 1.15); male('ganz_' + k); ctx.restore(); });
+        ctx.restore(); if (traegt && traegt.ziel === n) { ctx.fillStyle = `rgba(255,232,170,${.42 + Math.sin(zeit * 6) * .12})`; ctx.fillRect(x, y, w, h); } if (n === geklopft && klopfT > 0) { ctx.fillStyle = `rgba(255,236,180,${klopfT * .8})`; ctx.fillRect(x, y, w, h); }
       } ctx.restore();
       male('haus_rahmen'); for (const o of Object.values(ding).filter(o => !['sonne', 'wolke', 'wolke2', 'baum', 'baum2'].includes(o.n)).sort((a, b) => a.y - b.y)) maleDing(o.n);
       const fx = falter.x + Math.sin(falter.t * .7) * 170, fy = falter.y + Math.sin(falter.t * 1.3) * 28 - (falter.flucht > 0 ? Math.sin(falter.flucht / 2 * Math.PI) * 220 : 0); falter.ort = [fx, fy]; ctx.save(); ctx.translate(fx, fy); ctx.rotate(Math.sin(falter.t * 2) * .25); ctx.scale(.35 + .65 * Math.abs(Math.sin(falter.t * (falter.flucht > 0 ? 16 : 8))), 1); male(pre + 'falter'); ctx.restore();
+      if (traegt) { const p = welt.puppen.find(p => p.wer === traegt.wer); ctx.save(); ctx.translate(traegt.x, traegt.y); ctx.rotate(Math.sin(zeit * 6) * .08); if (p) { const q = { x: p.x, y: p.y, s: p.sicht, d: p.dreh, an: p.an, platz: p.platz }; const m = .42; ctx.scale(m, m); Object.assign(p, { x: 0, y: 1010, sicht: 'vorn', dreh: 1, an: null, platz: null }); ctx.translate(0, -1010 + 300); p.male(); Object.assign(p, { x: q.x, y: q.y, sicht: q.s, dreh: q.d, an: q.an, platz: q.platz }); } else { ctx.scale(.62, .62); ctx.translate(0, 110); male('ganz_' + traegt.wer); } ctx.restore(); }
       maleTeilchen(dt); ctx.restore();
+    },
+    get kisten() { return kisten; },
+    /** Figur oder Katze nehmen und in ein anderes Zimmer setzen. */
+    greif(x, y) {
+      if (fahrt) return null; const k = kisten.filter(k => Math.hypot(x - k.x, y - k.y) < k.r).sort((a, b) => Math.hypot(x - a.x, y - a.y) - Math.hypot(x - b.x, y - b.y))[0]; if (!k) return null; const zx = x, zy = y; let bewegt = false; return {
+        get bewegt() { return bewegt; },
+        zieh(x, y) { if (!bewegt) { if (Math.hypot(x - zx, y - zy) < 24) return; bewegt = true; k.katze ? klang.miau() : klang.kichern(); stand.gesehen.umziehen = 1; } const n = zimmerBei(x, y) || null; if (n && n !== traegt?.ziel) klang.punkt(3); traegt = { wer: k.wer, x, y, ziel: n }; },
+        los(x, y) {
+          if (!bewegt) return false; const n = zimmerBei(x, y); traegt = null; if (!n || !IMHAUS.includes(n)) { klang.huepf(.5); return 'umzug_nichts'; } streue('herz', x, y, 9); klang.plumps(.4);
+          if (k.wer === 'helena') { haus.klopf(n); welt.oeffne(n); return 'umzug_helena'; } if (k.katze) { welt.katzenOrt[k.wer] = n; klang.schnurren(); } else { const p = welt.puppen.find(p => p.wer === k.wer); p.froh = 3; p.huepf(420); klang.kichern(); } setzeWo(k.wer, n, {}, true); haus.klopf(n); return 'umzug_' + k.wer + '_' + n;
+        },
+      };
     },
     tipp(x, y) {
       if (fahrt?.rein) return null;
@@ -50,7 +68,7 @@ export function baueHaus(welt) {
       const n = zimmerBei(x, y); if (n) { haus.klopf(n); klang.tuer(false); streue('stern', x, y, 7); welt.oeffne(n); return n; }
       if (Math.abs(x - 1163) < 60 && y < 220) { klang.dampf(); for (let i = 0; i < 5; i++) steige('dampf', 1163 + zufall(-20, 20), 105); return merke('kamin'); } return null;
     },
-    hinweis(nr) { const l = [['haus_kurz', 'kueche'], ['h_haus_dach', 'dachboden'], ['h_haus_kleider', 'ankleide'], ['h_haus_post', 'post']], [satz, z] = l[nr % l.length]; if (z === 'post') return { ort: ding.post.ort, satz }; const r = rechteck(z); haus.klopf(z); return { ort: [r[0] + r[2] / 2, r[1] + r[3] / 2], satz }; },
+    hinweis(nr) { const l = [['haus_kurz', 'kueche'], ['umziehen_tipp', woIst('lewin')], ['h_haus_dach', 'dachboden'], ['h_haus_kleider', 'ankleide'], ['h_haus_post', 'post']], [satz, z] = l[nr % l.length]; if (z === 'post') return { ort: ding.post.ort, satz }; if (!zimmer.includes(z)) return null; const r = rechteck(z); haus.klopf(z); return { ort: [r[0] + r[2] / 2, r[1] + r[3] / 2], satz }; },
   };
   const zimmerBei = (x, y) => zimmer.find(n => { const [a, b, w, h] = rechteck(n); return x > a && x < a + w && y > b && y < b + h && (n !== 'dachboden' || y > b + h * .15); });
   function tippe(o) {

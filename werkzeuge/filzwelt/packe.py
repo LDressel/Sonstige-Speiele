@@ -4,7 +4,7 @@ import json,glob,os
 import numpy as np
 from PIL import Image
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/roh/';Z=H+'/../../filzwelt/bilder/';os.makedirs(Z,exist_ok=True);T={}
-RAEUME='kueche bad wohnzimmer esszimmer katzenzimmer dachboden ankleide'.split();da=lambda n:os.path.exists(R+n+'.png')
+RAEUME='kueche bad wohnzimmer esszimmer katzenzimmer dachboden ankleide'.split();ORTE='boutique katzenkorb eisstand'.split();KATZEN='schnee mohrle woelkchen karamell kruemel watte'.split();da=lambda n:os.path.exists(R+n+'.png')
 def lies(n):return Image.open(R+n+'.png').convert('RGBA'),json.load(open(R+n+'.json'))
 def zu(a,m):
     al=np.array(a)[...,3]>5;ys=np.where(al.any(1))[0];xs=np.where(al.any(0))[0];b=(int(xs[0]),int(ys[0]),int(xs[-1])+1,int(ys[-1])+1);return a.crop(b),dict(m,x=m['x']+b[0]/m['k'],y=m['y']+b[1]/m['k'])
@@ -23,7 +23,7 @@ def flaeche(n,q=78,deckend=False,grund='#b08a60'):
     a,m=zu(*lies(n));a=Image.alpha_composite(Image.new('RGBA',a.size,grund),a).convert('RGB') if deckend else a;a.save(Z+n+'.webp',quality=q,alpha_quality=88,method=6);eintrag(n,n,0,0,a,m);print(n,a.size,os.path.getsize(Z+n+'.webp')//1024,'KB')
 namen=lambda p:sorted(os.path.basename(f)[:-4] for f in glob.glob(R+p+'*.png'));stuecke=lambda L:[(n,*zu(*lies(n))) for n in L]
 for n in('wand','boden','mitte','vorne'):flaeche('zimmer_'+n,80,n=='wand')
-for r in RAEUME:
+for r in RAEUME+ORTE:
     for n in('wand','boden','vorne'):flaeche(f'{r}_{n}',78,n=='wand')
     atlas(r+'_dinge',stuecke(namen(r+'_d_')))
 flaeche('haus_himmel',74,True,'#cfe3ea');flaeche('haus_wiese',76);flaeche('haus_rahmen',82);atlas('haus_dinge',stuecke(namen('haus_d_')))
@@ -31,7 +31,20 @@ flaeche('zauber_himmel',76,True,'#8d7fc0');flaeche('zauber_wiese',76);kl=[n for 
 gross=('zimmer_wand','zimmer_boden','zimmer_mitte','zimmer_vorne','zimmer_probe');P3=('zimmer_p_herz','zimmer_p_stern','zimmer_p_punkt')
 atlas('zimmer_dinge',stuecke([n for n in namen('zimmer_') if n not in gross+P3]));atlas('zimmer_klein',stuecke(P3),breite=512)
 for w in('helena','lewin','lotte'):atlas(w,stuecke([n for n in namen(w+'_') if not any(n.endswith(e) for e in('_kleid','_aermel','_schuh_l','_schuh_r'))]))
-atlas('tiger',stuecke(namen('tiger_')));atlas('kleidung',stuecke(namen('k_')))
+for k in ['tiger']+KATZEN:atlas(k,stuecke(namen(k+'_')),breite=1024)
+flaeche('kueche_haus',74,True)
+atlas('eis_dinge',stuecke([n for n in namen('eis_d_') if n not in('eis_d_theke','eis_d_markise')]));[flaeche('eis_d_'+n,80) for n in('theke','markise')]
+# kleine Bilder für Wünsche: name -> Bild aus einem Zimmer
+def ganz(k):
+    T_=[lies(f'{k}_{t}') for t in('schwanz','koerper','kopf_offen')];q=T_[0][1]['k'];x=min(m['x'] for _,m in T_);y=min(m['y'] for _,m in T_);im=Image.new('RGBA',(max(round((m['x']-x)*q)+a.width for a,m in T_),max(round((m['y']-y)*q)+a.height for a,m in T_)))
+    for a,m in T_:
+        s=Image.new('RGBA',im.size);s.paste(a,(round((m['x']-x)*q),round((m['y']-y)*q)));im=Image.alpha_composite(im,s)
+    return ('ganz_'+k,*zu(im,dict(T_[0][1],x=x,y=y)))
+wolle=zu(*lies('katzenzimmer_d_wolle'));wolle[1].update(x=-wolle[0].width/2/wolle[1]['k'],y=-wolle[0].height/wolle[1]['k']);atlas('katzen_klein',[ganz(k) for k in ['tiger']+KATZEN]+[('spiel_wolle',*wolle)],breite=1024)
+L=[('se_'+n[6:],*kleiner(a,m,.4)) for n,a,m in stuecke([n for n in namen('eis_d_') if n[6:].startswith(('kugel','sosse','waffel','becher','streusel','kirsche'))])]
+for n,q in dict(tasche='boutique_d_tasche',stab='dachboden_d_stab',besen='dachboden_d_besen',eis='eisstand_d_schild',wagen='eisstand_d_wagen_1',baden='bad_d_wanne',kuchen='esszimmer_d_kuchen_0',musik='wohnzimmer_d_platte',schlafen='dachboden_d_mond_1',schaum='bad_d_schaum',ente='bad_d_ente').items():a,m=zu(*lies(q));L.append(('symbol_'+n,*kleiner(a,m,min(1,(520 if n=='wagen' else 240)/max(a.size)))))
+atlas('symbole',L,breite=1024);kl=namen('k_');neu=open('kleider.py').read();neu=neu[neu.index(" 'kleid_blumen'"):];zwei=[n for n in kl if f"'{'_'.join(n.split('_')[1:3])}':" in neu];atlas('kleidung',stuecke([n for n in kl if n not in zwei]));atlas('kleidung2',stuecke(zwei),breite=3000)
+for r in('back','sachen'):atlas(r+'_dinge',stuecke(namen(r+'_d_')))
 # kleine Zimmerbilder für das offene Haus: Ausschnitt im Seitenverhältnis der Fenster
 hp=json.load(open(R+'haus_punkte.json'));L=[]
 for r in RAEUME+['kinderzimmer']:
@@ -40,5 +53,6 @@ atlas('haus_mini',L,80,2048)
 V=H+'/../../filzwelt_vorlage/sprites/'
 for n in('coin','key','house','dress','cat','cone','unicorn','sunflower'):
     a,_=zu(Image.open(V+n+'.png').convert('RGBA'),{'x':0,'y':0,'k':1});a.thumbnail((190,190),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_'+n+'.webp',quality=88,method=6)
+a,_=zu(*lies('dachboden_d_besen'));a=a.rotate(-52,expand=True,resample=Image.BICUBIC);a=a.crop(a.getbbox());a.thumbnail((196,196),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_besen.webp',quality=88,method=6)
 P={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(R+'*_gelenke.json')+glob.glob(R+'*_punkte.json')}
 json.dump({'bilder':T,'punkte':P},open(Z+'bilder.json','w'),separators=(',',':'));print('gesamt',sum(os.path.getsize(f) for f in glob.glob(Z+'*'))//1024,'KB')

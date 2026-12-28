@@ -5,6 +5,10 @@ export const PUPPEN = {
   lotte: { gross: .905, tempo: 330, kleidung: { kleid: 'kleid_karo', schuhe: 'schuhe_lila', kopf: 'haar_blume' } },
 };
 
+// Haarreifen und Schleifen sitzen je nach Frisur etwas tiefer (Punkte nach unten)
+export const REIFEN = ['hut_ohren', 'hut_baer', 'hut_hase', 'hut_einhorn'], SCHLEIFEN = ['haar_schleife', 'haar_rot', 'haar_lila', 'haar_gelb'];
+export const SITZ = { helena: { reif: 56, schleife: 14 }, lewin: { reif: 14, schleife: 4 }, lotte: { reif: 24, schleife: 6 } };
+
 // Reihenfolge der Teile von hinten nach vorn. 'kopf' wird durch das passende Gesicht ersetzt, k: = Kleidungsteil.
 export const EBENEN = {
   vorn: ['zopf_l', 'zopf_r', 'koerper', 'bein_l', 'bein_r', 'k:schuh_l', 'k:schuh_r', 'k:hose_l', 'k:hose_r', 'k:rumpf', 'k:bund', 'k:kleid', 'oberarm_l', 'oberarm_r', 'k:aermel', 'unterarm_l', 'unterarm_r', 'kopf', 'haar', 'schleife_l', 'schleife_r', 'k:hut'],

@@ -33,5 +33,8 @@ python packe.py                        # roh/*.png -> filzwelt/bilder/*.webp und
 - Zimmer: `zimmer.py`, je Gegenstand eine Funktion
 - Andere Zimmer: Einrichtung in `raeume.py`, Gegenstände in `dinge.py`, Verhalten beim Antippen in `filzwelt/daten/raeume.js`
 - Kleidung: `STUECKE` in `kleider.py` und `filzwelt/daten/kleidung.js`
+- Läden, Eis, Backsachen, Füllungen: Gegenstände in `laden.py`, aufgestellt in `raeume.py` (`boutique katzenkorb eisstand eis back sachen`)
+- Preise: `filzwelt/daten/kleidung.js`, `katzen.js`, `orte.js`; Wünsche: `wuensche.js`; Eis-Stufen: `eis.js`; Backen: `backen.js`
+- Was man ziehen, füllen, essen und kombinieren kann: `filzwelt/daten/sachen.js`; wo sich Figuren hinsetzen: `filzwelt/daten/stellen.js`
 - Formen und Verwandlungen der Zauberwerkstatt: `filzwelt/daten/formen.js`
 - Kinderzimmer (Tippflächen, Startplätze, Hinweise): `filzwelt/daten/kinderzimmer.js`

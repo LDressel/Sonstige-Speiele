@@ -3,6 +3,7 @@ Ein Ding = (name, [Zustaende], x, y, z, groesse, drehung, liegt_auf). Verhalten 
 from gemein import *
 import dinge as D
 from dinge import *
+from laden import *
 YW=4.2
 def farbe(a,b,art):
     def f(x,z):
@@ -47,7 +48,7 @@ def balken():
     for s in(-1,1):x_((s*4.35,YW-.3,4.75),(4.6,.4,.3),HOLZ,.05,(0,s*.62,0));x_((s*5.6,YW-.12,5.0),(4.5,.1,2.2),'#a8596a',.05,(0,s*.62,0))
     x_((0,YW-.2,1.02),(16,.3,.16),HOLZ,.04)
 # Was hüpft, fliegt oder weggezogen wird, wirft keinen eingebrannten Schatten (den malt das Spiel). Hängendes wirft ihn etwas kleiner.
-LOS={'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',)}
+LOS={'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'eis':(),'back':(),'sachen':()}
 HAENGT=('bild','bild2','spiegel','handtuch','glocke')
 L=lambda f,*a,**k:(lambda:f(*a,**k))
 def raum(name):
@@ -55,10 +56,10 @@ def raum(name):
     if name=='kueche':
         zimmer('#fbeecb','#f3d08c','d','#cfdcc6','fliesen','#f7ead2','#e9b9b4');fensterwand(.35,3.2,.95,.9,SALBEI)
         d('bild',L(bild,'kirsche'),-2.55,4.1,3.3,.85);d('kuehlschrank',[L(kuehlschrank),L(kuehlschrank,True)],-4.05,3.45,0,.95);d('herd',[L(herd,i) for i in range(3)],-2.45,3.45);d('topf',L(topf),-2.85,3.35,1.42,.95,0,'herd');d('kessel',L(kessel),-2.0,3.35,1.42,.85,0,'herd')
-        d('spuele',L(spuele),.15,3.55);d('hahn',L(hahn),.5,3.85,1.33,.95,0,'spuele');d('toaster',L(toaster),-.7,3.5,1.33,.85,0,'spuele');d('toast',L(toast),-.7,3.52,1.45,.85)
+        d('spuele',L(spuele),.15,3.55);d('hahn',L(hahn),.5,3.85,1.33,.95,0,'spuele');d('toaster',L(toaster),-.7,3.5,1.33,.85,0,'spuele');d('toast',L(toast),-.7,3.52,1.45,.85);d('mixer',L(mixer),1.13,3.3,1.33,1.05,0,'spuele');d('mixersaft',L(mixersaft),1.13,3.3,1.33,1.05);d('mixervorn',L(mixer,True),1.13,3.3,1.33,1.05)
         d('regal',L(wandregal,2.4),2.85,4.1,2.55);d('keksdose',L(keksdose),2.2,3.9,2.6,.95,0,'regal');d('tasse',L(tasse,BLAU),2.95,3.88,2.6,1.05,0,'regal');d('tasse2',L(tasse,ROSA),3.55,3.88,2.6,1.05,0,'regal');d('keks',L(keks),0,0,0)
         d('uhr',L(kuckucksuhr),2.9,4.1,4.05,.95);d('kuckuck',L(kuckuck),0,0,0);d('loch',L(mauseloch),2.1,4.0,0,1.25);d('maus',L(maus),0,0,0)
-        d('tisch',L(tischrund,.75,.95),3.65,1.9);d('obst',L(schale),3.65,1.9,.95,1,0,'tisch');d('apfel',L(apfel),0,0,0);d('lampe',[L(haengelampe,ROSA),L(haengelampe,ROSA,True)],-1.35,2.6,4.05)
+        d('tisch',L(tischrund,.75,.95),3.65,1.9);d('obst',L(schale),3.2,1.9,.95,1,0,'tisch');d('apfel',L(apfel),0,0,0);d('schuessel',L(schuesselbig,2),4.0,1.75,.95,.42,0,'tisch');d('lampe',[L(haengelampe,ROSA),L(haengelampe,ROSA,True)],-1.35,2.6,4.05)
         vor=[(pflanze,('#8fb573','#c9857a'),-3.1,-3.4,-.2,1.25),(tischrund,(.8,.7,HONIG),3.35,-3.5,-.25,1.1)]
     if name=='bad':
         zimmer('#dcebe8','#a9cbd0','k','#f6dfe0','fliesen','#fbf3ea','#a9c6d6',(CREME,ROSA,CREME));teil('wand');group('rf',(-2.6,YW-.1,3.55));fein();rundfenster()
@@ -97,6 +98,38 @@ def raum(name):
         d('spiegel',L(standspiegel),-.35,3.3,0,1.05);d('glocke',L(glocke),1.0,3.4,4.0,1);d('bueste',L(bueste),1.35,3.45,0,1.15);d('kommode',L(kommode,2.2,1.1,.8,CREME,HONIG,2,LILA),3.65,3.5);d('naehmaschine',L(naehmaschine),3.25,3.45,1.24,1,0,'kommode');d('garn',L(garnrolle,BLAU),4.0,3.35,1.24,.75,0,'kommode');d('schmuck',[L(schmuckkasten),L(schmuckkasten,True)],4.5,3.4,1.24,.7,0,'kommode')
         d('bild',L(bild,'kleid'),2.65,4.1,3.55,1.0);d('bild2',L(bild,'blume'),4.05,4.1,3.55,1.0);d('koffer',[L(koffer),L(koffer,True)],3.75,1.7,0,1.05);d('hocker',L(hocker),-3.7,1.4,0,1.0);d('podest',L(podest,ROSA),0,.75,0,1.15);d('maus',L(maus),0,0,0)
         vor=[(hutschachtel,(SALBEI,CREME,.6),-3.1,-3.4,-.2,1.3),(garnrolle,(ROSA,),3.35,-3.4,-.1,2)]
+    if name=='boutique':
+        zimmer('#efe6f3','#d9c6e6','s','#f4d9d3','dielen','#e2c397','#ecd6b2',(CREME,ROSA,CREME,LILA));d('stange',L(kleiderstange),-3.35,3.2,0,1.0);d('bild',L(bild,'kleid'),-3.3,4.1,3.75,.9)
+        d('spiegel',L(standspiegel),-1.2,3.35,0,1.0);d('bueste',L(bueste),-.05,3.4,0,1.15);d('regal',L(regalvoll),3.0,3.65,0,.82);d('schachtel',L(hutschachtel,ROSA,CREME,.36),2.2,3.5,3.1,.85,0,'regal');d('schachtel2',L(hutschachtel,SALBEI,CREME,.36),3.75,3.5,3.1,.85,0,'regal')
+        d('hutstaender',L(hutstaender),1.02,3.0,0,1.0);d('schuhregal',L(schuhregal),-3.75,1.55,0,.72);d('theke',L(kommode,2.2,1.05,.85,CREME,HONIG,2,ROSA),3.6,1.55,0,.95);d('kasse',L(kasse),3.35,1.45,1.13,.9,0,'theke');d('vase',L(vase),4.25,1.45,1.13,.75,0,'theke')
+        d('lampe',[L(haengelampe,LILA),L(haengelampe,LILA,True)],-1.2,2.5,4.1);d('glocke',L(glocke),1.0,3.4,4.05,.9);d('tasche',L(einkaufstasche),2.0,1.25,0,.95);d('hocker',L(hocker,SALBEI),-2.15,1.75,0,.85);d('hase',L(hase),0,0,0)
+        vor=[(hutschachtel,(LILA,HONIG,.6),-3.15,-3.4,-.25,1.25),(einkaufstasche,(HONIG,),3.3,-3.4,-.2,1.25)]
+    if name=='katzenkorb':
+        zimmer('#e6eddc','#c3d3b0','t','#f4e3c4','dielen','#dcb583','#e9cb9e',(CREME,SALBEI,CREME,HONIG));fensterwand(0,3.45,1.05,.8,ROSA)
+        d('bank',L(bank,5.6,.85),0,3.1);[d(f'polster{i+1}',L(polster,c),x,3.0,.85,.9,0,'bank') for i,(x,c) in enumerate(((-1.85,ROSA),(0,BLAU),(1.85,HONIG)))];[d(f'polster{i+4}',L(polster,c),x,1.15,0,1.0) for i,(x,c) in enumerate(((-2.35,LILA),(0,SALBEI),(2.35,ROSA)))]
+        d('kratzbaum',L(kratzbaum),-4.05,3.2,0,.95);d('bild',L(bild,'fisch'),-2.4,4.1,3.6,.9);d('regal',L(wandregal,1.9),3.0,4.1,3.0);d('glas',L(leckerliglas),2.6,3.9,3.05,.8,0,'regal');d('kanne',L(milchkanne),3.4,3.9,3.05,.8,0,'regal')
+        d('korb',L(D.wollkorb),4.1,3.0,0,1.15);d('igel',L(igel),0,0,0);d('uhr',L(kuckucksuhr),4.35,4.1,3.7,.8);d('kuckuck',L(kuckuck),0,0,0);d('napf',L(napf,ROT),-4.0,1.5,0,.9);d('napf2',L(napf,BLAU,'milch'),-3.75,.75,0,.9);d('maus',L(spielmaus),3.95,1.6,0,1.0);d('ball',L(glockenball),3.75,.7,0,1.0);d('lampe',[L(haengelampe,HONIG),L(haengelampe,HONIG,True)],-3.55,2.5,4.15)
+        vor=[(koerbchen,(),-3.2,-3.4,-.35,1.2),(D.wollkorb,(),3.2,-3.4,-.3,1.25)]
+    if name=='eisstand':
+        import haus as H_;H_.himmel('#a9d3e6','#fdeedd');teil('himmel');group('hh');H_.huegel(-6,10,7,3.0,'#b9d3a0');H_.huegel(7,10,8,2.6,'#a9c78e');H_.huegel(0,8.5,9,1.8,'#c3d9a8');H_.wiese('#a5c583','#93b676','#ecd6ae')
+        for o in objs():o['teil']={'himmel':'wand','wiese':'boden'}.get(o['teil'],o['teil'])
+        d('sonne',L(H_.sonne),-2.9,7,4.75,.95);d('wolke',L(H_.wolke),1.9,7,4.85,.95);d('baum',L(H_.baum),-4.15,3.6,0,1.35);d('baum2',L(H_.baum,'#e8b4b0',False),4.75,4.2,0,1.3);d('zaun',L(H_.zaun),3.0,4.0,0,1.0)
+        d('wagen',[L(eiswagen,True),L(eiswagen)],-.2,2.6,0,1.08);d('schild',L(riesenwaffel),-2.35,2.3,0,.95);d('schirm',L(sonnenschirm),3.05,1.9,0,.95);d('brunnen',L(brunnen),-3.95,1.5,0,.8);d('ballons',L(ballons),1.75,2.0,0,.95);d('blumen',L(H_.blumen,((-.25,.5,ROSA),(.0,.7,LILA),(.25,.45,HONIG))),-2.65,.95,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,CREME),(.0,.65,ROT),(.25,.42,BLAU))),4.35,1.1,0,.9)
+        d('igel',L(igel),2.15,.75,0,.9);d('vogel',L(vogel),3.4,3.9,.85,.8,0,'zaun');d('pinguin',L(pinguin),0,0,0)
+        vor=[(H_.pilz,(ROT,),-3.15,-3.4,-.2,1.7),(pflanze,('#8fb573','#c9857a'),3.25,-3.4,-.35,1.2)]
+    if name=='eis':
+        teil('wand');teil('boden');d('theke',L(theke),0,0,.0001);d('markise',L(markise,12,1.2,26),0,-2.2,4.45,1)
+        for s in EIS:d('kugel_'+s,L(kugel,s),0,0,0);d('wanne_'+s,L(eiswanne,s),0,0,0)
+        for n,f in dict(waffel=L(waffel),becher=L(eisbecher),sosse_rot=L(sosse,ROT),sosse_schoko=L(sosse,'#7a4a30'),streusel=L(streusel),kirsche=L(kirsche),flasche_rot=L(flasche,ROT),flasche_schoko=L(flasche,'#8a5a3c'),dose=L(streudose),kunde_hase=L(hase),kunde_igel=L(igel),kunde_pinguin=L(pinguin),kunde_eule=L(eule)).items():d(n,f,0,0,0)
+    if name=='back':
+        teil('wand');teil('boden');D_=dict(schneebesen=L(schneebesen),mehl=L(mehl),ei=L(ei),butter=L(butter),milch=L(milchkanne),torte=L(torte),sahne=L(sahne),erdbeere=L(erdbeere),blaubeere=L(blaubeere),herz=L(tortenherz),stern=L(tortenstern),blume=L(zuckerblume),blume2=L(zuckerblume,ROSA),kerze=L(kerze),linse=L(linse),linse2=L(linse,SALBEI),keks=L(keks),kirsche=L(kirsche))
+        for n,f in D_.items():d(n,f,0,0,0)
+        d('schuessel',[L(schuesselbig,i) for i in range(4)],0,0,0);d('form',[L(backform,i) for i in range(3)],0,0,0);d('ofen',[L(ofen,i) for i in range(3)],0,0,0)
+        for c in('erdbeer','schoko','vanille','himmel'):d('guss_'+c,L(tortenguss,c),0,0,0);d('stueck_'+c,L(tortenstueck,c),0,0,0)
+    if name=='sachen':
+        teil('wand');teil('boden')
+        for n,f in dict(tee=L(fuellung,'#b9783f'),wasser=L(fuellung,'#8ec3dd'),milch=L(fuellung,'#fffaf2'),kakao=L(fuellung,'#7a4a30'),marmelade=L(fuellung,ROT),erdbeere=L(erdbeere),stueck=L(tortenstueck),fischkeks=L(fischkeks),ballon=L(ballon),ballon2=L(ballon,BLAU),blume=L(handblume),apfel=L(apfel),keks=L(keks),toast=L(toast)).items():d(n,f,0,0,0)
+        for n in 'banane orange kiwi birne blaubeere smoothie smoothiesaft suppe suppesaft trank tranksaft plueschhase plueschhasesaft plueschbaer plueschbaersaft plueschfisch plueschfischsaft pilz sternchen federchen'.split():d(n,L(globals()[n]),0,0,0)
     return R,vor
 def wollkorb():
     a=np.linspace(0,2*np.pi,60)

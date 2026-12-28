@@ -1,7 +1,9 @@
 // Bühne, Bilder, Ton, Speichern
 export const B = 1600, H = 1200, RAND = 200;          // logische Bühne, zusätzlicher Bildrand links/rechts
 export const cv = document.getElementById('buehne');
-export const ctx = cv.getContext('2d', { alpha: false });
+export let ctx = cv.getContext('2d', { alpha: false });
+/** Zeichnet f auf eine eigene kleine Leinwand statt auf die Bühne. */
+export function aufLeinwand(w, h, f) { const c = document.createElement('canvas'), alt = ctx; c.width = w; c.height = h; ctx = c.getContext('2d'); try { f(); } finally { ctx = alt; } return c; }
 export const sicht = { s: 1, ox: 0, oy: 0, dpr: 1, breite: B };
 export function anpassen() {
   const w = innerWidth, h = innerHeight, s = Math.min(h / H, w / B);
@@ -26,7 +28,11 @@ export async function ladeBilder(atlanten) {
   }));
 }
 /** Bilder einer verlassenen Szene freigeben (iPads haben wenig Speicher). */
-export function entlade(behalten) { for (const a in BILD) if (!behalten.has(a)) { BILD[a].close?.(); delete BILD[a]; } }
+export function entlade(behalten) { for (const a in BILD) if (!behalten.has(a) && !a.startsWith('eigen_')) { BILD[a].close?.(); delete BILD[a]; } }
+/** Selbst Gemachtes (Torte, Eis) wie ein gerendertes Bild benutzen. Steht mit den Füßen auf (0, 0). */
+export function merkeBild(name, bild, w, h) { BILD[name] = bild; TAFEL[name] = [name, 0, 0, bild.width, bild.height, -w / 2, -h, w, h]; }
+export function behalteBild(art, leinwand, w, h) { merkeBild('eigen_' + art, leinwand, w, h); try { localStorage.setItem(PLATZ + '_bild_' + art, leinwand.toDataURL('image/png')); } catch (e) { /* kein Platz: nur bis zum Schließen */ } }
+export async function ladeEigene() { for (const art in stand.eigen) { const u = localStorage.getItem(PLATZ + '_bild_' + art), im = new Image(); if (!u || !await new Promise(f => { im.onload = () => f(true); im.onerror = () => f(false); im.src = u; })) { delete stand.eigen[art]; continue; } merkeBild('eigen_' + art, im, ...stand.eigen[art].l); } }
 export const gibt = name => !!TAFEL?.[name];
 export const geladen = name => !!(TAFEL?.[name] && BILD[TAFEL[name][0]]);
 /** Zeichnet ein Bild an seiner gerenderten Lage (relativ zum aktuellen Nullpunkt). */
@@ -89,6 +95,7 @@ export const klang = {
   dampf: () => rauschen(0, .9, { f: 2600, bis: 1200, laut: .09, art: 'highpass' }),
   wasser: () => { rauschen(0, 2.2, { f: 1500, q: .7, laut: .16, art: 'bandpass' }); for (let i = 0; i < 7; i++) ton(500 + Math.random() * 500, i * .27, .09, { bis: 900 + Math.random() * 500, laut: .05 }); },
   platsch: () => { rauschen(0, .5, { f: 900, bis: 300, laut: .3 }); for (let i = 0; i < 4; i++) ton(400 + i * 130, .1 + i * .07, .1, { bis: 800 + i * 150, laut: .07 }); },
+  mixer: () => { rauschen(0, 2.2, { f: 700, bis: 1500, q: 1.2, laut: .2, art: 'bandpass', trem: 31 }); ton(120, 0, 2.2, { art: 'triangle', bis: 260, laut: .09, an: .1 }); },
   blubb: () => [0, .13, .22, .38].forEach((t, i) => ton(180 + i * 60, t, .12, { bis: 420 + i * 90, laut: .14 })),
   feuer: () => { for (let i = 0; i < 9; i++) rauschen(i * .13 + Math.random() * .06, .05, { f: 1800, q: 2, laut: .22, art: 'bandpass' }); rauschen(0, 1.4, { f: 240, laut: .2 }); },
   klopf: () => [0, .16].forEach(t => { ton(190, t, .08, { bis: 120, laut: .3 }); rauschen(t, .05, { f: 700, laut: .2 }); }),
@@ -118,8 +125,8 @@ export const klang = {
 
 /* ---------- Speichern ---------- */
 const PLATZ = 'filzwelt', VERSION = 1;
-export const stand = { v: VERSION, muenzen: 0, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {} };
+export const stand = { v: VERSION, muenzen: 0, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {} };
 try { const g = JSON.parse(localStorage.getItem(PLATZ)); if (g && g.v === VERSION) Object.assign(stand, g); } catch (e) { /* ohne Speicher spielen */ }
 let gesperrt = false;
-export function neustart() { gesperrt = true; try { localStorage.removeItem(PLATZ); } catch (e) { /* egal */ } location.reload(); }
+export function neustart() { gesperrt = true; try { for (const k of Object.keys(localStorage)) if (k === PLATZ || k.startsWith(PLATZ + '_bild_')) localStorage.removeItem(k); } catch (e) { /* egal */ } location.reload(); }
 export function speichere() { if (gesperrt) return; try { localStorage.setItem(PLATZ, JSON.stringify(stand)); } catch (e) { /* privat oder voll */ } }

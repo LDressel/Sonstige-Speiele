@@ -1,47 +1,63 @@
 // Ablauf: Szenen wechseln, zeichnen, Finger, Hinweise, Anzeige
-import { B, H, RAND, cv, ctx, sicht, zuBuehne, ladeBilder, entlade, ladeStimmen, male, PUNKTE, tonAn, sage, spricht, klang, stand, speichere, sprachlog, neustart } from './kern.js';
+import { ladeEigene, B, H, RAND, cv, ctx, sicht, zuBuehne, ladeBilder, entlade, ladeStimmen, male, lage, PUNKTE, tonAn, sage, spricht, klang, stand, speichere, sprachlog, neustart } from './kern.js';
 import { Puppe } from './figuren.js';
-import { streue, maleTeilchen, raeumeAuf, klemme, zufall, beiMuenze, maleMuenzen, muenzenUnterwegs } from './effekte.js';
+import { streue, maleTeilchen, raeumeAuf, klemme, zufall, maleMittig, beiMuenze, maleMuenzen, muenzenUnterwegs } from './effekte.js';
 import { baueKinderzimmer } from './kinderzimmer.js';
 import { baueRaum } from './raum.js';
 import { baueHaus } from './haus.js';
 import { baueAnziehen } from './ankleide.js';
+import { baueKauf } from './kaufen.js';
+import { baueEis } from './eis.js';
+import { baueBacken } from './backen.js';
+import { baueWuensche } from './wuensche.js';
+import { verteile, preisVon } from './katzen.js';
+import { IMHAUS } from './wo.js';
 import { baueZauber, pruefe } from './zauber.js';
 import { RAEUME } from '../daten/raeume.js';
+import { KATZEN } from '../daten/katzen.js';
+import { ORTE } from '../daten/orte.js';
 
-const IMMER = ['helena', 'lewin', 'lotte', 'kleidung', 'zimmer_klein', 'haus_himmel', 'haus_wiese', 'haus_rahmen', 'haus_dinge', 'haus_mini'];
-const ATLAS = { kinderzimmer: ['zimmer_wand', 'zimmer_boden', 'zimmer_mitte', 'zimmer_vorne', 'zimmer_dinge', 'tiger'], haus: [], zauber: ['zauber_himmel', 'zauber_wiese', 'zauber_dinge', 'zauber_klein'] };
+const IMMER = ['helena', 'lewin', 'lotte', 'kleidung', 'kleidung2', 'zimmer_klein', 'haus_himmel', 'haus_wiese', 'haus_rahmen', 'haus_dinge', 'haus_mini', 'katzen_klein', 'symbole', 'sachen_dinge'];
+const ATLAS = { kinderzimmer: ['zimmer_wand', 'zimmer_boden', 'zimmer_mitte', 'zimmer_vorne', 'zimmer_dinge', 'tiger'], haus: [], zauber: ['zauber_himmel', 'zauber_wiese', 'zauber_dinge', 'zauber_klein'],
+  eis: ['eisstand_wand', 'eisstand_boden', 'eis_dinge', 'eis_d_theke', 'eis_d_markise', 'zauber_klein'], backen: ['kueche_haus', 'back_dinge', 'eis_dinge', 'eis_d_theke', 'zauber_klein'] };
+const EIGEN = ['haus', 'zauber', 'eis', 'backen'];
+const atlanten = n => [...ATLAS[n], ...stand.katzen.filter(k => welt.katzenOrt[k] === n), ...(n === 'katzenkorb' ? Object.keys(KATZEN).filter(k => !stand.katzen.includes(k)) : []), ...(helena?.hand?.herkunft || [])];
 for (const r in RAEUME) ATLAS[r] = [r + '_wand', r + '_boden', r + '_vorne', r + '_dinge', 'zauber_klein', ...(RAEUME[r].katze ? ['tiger'] : [])];
 ATLAS.kinderzimmer.push('zauber_klein'); ATLAS.haus.push('zauber_klein');
 
 let helena, szene, zeit = 0, gestartet = false, kamera = 0, anziehen = null, wechsel = false, blende = 0, muenzbild;
 const welt = {
-  puppen: [], get helena() { return helena; }, get szene() { return szene; }, oeffne,
+  puppen: [], get helena() { return helena; }, get szene() { return szene; }, oeffne, katzenOrt: {}, get muenze() { return muenzbild; }, get wuensche() { return wuensche; }, get freude() { return wuensche.freude; }, getan: (...a) => wuensche.getan(...a), still: false, ruhig: () => welt.still || wechsel || !gestartet || !!obere(),
+  zahle(n) { stand.muenzen -= n; speichere(); zeigeMuenzen(); wackle($('#muenzen')); klang.muenze(2); },
+  katzeKaufen(k) { kauf.zeige({ preis: preisVon(k.wer), satz: ['n_' + k.wer], bild(z) { const l = lage('ganz_' + k.wer), s = 330 / l.h; ctx.rotate(Math.sin(z * 1.6) * .025); ctx.translate(0, 35); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h); male('ganz_' + k.wer); }, kauf() { stand.katzen.push(k.wer); welt.katzenOrt[k.wer] = 'katzenzimmer'; speichere(); const l = szene.katzen, i = l.indexOf(k); if (i >= 0) l.splice(i, 1); sage(['n_' + k.wer, 'katze_zuhause']); } }); },
+  tor(n) { if (stand.orte[n]) { oeffne(ORTE[n].spiel); return; } kauf.zeige({ preis: ORTE[n].preis, satz: ['n_' + n], bild() { maleMittig(ORTE[n].bild, 0, -150, 420); }, kauf() { stand.orte[n] = 1; speichere(); schloesser(); sage(n + '_auf'); } }); },
   tippHelena() { helena.winke(); helena.huepf(); klang.kichern(); streue('herz', helena.x, helena.kopf[1] - 110 * helena.mass, 6, { v: 230, hoch: 110, g: 120, dauer: 1.5 }); sage('helena_winkt', true); return 'helena'; },
 };
-const baue = n => n === 'haus' ? baueHaus(welt) : n === 'zauber' ? baueZauber(welt) : n === 'kinderzimmer' ? baueKinderzimmer(welt) : baueRaum(n, welt);
-const istZimmer = n => n !== 'haus' && n !== 'zauber';
+const baue = n => n === 'haus' ? baueHaus(welt) : n === 'zauber' ? baueZauber(welt) : n === 'eis' ? baueEis(welt) : n === 'backen' ? baueBacken(welt) : n === 'kinderzimmer' ? baueKinderzimmer(welt) : baueRaum(n, welt);
+const istZimmer = n => !EIGEN.includes(n);
+let laden, kauf, wuensche; const lagen = () => [anziehen, laden, kauf, wuensche.freude], obere = () => lagen().reverse().find(l => l.an);
 const warte = s => new Promise(f => setTimeout(f, s * 1000));
 
 /** Szene wechseln. Aus dem Haus wird ins Zimmer hineingezoomt, zurück wieder heraus. */
 async function oeffne(n) {
+  if (n.startsWith('laden')) { if (!laden.an) laden.zeige(n.slice(6)); return; }
   if (n === 'anziehen') { if (!anziehen.an) { anziehen.zeige(); knoepfe(false); } return; }
   if (wechsel) return; wechsel = true; ruhe = 0; const von = szene?.name;
   try {
-    if (anziehen.an) anziehen.schliesse();
-    const da = ladeBilder(ATLAS[n]); let gezoomt = null;
-    if (von === 'haus' && istZimmer(n)) gezoomt = new Promise(f => szene.fahre(n, true, f));
+    if (anziehen.an) anziehen.schliesse(); if (laden.an) laden.schliesse(); kauf.schliesse(); wuensche.freude.schliesse(); if (n === 'haus') verteile(welt.katzenOrt);
+    const da = ladeBilder(atlanten(n)); let gezoomt = null;
+    if (von === 'haus' && IMHAUS.includes(n)) gezoomt = new Promise(f => szene.fahre(n, true, f));
     else if (von) blendeZiel = 1;
     await Promise.all([da, gezoomt, von && !gezoomt ? warte(.28) : 0]); if (gezoomt) { blendeZiel = 1; await warte(.22); }
-    setze(n); if (n === 'haus' && von && istZimmer(von)) szene.fahre(von, false); blendeZiel = 0;
-    entlade(new Set([...IMMER, ...ATLAS[n], ...(n === 'haus' ? [] : [])])); if (gestartet) begruesse(n);
+    setze(n); if (n === 'haus' && IMHAUS.includes(von)) szene.fahre(von, false); blendeZiel = 0;
+    entlade(new Set([...IMMER, ...atlanten(n)])); if (gestartet) begruesse(n);
   } catch (e) { console.error(e); blendeZiel = 0; } finally { wechsel = false; }
 }
-let blendeZiel = 0;
+let blendeZiel = 0, szeneVon = null;
 function setze(n) {
   szene?.verlasse?.(); raeumeAuf(); if (istZimmer(n)) stand.ort = n; szene = baue(n); lichtOrt = null;
-  if (istZimmer(n)) { const p = n === 'kinderzimmer' && stand.helena ? stand.helena : szene.start; [helena.x, helena.y] = aufBoden(...p); helena.ziel = null; helena.wende('vorn'); kamera = 0; }
-  if (!muenzenUnterwegs()) zeigeMuenzen(); if (gestartet) szene.betritt?.(); speichere(); knoepfe(n === 'haus'); hinweisNr = 0; naechster = 8;
+  if (istZimmer(n)) { if (helena.hand && !helena.hand.herkunft) helena.hand.herkunft = [...(ATLAS[szeneVon] || [])].filter(a => a.endsWith('_dinge')); szeneVon = n; const p = n === 'kinderzimmer' && stand.helena ? stand.helena : szene.start; [helena.x, helena.y] = aufBoden(...p); helena.ziel = null; helena.wende('vorn'); kamera = 0; }
+  if (!muenzenUnterwegs()) zeigeMuenzen(); if (gestartet) szene.betritt?.(); speichere(); knoepfe(n === 'haus'); $('#besen').hidden = !istZimmer(n); hinweisNr = 0; naechster = 8;
 }
 function begruesse(n) { if (n === 'haus') sage(stand.gesehen.haus ? 'haus_kurz' : 'haus'); else if (istZimmer(n)) sage('raum_' + n); if (!stand.gesehen[n]) { stand.gesehen[n] = 1; speichere(); } }
 
@@ -58,22 +74,23 @@ function maleLicht() {
 
 /* ---------- Bild ---------- */
 function zeichne(dt) {
+  { const b = $('#besen'), v = lagen().some(l => l.offen) ? 'hidden' : ''; if (b.style.visibility !== v) b.style.visibility = v; }
   const { s, ox, oy, dpr, breite } = sicht, k = s * dpr, frei = (B + 2 * RAND - breite) / 2, zimmer = !szene.eigen;
   kamera = zimmer ? kamera + (klemme((helena.x - B / 2) * .06, -Math.min(38, frei * .55), Math.min(38, frei * .55)) - kamera) * Math.min(1, dt * 2.5) : 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#e9cdbf'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, ox * dpr, oy * dpr);
   ctx.save(); ctx.beginPath(); ctx.rect((B - breite) / 2, 0, breite, H); ctx.clip();
   if (zimmer) {
-    const schicht = (f, g) => { ctx.save(); ctx.translate(-kamera * f, 0); g(); ctx.restore(); }, figuren = [[helena.y, helena]]; if (szene.gast && !(anziehen.offen && anziehen.wer === szene.gast.wer)) figuren.push([szene.gast.y, szene.gast]); if (szene.katze && szene.name !== 'kinderzimmer') figuren.push([szene.katze.y, szene.katze]);
-    schicht(.55, () => szene.maleHinten()); schicht(1, () => { szene.maleDinge(figuren); if (!anziehen.offen) maleTeilchen(dt); }); schicht(1.9, () => male(szene.ebenen.vorne)); maleLicht();
-    if (anziehen.offen) { anziehen.male(); maleTeilchen(dt); }
+    const schicht = (f, g) => { ctx.save(); ctx.translate(-kamera * f, 0); g(); ctx.restore(); }, voll = [anziehen, laden].find(l => l.offen), figuren = helena.getragen ? [] : [[helena.tiefe, helena]]; for (const g of szene.gaeste || []) if (!g.getragen && !(voll && voll.wer === g.wer)) figuren.push([g.tiefe, g]);
+    schicht(.55, () => szene.maleHinten()); schicht(1, () => { szene.maleDinge(figuren); for (const p of [helena, ...szene.gaeste]) if (p.getragen) p.male(); szene.maleVorneDinge?.(); if (!voll) for (const p of [helena, ...szene.gaeste]) if (!p.getragen) wuensche.maleBlase(p); if (!lagen().some(l => l.offen)) maleTeilchen(dt); }); schicht(1.9, () => male(szene.ebenen.vorne)); maleLicht();
   } else szene.male(dt);
+  { const l = lagen().filter(l => l.offen); if (!l.length) wuensche.male(); l.forEach(l => l.male()); if (l.length) maleTeilchen(dt); }
   maleMuenzen(dt, muenzbild); if (blende > .01) { ctx.globalAlpha = Math.min(1, blende); ctx.fillStyle = '#fbeadd'; ctx.fillRect(-RAND, 0, B + 2 * RAND, H); ctx.globalAlpha = 1; } ctx.restore();
 }
 let zuletzt = 0;
 function lauf(t) {
   requestAnimationFrame(lauf);                                                       // zuerst: ein einzelner Fehler hält das Spiel nicht an
   const dt = Math.min(.034, (t - zuletzt) / 1000 || 0); zuletzt = t; zeit += dt; blende += klemme(blendeZiel - blende, -dt * 4, dt * 5);
-  helena.tick(dt); szene.tick(dt); anziehen.tick(dt); hinweis(dt); zeichne(dt);
+  helena.tick(dt); szene.tick(dt); anziehen.tick(dt); laden.tick(dt); kauf.tick(dt); wuensche.tick(dt, gestartet && !wechsel && !obere()); hinweis(dt); zeichne(dt);
 }
 
 /* ---------- Hinweise, wenn 8 Sekunden nichts passiert ---------- */
@@ -82,9 +99,10 @@ function hinweis(dt) {
   if (!gestartet || wechsel) return; if (spricht() || muenzenUnterwegs() || finger !== null) ruhe = 0; ruhe += dt;
   if (glitzer > 0) { glitzer -= dt; if (Math.random() < dt * 9) { const [x, y] = glitzerOrt; streue('stern', x + zufall(-60, 60), y + zufall(-60, 60), 1, { v: 20, hoch: 30, g: 20, gross: .6 }); } }
   if (ruhe < naechster) return; ruhe = 0; naechster = Math.min(24, naechster + 6);
-  if (!szene.eigen && !anziehen.an && !stand.gesehen.laufen) { glitzerOrt = [klemme(helena.x + (helena.x > 800 ? -300 : 300), 300, 1300), 960]; glitzer = 3.5; klang.glitzer(); sage('laufen', true); stand.gesehen.laufen = 1; return; }
+  if (!szene.eigen && !obere() && !stand.gesehen.laufen) { glitzerOrt = [klemme(helena.x + (helena.x > 800 ? -300 : 300), 300, 1300), 960]; glitzer = 3.5; klang.glitzer(); sage('laufen', true); stand.gesehen.laufen = 1; return; }
+  if (!szene.eigen && !obere() && hinweisNr % 3 === 1) for (const [g, s] of [['tragen', 'tragen_tipp'], ['ziehen', 'ziehen_tipp']]) if (!stand.gesehen[g]) { stand.gesehen[g] = 1; hinweisNr++; glitzerOrt = helena.kopf; glitzer = 3.5; klang.glitzer(); sage(s, true); return; }
   if (szene.name === 'kinderzimmer' && !stand.gesehen.haus && hinweisNr % 2) { hinweisNr++; wackle(knopf[0]); klang.glitzer(); sage('hinweis_haus', true); return; }
-  const h = (anziehen.an ? anziehen : szene).hinweis(hinweisNr++); if (!h) return; glitzerOrt = h.ort; glitzer = 3.5; klang.glitzer(); if (h.satz) sage(h.satz, true);
+  const h = (obere() || szene).hinweis(hinweisNr++); if (!h) return; glitzerOrt = h.ort; glitzer = 3.5; klang.glitzer(); if (h.satz) sage(h.satz, true);
 }
 
 /* ---------- Finger ---------- */
@@ -93,18 +111,22 @@ let finger = null, folgt = false, ab = [0, 0], gezogen = false;
 export const getippt = [];                                                         // für Tests
 cv.addEventListener('pointerdown', e => {
   tonAn(); if (!gestartet || wechsel || finger !== null) return; ruhe = 0; naechster = 8; glitzer = 0; finger = e.pointerId; folgt = false; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* Finger schon weg */ }
-  let [x, y] = zuBuehne(e); if (anziehen.an) { getippt.push(anziehen.ab(x, y)); return; } if (szene.ab) { getippt.push(szene.ab(x, y)); return; }
+  let [x, y] = zuBuehne(e); const lg = obere(); if (lg) { getippt.push(lg.ab(x, y)); return; } { const w = wuensche.tipp(x, y, szene.eigen ? 0 : kamera); if (w) { getippt.push(w); return; } } if (szene.ab) { getippt.push(szene.ab(x, y)); return; }
   x += kamera; ab = [x, y]; gezogen = false; helena.blick = klemme((x - helena.x) / 500, -1, 1);
-  const n = szene.tipp(x, y); getippt.push(n); if (n) { folgt = n === 'helena'; return; }
-  if (!szene.eigen && y > 760) { stand.gesehen.laufen = 1; folgt = true; streue('punkt', x, y, 3, { v: 80, hoch: 60, gross: .6, dauer: .6 }); geh(x, y); } else { streue('punkt', x, y, 3, { v: 60, hoch: 40, gross: .5, dauer: .5 }); }
+  ziehe = szene.greif?.(x, y) || null; if (ziehe) return; tippe(x, y);
 });
+let ziehe = null;
+function tippe(x, y) {
+  const n = szene.tipp(x, y); getippt.push(n); if (n) { if (n === 'katze') welt.getan('katze'); else welt.getan('ding', szene.name, n); return; }
+  if (!szene.eigen && y > 760) { stand.gesehen.laufen = 1; folgt = true; streue('punkt', x, y, 3, { v: 80, hoch: 60, gross: .6, dauer: .6 }); geh(x, y); } else { streue('punkt', x, y, 3, { v: 60, hoch: 40, gross: .5, dauer: .5 }); }
+}
 const geh = (x, y) => helena.geh(...aufBoden(x, y), () => { if (szene.name === 'kinderzimmer') { stand.helena = [Math.round(helena.x), Math.round(helena.y)]; speichere(); } helena.blick = 0; });
 cv.addEventListener('pointermove', e => {
-  if (e.pointerId !== finger) return; ruhe = 0; if (anziehen.an) return anziehen.zieh(...zuBuehne(e));
+  if (e.pointerId !== finger) return; ruhe = 0; { const lg = obere(); if (lg) return lg.zieh(...zuBuehne(e)); } if (ziehe) { const [x, y] = zuBuehne(e); return ziehe.zieh(x + kamera, y); }
   if (szene.zieh) { for (const q of e.getCoalescedEvents?.() || []) szene.zieh(...zuBuehne(q)); return szene.zieh(...zuBuehne(e)); }
   if (!folgt || szene.eigen) return; const [x, y] = zuBuehne(e); gezogen ||= Math.hypot(x + kamera - ab[0], y - ab[1]) > 45; if (gezogen && Math.hypot(x + kamera - helena.x, y - helena.y) > 40) geh(x + kamera, y);
 });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId !== finger) return; finger = null; folgt = false; if (anziehen?.an) anziehen.los(...zuBuehne(e)); else szene?.los?.(...zuBuehne(e)); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId !== finger) return; finger = null; folgt = false; if (ziehe) { const z = ziehe, [x, y] = zuBuehne(e); ziehe = null; if (z.bewegt) getippt.push(z.los(x + kamera, y)); else tippe(...ab); return; } const lg = anziehen && obere(); if (lg) lg.los(...zuBuehne(e)); else szene?.los?.(...zuBuehne(e)); });
 for (const n of ['touchend', 'touchstart', 'touchmove', 'gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => { if (n === 'touchend') tonAn(); if (e.cancelable && !(e.target.closest && e.target.closest('button'))) e.preventDefault(); }, { passive: false });
 
 /* ---------- Anzeige und Start ---------- */
@@ -113,8 +135,13 @@ const wackle = k => { k.classList.remove('wackel'); void k.offsetWidth; k.classL
 function knoepfe(imHaus) { knopf[0]?.classList.toggle('an', imHaus); }
 for (const [i, b] of ['house', 'dress', 'cat', 'cone', 'unicorn', 'sunflower'].entries()) {
   const k = document.createElement('button'); k.className = 'knopf'; k.innerHTML = `<img src="bilder/knopf_${b}.webp" alt="">`; knopf.push(k);
-  k.addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel) return; ruhe = 0; wackle(k); klang.knopf(); if (i) sage('bald'); else if (szene.name !== 'haus') oeffne('haus'); else sage('haus_kurz'); }); $('#leiste').append(k);
+  k.addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel) return; ruhe = 0; wackle(k); klang.knopf(); if (i > 3) sage('bald'); else if (i) { const z = ['', 'boutique', 'katzenkorb', 'eisstand'][i]; if (szene.name !== z) oeffne(z); else sage('raum_' + z); } else if (szene.name !== 'haus') oeffne('haus'); else sage('haus_kurz'); }); $('#leiste').append(k);
 }
+const schloesser = () => { for (const [n, i] of [['eisstand', 3]]) { let s = knopf[i].querySelector('i'); if (!stand.orte[n] && !s) { s = document.createElement('i'); s.innerHTML = `<img src="bilder/knopf_coin.webp" alt="">${ORTE[n].preis}`; knopf[i].append(s); knopf[i].classList.add('zu'); } if (stand.orte[n] && s) { s.remove(); knopf[i].classList.remove('zu'); } } }; schloesser();
+// Besen: festhalten räumt das Zimmer auf
+{ const k = $('#besen'); let uhr = 0; const weg = () => { clearTimeout(uhr); k.classList.remove('haelt'); };
+  k.addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel || obere()) return; ruhe = 0; k.classList.add('haelt'); klang.stoff(); sage('aufraeumen_halten'); uhr = setTimeout(async () => { weg(); klang.wusch(); const n = szene.name; szene.raeumeAuf?.(); szene.sachen?.raeumeAuf(); await oeffne(n); klang.glitzer(); for (let i = 0; i < 8; i++) streue('stern', zufall(200, 1400), zufall(300, 950), 4); sage('aufgeraeumt'); }, 1600); });
+  for (const n of ['pointerup', 'pointerleave', 'pointercancel']) k.addEventListener(n, weg); }
 let gezeigt = 0; const zeigeMuenzen = () => { $('#muenzen b').textContent = gezeigt = stand.muenzen; };
 zeigeMuenzen(); $('#schluessel b').textContent = stand.schluessel;
 beiMuenze(() => { gezeigt = Math.min(stand.muenzen, gezeigt + 1); $('#muenzen b').textContent = gezeigt; wackle($('#muenzen')); });
@@ -129,11 +156,12 @@ los.addEventListener('click', () => {
 
 (async () => {
   const ort = ATLAS[stand.ort] && istZimmer(stand.ort) ? stand.ort : 'kinderzimmer';
-  await Promise.all([ladeBilder(['helena', 'kleidung', 'zimmer_klein', ...ATLAS[ort]]), new Promise(f => { muenzbild = new Image(); muenzbild.onload = muenzbild.onerror = f; muenzbild.src = 'bilder/knopf_coin.webp'; }), RAEUME[ort]?.gast ? ladeBilder([RAEUME[ort].gast[0]]) : 0]);
-  const p = PUNKTE.zimmer_punkte; for (const w of ['helena', 'lewin', 'lotte']) welt.puppen.push(new Puppe(w, 800, 930, p.horizont[1], p.fuss[1])); helena = welt.puppen[0]; helena.schritt = klang.schritt;
-  anziehen = baueAnziehen(welt, () => { knoepfe(false); const g = szene.gast; if (g) [g.x, g.y] = [RAEUME[szene.name].gast[1], RAEUME[szene.name].gast[2]]; });
-  setze(ort); requestAnimationFrame(lauf); FW.bereit = Math.round(performance.now());
+  await Promise.all([ladeBilder(['helena', 'kleidung', 'kleidung2', 'zimmer_klein', ...ATLAS[ort]]), new Promise(f => { muenzbild = new Image(); muenzbild.onload = muenzbild.onerror = f; muenzbild.src = 'bilder/knopf_coin.webp'; }), ladeBilder(['lewin', 'lotte'])]);
+  await ladeEigene(); const p = PUNKTE.zimmer_punkte; for (const w of ['helena', 'lewin', 'lotte']) welt.puppen.push(new Puppe(w, 800, 930, p.horizont[1], p.fuss[1])); helena = welt.puppen[0]; helena.schritt = klang.schritt;
+  anziehen = baueAnziehen(welt, () => knoepfe(false));
+  laden = baueAnziehen(welt, () => {}, true); kauf = baueKauf(welt); wuensche = baueWuensche(welt); verteile(welt.katzenOrt);
+  await ladeBilder([...atlanten(ort), 'symbole', 'katzen_klein', 'sachen_dinge']); setze(ort); requestAnimationFrame(lauf); FW.bereit = Math.round(performance.now());
   await Promise.all([ladeStimmen().catch(() => {}), ladeBilder(IMMER)]); los.disabled = false;
   if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-self.FW = { get helena() { return helena; }, get szene() { return szene; }, get anziehen() { return anziehen; }, welt, stand, sprachlog, getippt, pruefe, oeffne, get kamera() { return kamera; }, get wechsel() { return wechsel; }, get finger() { return finger; } };   // zum Prüfen
+self.FW = { get helena() { return helena; }, get szene() { return szene; }, get anziehen() { return anziehen; }, get laden() { return laden; }, get kauf() { return kauf; }, welt, stand, sprachlog, getippt, pruefe, oeffne, get kamera() { return kamera; }, get wechsel() { return wechsel; }, get finger() { return finger; } };   // zum Prüfen

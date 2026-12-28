@@ -4,8 +4,8 @@ wie groß eine Puppe im Spiel wirkt, steht in filzwelt/daten/puppen.js."""
 from gemein import *
 PUPPEN={
  'helena':dict(haut='#ffe3cf',augen='#4f8fc4',brauen='#b98a4e',haar='#f7c566',frisur='zoepfe',schleife='#e58a99',gross=1.15),
- 'lewin': dict(haut='#ffdcc2',augen='#7a5230',brauen='#7c5230',haar='#a5713f',frisur='kurz',schleife=None,gross=1.15),
- 'lotte': dict(haut='#fcd6b8',augen='#5b9474',brauen='#6b4326',haar='#8a5430',frisur='bob',schleife=None,gross=1.15),
+ 'lewin': dict(haut='#ffdcc2',augen='#7a5230',brauen='#a57a46',haar='#e0b777',frisur='kurz',schleife=None,gross=1.15),
+ 'lotte': dict(haut='#fcd6b8',augen='#5b9474',brauen='#96693c',haar='#d8b083',frisur='bob',schleife=None,gross=1.15),
 }
 def arm(s,posen,p):
     sh,el,ha=[np.array(v,float)*[s,1,1] for v in posen];sk=p['haut'];n='l' if s<0 else 'r'

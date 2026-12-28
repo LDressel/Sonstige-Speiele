@@ -11,7 +11,7 @@ export const FORMEN = {
 export const VERZAUBERN = ['wolke', 'spinne', 'dornen', 'geist', 'matsch'];
 // Schwierigkeit: naeh = erlaubter Abstand, deck = so viel der Form muss getroffen sein, genau = so viel des Gemalten muss passen, spur = wie deutlich die Form vorgezeichnet ist
 export const STUFEN = [
-  { naeh: 74, deck: .70, genau: .45, spur: 1, doppelt: 0, ab: 0 },
-  { naeh: 64, deck: .74, genau: .5, spur: .55, doppelt: 1, ab: 2 },
-  { naeh: 58, deck: .76, genau: .55, spur: .22, doppelt: 2, ab: 5 },
+  { naeh: 54, deck: .93, genau: .80, spur: 1, doppelt: 0, ab: 0 },
+  { naeh: 51, deck: .94, genau: .83, spur: .55, doppelt: 1, ab: 2 },
+  { naeh: 49, deck: .94, genau: .85, spur: .22, doppelt: 2, ab: 5 },
 ];
