@@ -153,6 +153,21 @@ Ganz ohne Lesen, ohne Zeitdruck und ohne Verlieren.
   (dort geht es auch zurück zur Übersicht).
 - Kein Spielstand, keine Werbung, keine Daten werden gesendet. Läuft nach dem ersten Öffnen auch offline.
 
+## Helenas Filzwelt (`filzwelt/`)
+
+Das fünfte Spiel, für Helena (5): eine Welt aus Filz, ganz ohne Lesen, ohne Zeitdruck und ohne Verlieren.
+Es wird in Abschnitten gebaut und wächst noch.
+
+**Spielen:** `https://ldressel.github.io/Sonstige-Speiele/filzwelt/`
+
+- **Haus:** acht Zimmer zum Antippen, in jedem gibt es viel zu entdecken und eine versteckte Münze.
+- **Ankleide:** Helena, Lewin und Lotte umziehen (Spiegel im Ankleidezimmer).
+- **Zauberwerkstatt:** Formen nachmalen und Böses in Gutes verwandeln (Zauberstab auf dem Dachboden), dafür gibt es Münzen.
+
+### Für Eltern
+- Der Spielstand wird automatisch auf dem Gerät gespeichert. Zurücksetzen: den kleinen Pfeil auf dem Startbild 3 Sekunden halten.
+- Bilder: `werkzeuge/filzwelt/LIESMICH.md`, Stimme: `werkzeuge/sprache/LIESMICH.md` (`erzeuge_ki.py`).
+
 ## Sprachdateien erzeugen (`werkzeuge/sprache/`)
 
 Alle Sprechtexte stehen in der `texte.json` des jeweiligen Spiels. Daraus macht `erzeuge.py` MP3s
