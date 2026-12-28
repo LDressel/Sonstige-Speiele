@@ -51,7 +51,7 @@ def balken():
     for s in(-1,1):x_((s*8.0,YW-.3,4.75),(4.6,.4,.3),HOLZ,.05,(0,s*.62,0));x_((s*9.25,YW-.12,5.0),(4.5,.1,2.2),'#a8596a',.05,(0,s*.62,0))
     x_((0,YW-.2,1.02),(21,.3,.16),HOLZ,.04)
 # Was hüpft, fliegt oder weggezogen wird, wirft keinen eingebrannten Schatten (den malt das Spiel). Hängendes wirft ihn etwas kleiner.
-LOS={'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'eis':(),'back':(),'sachen':()}
+LOS={'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'einhornwiese':('frosch',),'fruehling':('kueken','kueken2','ballons'),'eis':(),'back':(),'sachen':()}
 HAENGT=('pinata','rundspiegel','spiegel2','lampe2','bild','bild2','spiegel','handtuch','glocke')
 L=lambda f,*a,**k:(lambda:f(*a,**k))
 def raum(name):
@@ -120,6 +120,23 @@ def raum(name):
         d('wagen',[L(eiswagen,True),L(eiswagen)],-.2,2.6,0,1.08);d('schild',L(riesenwaffel),-2.35,2.3,0,.95);d('schirm',L(sonnenschirm),3.05,1.9,0,.95);d('brunnen',L(brunnen),-3.95,1.5,0,.8);d('ballons',L(ballons),1.75,2.0,0,.95);d('blumen',L(H_.blumen,((-.25,.5,ROSA),(.0,.7,LILA),(.25,.45,HONIG))),-2.65,.95,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,CREME),(.0,.65,ROT),(.25,.42,BLAU))),4.35,1.1,0,.9)
         d('igel',L(igel),2.15,.75,0,.9);d('vogel',L(vogel),3.4,3.9,.85,.8,0,'zaun');d('pinguin',L(pinguin),0,0,0)
         vor=[(H_.pilz,(ROT,),-3.15,-3.4,-.2,1.7),(pflanze,('#8fb573','#c9857a'),3.25,-3.4,-.35,1.2)]
+    if name in('einhornwiese','fruehling'):
+        import haus as H_,wiese_teile as WT;fr=name=='fruehling';H_.himmel('#b9dcea' if fr else '#a9d3e6','#fdeedd');teil('himmel');group('hh')
+        for q in((-13,9,7.5,2.6,'#c9dca0'),(-5,10,7,3.0,'#b9d3a0'),(5,10,8,2.7,'#d6dfa6'),(14,9,7.5,2.8,'#b9d3a0'),(0,8.5,9,1.7,'#dbe6ae')) if fr else((-14,9,8,3.1,'#a9c78e'),(-5,10,8,2.5,'#b9d3a0'),(5,10,7,3.2,'#a9c78e'),(14,9,8,2.5,'#c3d9a8'),(1,8.5,9,1.7,'#c3d9a8')):H_.huegel(*q)
+        H_.wiese('#b3cd86' if fr else '#a5c583','#a2c078' if fr else '#93b676',None if not fr else '#efdcb4')
+        for o in objs():o['teil']={'himmel':'wand','wiese':'boden'}.get(o['teil'],o['teil'])
+        d('sonne',L(H_.sonne),-2.3 if fr else 3.2,7,4.75,.95);d('wolke',L(H_.wolke),2.4 if fr else -2.4,7,4.85,.95);d('wolke2',L(H_.wolke),-7.6,7,4.6,1.1)
+        if fr:
+            d('baum',L(H_.baum,'#f3c0cc',False),-4.6,4.0,0,1.35);d('baum2',L(H_.baum,'#cfe0a0',False),8.0,4.2,0,1.3);d('zaun',L(H_.zaun),2.6,4.1,0,1.0);d('zaun2',L(H_.zaun),-6.6,4.1,0,1.0)
+            d('stand',L(WT.marktstand),-.3,3.0,0,1.05);d('osterbaum',L(WT.osterbaum),-2.55,2.9,0,1.05);d('orgel',L(WT.drehorgel),2.75,2.7,0,1.1);d('korb',L(WT.hasenkorb),-4.25,2.0,0,.95);d('hase',L(hase),0,0,0);d('huhn',L(WT.huhn),4.55,2.0,0,.95);d('ballons',L(ballons),6.0,2.6,0,1.0)
+            d('tulpen',L(WT.tulpen),-6.3,2.6,0,1.05);d('karre',L(WT.schubkarre),7.3,1.7,0,.95);d('blumen',L(H_.blumen,((-.25,.5,HONIG),(.0,.7,CREME),(.25,.45,HONIG))),-2.9,1.05,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,LILA),(.0,.65,ROSA),(.25,.42,LILA))),3.55,.95,0,.9);d('kueken',L(WT.kueken),-7.5,1.2,0,1.0);d('kueken2',L(WT.kueken),5.7,.95,0,1.0);d('gras',L(WT.gras),0,0,0)
+            for c in WT.EIER:d('ei_'+c,[L(WT.ei_,c),L(WT.ei_,c,'unten'),L(WT.ei_,c,'oben')],0,0,0)
+            vor=[(WT.tulpen,(),-3.3,-3.4,-.5,1.3),(H_.pilz,(ROT,),3.2,-3.4,-.2,1.6)]
+        else:
+            d('stall',[L(WT.stall),L(WT.stall,True)],-.2,3.4,0,1.12);d('baum',L(H_.baum),-3.6,4.0,0,1.35);d('baum2',L(H_.baum,'#a9c78e'),8.1,4.2,0,1.3);d('zaun',L(H_.zaun),3.1,4.2,0,1.0);d('zaun2',L(H_.zaun),4.75,4.2,0,1.0);d('zaun3',L(H_.zaun),-6.4,4.2,0,1.0);d('zaun4',L(H_.zaun),-8.05,4.2,0,1.0)
+            d('album',L(WT.album),2.75,2.7,0,1.0);d('trog',L(WT.trog),4.5,2.9,0,.95);d('schmuckstand',L(WT.schmuckstand),-2.75,2.6,0,.95);d('buersten',L(WT.buersten),-4.35,2.3,0,.9);d('heu',L(WT.heu),6.2,2.9,0,1.0);d('beet',L(WT.beet),7.5,1.7,0,.95);d('teich',L(WT.teich),-6.9,1.9,0,1.05);d('frosch',L(WT.frosch),-5.65,1.3,0,.95);d('seepferd',L(WT.seepferd),0,0,0);d('huerde',L(WT.huerde),5.4,1.0,0,.95)
+            d('blumen',L(H_.blumen,((-.25,.5,ROSA),(.0,.7,LILA),(.25,.45,HONIG))),-3.3,1.0,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,CREME),(.0,.65,ROT),(.25,.42,BLAU))),3.6,1.2,0,.9);d('pilz',L(H_.pilz,LILA),-7.9,3.3,0,1.1)
+            vor=[(H_.pilz,(ROT,),-3.15,-3.4,-.2,1.7),(H_.blumen,(((-.25,.5,ROSA),(.0,.7,CREME),(.25,.45,LILA)),),3.2,-3.4,-.3,1.8)]
     if name=='eis':
         teil('wand');teil('boden');d('theke',L(theke),0,0,.0001);d('markise',L(markise,12,1.2,26),0,-2.2,4.45,1)
         for s in EIS:d('kugel_'+s,L(kugel,s),0,0,0);d('wanne_'+s,L(eiswanne,s),0,0,0)

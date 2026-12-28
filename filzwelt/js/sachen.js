@@ -1,5 +1,5 @@
 // Sachen ziehen, ablegen, kombinieren und den Figuren in die Hand geben. Arbeitet für jedes Zimmer gleich.
-import { ctx, male, lage, klang, sage, stand, speichere, spricht, XL, XR } from './kern.js';
+import { ctx, male, lage, gibt, klang, sage, stand, speichere, spricht, XL, XR } from './kern.js';
 import { Feder, schatten, BISS0, BISS } from './figuren.js';
 import { streue, steige, klemme, zufall } from './effekte.js';
 import { macheGeraete, verzaubere } from './geraete.js';
@@ -25,7 +25,7 @@ export function macheSachen(raum, welt) {
   const behalte = o => { if (o.moebel) { if (name === 'eigenes' && o.neu && !o.halter) merke(o, raum); return; } if (o.eigen) { const e = stand.eigen[o.eigen]; if (e && o.neu && !o.halter) { e.o = name; e.p = [Math.round(o.neu.x), Math.round(o.neu.y), Math.round(o.neu.tiefe)]; speichere(); } return; } if (o.frei || o.gastDing || !o.zug) return; const e = merk()[o.n] = {}; if (o.neu) e.p = [Math.round(o.neu.x), Math.round(o.neu.y), Math.round(o.neu.tiefe)]; if (o.inhalt) e.i = o.inhalt; if (o.gross !== 1) e.g = o.gross; speichere(); };
   const tiefe = o => o.neu ? o.neu.tiefe : o.y, k = o => o.gross * (o.neu ? mz(o.neu.tiefe) / o.m0 : 1), fuss = o => o.neu ? [o.neu.x, o.neu.y] : o.anker;
   const mitte = o => { const [x, y] = fuss(o), s = k(o); return [x + (o.l.x + o.l.w / 2 - o.anker[0]) * s * (o.spiegel ? -1 : 1), y + (o.l.y + o.l.h / 2 - o.anker[1]) * s]; };
-  function neuesDing(n, x, y, b = 'sachen_d_' + n) {                                                  // etwas Loses, z. B. ein Keks aus der Dose
+  function neuesDing(n, x, y, b = (gibt('sachen_d_' + n) ? 'sachen_d_' : 'einhorn_l_') + n) {                                                  // etwas Loses, z. B. ein Keks aus der Dose
     const alt = dinge.filter(o => o.frei && !o.eigen && !o.halter); if (alt.length > 13) dinge.splice(dinge.indexOf(alt[0]), 1);
     const o = { n, id: 'frei/' + ++lfd, frei: true, d: { art: 'huepf', klang: 'huepf', p: 'herz' }, zug: LOSES[n], z: 0, zahl: 1, bild: () => b, l: lage(b), y: fy, m0: 1, gross: 1, tipps: 0, f: new Feder(0, 190, 7), h: 0, vh: 0, strom: 0, zugZiel: 0, zugW: 0, anker: [0, 0], fuss: [0, 0], neu: { x, y, tiefe: 880 }, inhalt: null };
     raum.ausstatten(o); dinge.push(o); return o;
@@ -96,10 +96,10 @@ export function macheSachen(raum, welt) {
         zieh(x, y) {
           if (!bewegt) { if (Math.hypot(x - zx, y - zy) < 26) return; bewegt = true; if (q) { { const i = o.quelle = ((o.quelle ?? Math.floor(Math.random() * q.length)) + 1) % q.length; ding = neuesDing(q[i], x, y); } o.f.v = 2; neu = true; } if (ding.halter) { ding.halter.hand = null; ding.halter.tut = null; ding.halter = null; } klang.huepf(.8); ding.amFinger = true; ding.auf = null; stand.gesehen.ziehen = 1; }
           ding.h = 0; ding.vh = 0; ding.faellt = false; const s = ding.gross * mz(930) / ding.m0; ding.neu = { x: klemme(x, -720, 2320) - (ding.l.x + ding.l.w / 2 - ding.anker[0]) * s, y: y - 18 - (ding.l.y + ding.l.h / 2 - ding.anker[1]) * s, tiefe: 930 };
-          if (Math.random() < .12) steige('stern', x, y); for (const p of [welt.helena, ...raum.gaeste]) if (p && Math.abs(x - p.x) < 160 && y > p.y - 540 * p.mass) p.froh = Math.max(p.froh, .3);
+          raum.einhorn?.streich(ding, x, y); if (Math.random() < .12) steige('stern', x, y); for (const p of [welt.helena, ...raum.gaeste]) if (p && Math.abs(x - p.x) < 160 && y > p.y - 540 * p.mass) p.froh = Math.max(p.froh, .3);
         },
         los(x, y) {
-          if (!bewegt) return false; ding.amFinger = false; const [mx, my] = mitte(ding), trifft = (b, r) => b !== ding && !b.halter && raum.imKasten(b, mx, my, r);
+          if (!bewegt) return false; ding.amFinger = false; if (raum.einhorn?.nimm(ding, x, y)) return 'einhorn'; const [mx, my] = mitte(ding), trifft = (b, r) => b !== ding && !b.halter && raum.imKasten(b, mx, my, r);
           let best = null, wert = 9e9; for (const b of dinge) if (trifft(b, 24)) { const q = kombi(ding, b); if (!q) continue; const w = b.l.w * b.l.h * (q.b === '*' ? 1.5 : 1); if (w < wert) { wert = w; best = [b, q]; } }
           const wer = [welt.helena, ...raum.gaeste, ...raum.katzen].filter(p => p && p.trifft(mx, my)).sort((a, b) => (b.tiefe ?? b.y) - (a.tiefe ?? a.y))[0];
           if (best && !(wer && best[1].b === '*')) { verbinde(ding, best[0], best[1], neu || ding.gastDing ? null : start); return best[0].n; }

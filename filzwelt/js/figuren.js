@@ -29,7 +29,7 @@ export class Puppe {
   zieheAn(platz, stueck) { const k = this.kleidung; if (k[platz] === stueck) delete k[platz]; else { k[platz] = stueck; for (const v of VERDRAENGT[platz]) delete k[v]; } this.f.stauch.v = 3; speichere(); return k[platz] === stueck; }
   stoff(teil) { const k = this.kleidung; for (const st of [...Object.values(k), k.schuhe ? null : 'schuhe_socken']) if (st) { const n = `k_${st}_${this.sicht}_${teil}`; if (gibt(n)) return n; } return null; }
   get tiefe() { return this.platz ? this.platz.tiefe : this.y; }
-  geh(x, y, da = null) { if (this.an) { this.y = Math.max(870, Math.min(1000, this.platz.tiefe + 40)); this.x = this.platz.x; this.an = null; this.platz = null; } this.ziel = [x, y]; this.da = da; this.winkt = 0; }
+  geh(x, y, da = null) { if (this.an?.reitet) { this.an.reitet(x, y, da); return; } if (this.an) { this.y = Math.max(870, Math.min(1000, this.platz.tiefe + 40)); this.x = this.platz.x; this.an = null; this.platz = null; } this.ziel = [x, y]; this.da = da; this.winkt = 0; }
   winke(t = 2.2) { this.ziel = null; this.winkt = t; this.froh = Math.max(this.froh, t); this.wende('vorn'); }
   huepf(v = 620) { if (this.hoehe <= 0) { this.vh = v; this.f.stauch.v = -2; } }
   wende(s, d = 1) { if (s !== this.sicht || d !== this.dreh) { this.sicht = s; this.dreh = d; this.f.kipp.w = .8; } }

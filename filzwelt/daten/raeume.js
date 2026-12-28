@@ -93,6 +93,21 @@ export const RAEUME = {
       kratzbaum: { art: 'wackel', klang: 'stoff', p: 'punkt' }, bild: { art: 'pendel', klang: 'blubb', p: 'punkt' }, regal: { art: 'still' }, glas: { art: 'huepf', klang: 'klopf', p: 'stern' }, kanne: { art: 'huepf', klang: 'platsch', p: 'tropfen' }, korb: { art: 'wackel', klang: 'huepf', p: 'punkt', geheim: ['igel', .5, .2, 3, 'piep'], schnitt: .45 },
       uhr: { art: 'wackel', klang: 'kuckuck', wirf: ['kuckuck', .5, .42, 34] }, napf: { art: 'huepf', klang: 'mampf', p: 'punkt' }, napf2: { art: 'huepf', klang: 'platsch', p: 'tropfen' }, maus: { art: 'huepf', klang: 'piep', p: 'herz' }, ball: { art: 'huepf', klang: 'ring', p: 'stern' }, lampe: { art: 'schalter', haengt: 1, klang: ['klick', 'klick'], p: 'punkt' },
     } },
+  einhornwiese: {
+    start: [860, 965], hinweise: { album: 'album', stall: 'stall', heu: 'heu', huerde: 'huerde' },
+    dinge: {
+      sonne: { art: 'dreh', klang: 'glitzer', p: 'stern' }, wolke: { art: 'huepf', klang: 'wasser', strom: ['tropfen', .5, .9, 2] }, wolke2: { art: 'huepf', klang: 'wasser', strom: ['tropfen', .5, .9, 2] }, baum: { art: 'wackel', klang: 'fluester', p: 'punkt' }, baum2: { art: 'wackel', klang: 'vogel', p: 'herz' },
+      zaun: { art: 'wackel', klang: 'klimper', p: 'punkt' }, zaun2: { art: 'wackel', klang: 'klimper', p: 'stern' }, zaun3: { art: 'wackel', klang: 'klimper', p: 'punkt' }, zaun4: { art: 'wackel', klang: 'klimper', p: 'stern' }, stall: { art: 'tor', lockt: 1 }, album: { art: 'wackel', album: 1, lockt: 1 },
+      buersten: { art: 'wackel', klang: 'stoff', p: 'stern', braucht: 1, sagt: 'buersten' }, schmuckstand: { art: 'wackel', klang: 'glitzer', p: 'herz', braucht: 1, sagt: 'schmuckstand' }, trog: { art: 'wackel', klang: 'wasser', strom: ['tropfen', .5, .2, 1.6] }, heu: { art: 'wackel', klang: 'stoff', p: 'punkt' }, beet: { art: 'wackel', klang: 'huepf', gib: ['karotte'], sagt: 'beet' },
+      huerde: { art: 'wackel', klang: 'klopf', p: 'stern' }, teich: { art: 'wackel', klang: 'platsch', strom: ['tropfen', .5, .3, 1.4], geheim: ['seepferd', .5, .5, 4, 'platsch'], schnitt: .55 }, frosch: { art: 'huepf', hoch: 1, klang: 'quietsch', p: 'herz' }, pilz: { art: 'huepf', klang: 'huepf', p: 'punkt' }, blumen: { art: 'wackel', klang: 'blume', p: 'punkt' }, blumen2: { art: 'wackel', klang: 'blume', p: 'herz' },
+    } },
+  fruehling: {
+    start: [860, 975], hinweise: { huhn: 'huhn', orgel: 'orgel', korb: 'korb' },
+    dinge: {
+      sonne: { art: 'dreh', klang: 'glitzer', p: 'stern' }, wolke: { art: 'huepf', klang: 'wasser', strom: ['tropfen', .5, .9, 2] }, wolke2: { art: 'huepf', klang: 'wasser', strom: ['tropfen', .5, .9, 2] }, baum: { art: 'wackel', klang: 'fluester', p: 'herz' }, baum2: { art: 'wackel', klang: 'vogel', p: 'punkt' }, zaun: { art: 'wackel', klang: 'klimper', p: 'punkt' }, zaun2: { art: 'wackel', klang: 'klimper', p: 'stern' },
+      stand: { art: 'wackel', klang: 'ring', gib: ['schokolade'], sagt: 'osterstand' }, osterbaum: { art: 'wackel', klang: 'kristall', p: 'stern' }, orgel: { art: 'wackel', klang: 'tanz', tanz: 3.4, strom: ['note', .5, .1, 3.2] }, korb: { art: 'wackel', klang: 'papier', p: 'punkt', geheim: ['hase', .5, .55, 3, 'kichern'], schnitt: .55 }, huhn: { art: 'huepf', klang: 'gackern', p: 'punkt', huhn: 1 },
+      ballons: { art: 'huepf', klang: 'ballon', p: 'herz' }, tulpen: { art: 'wackel', klang: 'blume', p: 'herz' }, karre: { art: 'wackel', klang: 'quietsch', p: 'punkt' }, blumen: { art: 'wackel', klang: 'blume', p: 'punkt' }, blumen2: { art: 'wackel', klang: 'blume', p: 'herz' }, kueken: { art: 'huepf', klang: 'piep', p: 'herz' }, kueken2: { art: 'huepf', klang: 'piep', p: 'herz' },
+    } },
   eisstand: {
     start: [560, 965], hinweise: { wagen: 'wagen', ballon: 'ballons', brunnen: 'brunnen' },
     dinge: {

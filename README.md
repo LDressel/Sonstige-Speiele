@@ -173,6 +173,10 @@ Es wird in Abschnitten gebaut und wächst noch.
 - **Selbst Gemachtes mitnehmen:** Die geschmückte Torte und das gebaute Eis kann Helena in jedes Zimmer tragen, anschneiden und verfüttern.
 - **Alle dürfen überallhin:** Im offenen Haus Lewin, Lotte und die Katzen in ein anderes Zimmer ziehen. Katzen lassen sich auch im Zimmer tragen.
 - **Die Welt lebt:** Besuch kommt vorbei, alle tanzen mit, Katzen jagen Bällen nach, wer aus der Wanne kommt, tropft.
+- **Ostermarkt** (Sonnenblume unten, kostenlos): versteckte Eier antippen. Darin sind Münzen und Schlüssel, spätestens in jedem dritten Ei ist ein passender Schlüssel. Sind alle gefunden, versteckt das Huhn neue.
+- **Zwölf Einhörner befreien:** In jedem Zimmer und an vier Orten draußen und in den Läden steht oder hängt ein Käfig unter einem Tuch. Tuch wegziehen, passenden Schlüssel (Herz, Stern, Blume, Schneeflocke) ins Schloss ziehen und drehen.
+- **Einhornwiese** (Einhorn unten): füttern, reiten, über die Hürde springen. Mit dem Stall (20 Münzen) auch bürsten und schmücken. Sind alle zwölf frei, gibt es ein Regenbogenfest.
+- **Sammelalbum:** Einhorn-Knopf auf der Wiese noch einmal antippen. Fehlende Einhörner sind Schatten, Antippen zeigt das Versteck.
 - **Wünsche** in Sprechblasen: höchstens einer auf einmal, alle paar Minuten, laufen nie ab, geben 2–5 Münzen.
 - **Besen oben rechts festhalten:** räumt das Zimmer auf.
 

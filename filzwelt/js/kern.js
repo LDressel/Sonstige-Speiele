@@ -110,10 +110,13 @@ export const klang = {
   gong: () => { glocke(196, 0, .28); glocke(196, 1.1, .2); },
   kuckuck: () => [0, .8].forEach(t => { ton(784, t, .24, { laut: .16, an: .03 }); ton(622, t + .3, .34, { laut: .16, an: .03 }); }),
   ring: () => { for (let i = 0; i < 8; i++) glocke(1318, i * .07, .06); },
+  gackern: () => [0, .12, .22, .36].forEach((t, i) => ton(i === 3 ? 640 : 430, t, i === 3 ? .22 : .07, { art: 'triangle', bis: i === 3 ? 820 : 520, laut: .13 })),
   piep: () => [0, .13, .26].forEach(t => ton(1900, t, .08, { bis: 2500, laut: .07 })),
   vogel: () => [0, .12, .3, .4, .5].forEach((t, i) => ton(2100 + (i % 3) * 300, t, .1, { bis: 2900 - (i % 2) * 500, laut: .07 })),
   eule: () => [0, .5].forEach(t => ton(330, t, .38, { bis: 300, laut: .2, an: .08 })),
   quietsch: () => ton(700, 0, .22, { art: 'triangle', bis: 1300, laut: .1, an: .03 }),
+  wiehern: () => { const h = 1 + Math.random() * .25; for (let i = 0; i < 7; i++) ton((1150 - i * 75) * h, i * .075, .1, { art: 'triangle', bis: (1010 - i * 80) * h, laut: .09 - i * .008 }); rauschen(.52, .16, { f: 900, bis: 400, laut: .07 }); },
+  galopp: () => { for (let i = 0; i < 6; i++) [0, .09, .18].forEach((t, k) => ton(170 + k * 25, i * .34 + t, .06, { bis: 90, laut: .22 })); },
   papier: () => [0, .09, .17].forEach(t => rauschen(t, .08, { f: 3200, laut: .13, art: 'highpass' })),
   stoff: () => rauschen(0, .28, { f: 1400, bis: 500, laut: .12 }),
   wusch: () => rauschen(0, .7, { f: 400, bis: 2200, q: 1.4, laut: .25, art: 'bandpass' }),
@@ -128,7 +131,7 @@ export const klang = {
   fanfare: () => [[523, 0], [659, .13], [784, .26], [1046, .4], [784, .6], [1046, .74]].forEach(([f, t]) => { ton(f, t, .4, { art: 'triangle', laut: .13 }); glocke(f, t, .08); }),
   bumm: () => { ton(150, 0, .28, { bis: 55, laut: .5 }); rauschen(0, .09, { f: 900, laut: .2 }); },
   xylo: i => { const f = 523 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12][i % 8] / 12); ton(f, 0, .5, { laut: .24 }); ton(f * 4, 0, .12, { laut: .08 }); },
-  kristall: i => glocke(784 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12), 0, .2),
+  kristall: (i = Math.random() * 5 | 0) => glocke(784 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12), 0, .2),
   gitarre: () => { const k = [[196, 247, 294, 392, 494], [220, 262, 330, 440, 523], [262, 330, 392, 523, 659]][Math.floor(Math.random() * 3)]; k.forEach((f, i) => { ton(f, i * .035, 1.1, { art: 'triangle', laut: .13 }); ton(f * 2, i * .035, .4, { laut: .04 }); }); },
   rassel: () => [0, .12, .24, .36].forEach(t => rauschen(t, .07, { f: 5200, laut: .16, art: 'highpass' })),
   tuut: () => [0, .42].forEach(t => { ton(392, t, .3, { art: 'triangle', laut: .13, an: .03 }); ton(494, t, .3, { art: 'triangle', laut: .1, an: .03 }); }),
@@ -142,7 +145,7 @@ export const klang = {
 
 /* ---------- Speichern ---------- */
 const PLATZ = 'filzwelt', VERSION = 1;
-export const stand = { v: VERSION, muenzen: 0, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, eigenes: { w: 'creme', b: 'hell', m: [] } };
+export const stand = { v: VERSION, muenzen: 0, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, frei: [], entdeckt: {}, bund: {}, schmuck: {}, funde: 1, eigenes: { w: 'creme', b: 'hell', m: [] } };
 try { const g = JSON.parse(localStorage.getItem(PLATZ)); if (g && g.v === VERSION) Object.assign(stand, g); } catch (e) { /* ohne Speicher spielen */ }
 let gesperrt = false;
 export function neustart() { gesperrt = true; try { for (const k of Object.keys(localStorage)) if (k === PLATZ || k.startsWith(PLATZ + '_bild_')) localStorage.removeItem(k); } catch (e) { /* egal */ } location.reload(); }

@@ -23,6 +23,8 @@ python kleider.py alles                # Kleidung, passt allen drei Puppen; auch
 python haus.py haus alles              # offenes Haus; 'haus.py zauber alles' = Zauberwerkstatt
 python raeume.py bad neu               # nur Gegenstände, von denen es noch kein Bild gibt
 python eigenes.py moebel               # Möbel fürs eigene Zimmer; 'eigenes.py w_creme', 'b_hell' = Tapete, Boden
+python einhorn.py alle                 # zwölf Einhörner in Einzelteilen; 'einhorn.py luna' = nur eins, TEILE=bein1 = nur ein Teil
+python einhorn.py kaefig               # Käfig, Schlösser, Schlüssel, Tücher; 'einhorn.py schmuck' = Kränze, Schleifen, Decken
 python packe.py                        # roh/*.png -> filzwelt/bilder/*.webp und bilder.json
 ```
 - `K` = Bildpunkte je Bühnenpunkt, `N` = Qualität (Vorschau: `K=.8 N=16`).
@@ -40,6 +42,8 @@ python packe.py                        # roh/*.png -> filzwelt/bilder/*.webp und
 - Pizzaofen, Popcorn, Mixer, Waschmaschine: `filzwelt/daten/geraete.js`; Tortengeschmack und -formen: `backen.js`
 - Kleidung: `STUECKE` in `kleider.py` und `filzwelt/daten/kleidung.js`
 - Läden, Eis, Backsachen, Füllungen: Gegenstände in `laden.py`, aufgestellt in `raeume.py` (`boutique katzenkorb eisstand eis back sachen`)
+- Einhörner: Farben in `einhorn.py`, Verstecke und Schlösser in `filzwelt/daten/einhoerner.js`
+- Einhornwiese und Ostermarkt: Gegenstände in `wiese_teile.py`, aufgestellt in `raeume.py` (`einhornwiese fruehling`); Eiersuche: `filzwelt/js/ostern.js`
 - Preise: `filzwelt/daten/kleidung.js`, `katzen.js`, `orte.js`; Wünsche: `wuensche.js`; Eis-Stufen: `eis.js`; Backen: `backen.js`
 - Was man ziehen, füllen, essen und kombinieren kann: `filzwelt/daten/sachen.js`; wo sich Figuren hinsetzen: `filzwelt/daten/stellen.js`
 - Formen und Verwandlungen der Zauberwerkstatt: `filzwelt/daten/formen.js`

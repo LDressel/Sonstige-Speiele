@@ -1,7 +1,7 @@
 // Offline-Unterstützung: Dateien werden beim ersten Öffnen gespeichert, danach läuft das Spiel auch ohne Internet.
 // Nach jeder Änderung die Zahl erhöhen.
-const CACHE = 'filzwelt-v7';
-const FILES = ['./', './index.html', './stil.css', './manifest.webmanifest', ...['kern', 'figuren', 'effekte', 'kinderzimmer', 'raum', 'haus', 'ankleide', 'zauber', 'kaufen', 'katzen', 'eis', 'backen', 'wuensche', 'sachen', 'stellen', 'leben', 'wo', 'geraete', 'spielzeug', 'einrichten', 'spiel'].map(n => `./js/${n}.js`), ...['puppen', 'moebel', 'geraete', 'kleidung', 'kinderzimmer', 'raeume', 'formen', 'katzen', 'eis', 'wuensche', 'sachen', 'stellen', 'orte', 'backen'].map(n => `./daten/${n}.js`), './bilder/bilder.json', './ton/liste.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'filzwelt-v8';
+const FILES = ['./', './index.html', './stil.css', './manifest.webmanifest', ...['kern', 'figuren', 'effekte', 'kinderzimmer', 'raum', 'haus', 'ankleide', 'zauber', 'kaufen', 'katzen', 'eis', 'backen', 'wuensche', 'sachen', 'stellen', 'leben', 'wo', 'geraete', 'spielzeug', 'einrichten', 'einhorn', 'kaefig', 'album', 'ostern', 'spiel'].map(n => `./js/${n}.js`), ...['puppen', 'moebel', 'geraete', 'kleidung', 'kinderzimmer', 'raeume', 'formen', 'katzen', 'eis', 'wuensche', 'sachen', 'stellen', 'orte', 'backen', 'einhoerner'].map(n => `./daten/${n}.js`), './bilder/bilder.json', './ton/liste.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
     await c.addAll(FILES);

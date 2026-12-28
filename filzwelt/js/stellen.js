@@ -29,7 +29,7 @@ export function macheStellen(raum, welt) {
         get bewegt() { return bewegt; },
         zieh(x, y) { if (!bewegt) { if (Math.hypot(x - zx, y - zy) < 30) return; bewegt = true; if (p.an) { heim(p.an); p.an = null; p.platz = null; } p.ziel = null; p.winkt = 0; klang.kichern(); stand.gesehen.tragen = 1; } p.getragen = [x, y]; p.froh = .4; const n = wo(x, y + 60, p) || wo(x, y, p); if (n && n !== letzte) { klang.punkt(3); const k = kasten(n); streue('stern', k[0] + k[2] / 2, k[1] + k[3] / 2, 6); } letzte = n; if (n && Math.random() < .3) { const k = kasten(n); steige('stern', zufall(k[0], k[0] + k[2]), zufall(k[1], k[1] + k[3])); } },
         los(x, y) {
-          if (!bewegt) return false; const n = wo(x, y + 60, p) || wo(x, y, p), m = p.mass; p.getragen = null; if (n) { setze(p, n); return 'stelle_' + n; }
+          if (!bewegt) return false; if (raum.einhorn?.aufsteigen(p, x, y)) { p.getragen = null; return 'reiten'; } const n = wo(x, y + 60, p) || wo(x, y, p), m = p.mass; p.getragen = null; if (n) { setze(p, n); return 'stelle_' + n; }
           p.x = klemme(x, XL, XR); const fuss = y + 330 * m; p.y = klemme(fuss, 868, 1005); p.hoehe = Math.max(0, p.y - fuss) / p.mass; p.vh = 0; if (p.hoehe <= 0) p.f.stauch.v = 3; return p.wer;
         },
       };

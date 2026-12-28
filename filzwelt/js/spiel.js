@@ -7,6 +7,9 @@ import { baueRaum } from './raum.js';
 import { baueHaus } from './haus.js';
 import { baueAnziehen, kreis } from './ankleide.js';
 import { baueKauf } from './kaufen.js';
+import { baueKaefig } from './kaefig.js';
+import { baueAlbum } from './album.js';
+import { kaefigIn, schluesselZahl } from './einhorn.js';
 import { baueEis } from './eis.js';
 import { baueBacken } from './backen.js';
 import { baueWuensche } from './wuensche.js';
@@ -18,11 +21,11 @@ import { RAEUME } from '../daten/raeume.js';
 import { KATZEN } from '../daten/katzen.js';
 import { ORTE } from '../daten/orte.js';
 
-const IMMER = ['helena', 'lewin', 'lotte', 'kleidung', 'kleidung2', 'zimmer_klein', 'haus_himmel', 'haus_wiese', 'haus_rahmen', 'haus_dinge', 'haus_mini', 'katzen_klein', 'symbole', 'sachen_dinge'];
+const IMMER = ['helena', 'lewin', 'lotte', 'kleidung', 'kleidung2', 'zimmer_klein', 'haus_himmel', 'haus_wiese', 'haus_rahmen', 'haus_dinge', 'haus_mini', 'katzen_klein', 'symbole', 'sachen_dinge', 'einhorn_dinge'];
 const ATLAS = { haus: [], zauber: ['zauber_himmel', 'zauber_wiese', 'zauber_dinge', 'zauber_klein'],
   eis: ['eisstand_wand', 'eisstand_boden', 'eis_dinge', 'eis_d_theke', 'eis_d_markise', 'zauber_klein'], backen: ['kueche_haus', 'back_dinge', 'eis_dinge', 'eis_d_theke', 'zauber_klein'] };
 const EIGEN = ['haus', 'zauber', 'eis', 'backen'];
-const atlanten = n => [...ATLAS[n], ...(n === 'eigenes' ? ['eigenes_w_' + stand.eigenes.w, 'eigenes_b_' + stand.eigenes.b] : []), ...stand.katzen.filter(k => welt.katzenOrt[k] === n), ...(n === 'katzenkorb' ? Object.keys(KATZEN).filter(k => !stand.katzen.includes(k)) : []), ...(helena?.hand?.herkunft || [])];
+const atlanten = n => [...ATLAS[n], ...(n === 'einhornwiese' ? stand.frei : [kaefigIn(n)].filter(Boolean)), ...(n === 'eigenes' ? ['eigenes_w_' + stand.eigenes.w, 'eigenes_b_' + stand.eigenes.b] : []), ...stand.katzen.filter(k => welt.katzenOrt[k] === n), ...(n === 'katzenkorb' ? Object.keys(KATZEN).filter(k => !stand.katzen.includes(k)) : []), ...(helena?.hand?.herkunft || [])];
 for (const r in RAEUME) ATLAS[r] = [r + '_wand', r + '_boden', r + '_vorne', r + '_dinge', 'zauber_klein', ...(RAEUME[r].katze ? ['tiger'] : [])];
 ATLAS.eigenes = ['eigenes_dinge', 'zauber_klein']; ATLAS.kinderzimmer = ['zimmer_wand', 'zimmer_boden', 'zimmer_mitte', 'zimmer_vorne', 'zimmer_dinge', 'kinderzimmer_dinge', 'tiger', 'zauber_klein']; ATLAS.haus.push('zauber_klein');
 
@@ -31,12 +34,13 @@ const welt = {
   puppen: [], get helena() { return helena; }, get szene() { return szene; }, get kamera() { return kamera; }, blicke, oeffne, katzenOrt: {}, get muenze() { return muenzbild; }, get wuensche() { return wuensche; }, get freude() { return wuensche.freude; }, getan: (...a) => wuensche.getan(...a), still: false, ruhig: () => welt.still || wechsel || !gestartet || !!obere(),
   zahle(n) { stand.muenzen -= n; speichere(); zeigeMuenzen(); wackle($('#muenzen')); klang.muenze(2); },
   katzeKaufen(k) { kauf.zeige({ preis: preisVon(k.wer), satz: ['n_' + k.wer], bild(z) { const l = lage('ganz_' + k.wer), s = 330 / l.h; ctx.rotate(Math.sin(z * 1.6) * .025); ctx.translate(0, 35); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h); male('ganz_' + k.wer); }, kauf() { stand.katzen.push(k.wer); welt.katzenOrt[k.wer] = 'katzenzimmer'; speichere(); const l = szene.katzen, i = l.indexOf(k); if (i >= 0) l.splice(i, 1); sage(['n_' + k.wer, 'katze_zuhause']); } }); },
-  tor(n) { if (stand.orte[n]) { oeffne(ORTE[n].spiel); return; } kauf.zeige({ preis: ORTE[n].preis, satz: ['n_' + n], bild() { maleMittig(ORTE[n].bild, 0, -150, 420); }, kauf() { stand.orte[n] = 1; speichere(); schloesser(); sage(n + '_auf'); } }); },
+  get album() { return album; }, get kaefig() { return kaefig; }, schluesselNeu: () => { $('#schluessel b').textContent = schluesselZahl(); wackle($('#schluessel')); },
+  tor(n) { if (stand.orte[n] && !ORTE[n].spiel) { szene.einhorn?.parade(); return; } if (stand.orte[n]) { oeffne(ORTE[n].spiel); return; } kauf.zeige({ preis: ORTE[n].preis, satz: ['n_' + n], bild() { maleMittig(ORTE[n].bild, 0, -150, 420); }, kauf() { stand.orte[n] = 1; speichere(); schloesser(); sage(n + '_auf'); } }); },
   tippHelena() { helena.winke(); helena.huepf(); klang.kichern(); streue('herz', helena.x, helena.kopf[1] - 110 * helena.mass, 6, { v: 230, hoch: 110, g: 120, dauer: 1.5 }); sage('helena_winkt', true); return 'helena'; },
 };
 const baue = n => n === 'haus' ? baueHaus(welt) : n === 'zauber' ? baueZauber(welt) : n === 'eis' ? baueEis(welt) : n === 'backen' ? baueBacken(welt) : n === 'kinderzimmer' ? baueRaum(n, welt, baueKinderzimmer) : baueRaum(n, welt);
 const istZimmer = n => !EIGEN.includes(n);
-let laden, kauf, wuensche, einrichten; const lagen = () => [einrichten, anziehen, laden, kauf, wuensche.freude], obere = () => lagen().reverse().find(l => l.an);
+let laden, kauf, wuensche, einrichten, kaefig, album; const lagen = () => [einrichten, anziehen, laden, kauf, kaefig, album, wuensche.freude], obere = () => lagen().reverse().find(l => l.an);
 const warte = s => new Promise(f => setTimeout(f, s * 1000));
 
 /** Szene wechseln. Aus dem Haus wird ins Zimmer hineingezoomt, zurück wieder heraus. */
@@ -45,7 +49,7 @@ async function oeffne(n) {
   if (n === 'anziehen') { if (!anziehen.an) { anziehen.zeige(); knoepfe(false); } return; }
   if (wechsel) return; wechsel = true; ruhe = 0; const von = szene?.name; merkeHerkunft();
   try {
-    if (anziehen.an) anziehen.schliesse(); if (laden.an) laden.schliesse(); einrichten.schliesse(); kauf.schliesse(); wuensche.freude.schliesse(); if (n === 'haus') verteile(welt.katzenOrt);
+    if (anziehen.an) anziehen.schliesse(); if (laden.an) laden.schliesse(); einrichten.schliesse(); kauf.schliesse(); kaefig.schliesse(); album.schliesse(); wuensche.freude.schliesse(); if (n === 'haus') verteile(welt.katzenOrt);
     const da = ladeBilder(atlanten(n)); let gezoomt = null;
     if (von === 'haus' && IMHAUS.includes(n)) gezoomt = new Promise(f => szene.fahre(n, true, f));
     else if (von) blendeZiel = 1;
@@ -62,7 +66,7 @@ function setze(n) {
   if (istZimmer(n)) {  const p = n === 'kinderzimmer' && stand.helena ? stand.helena : szene.start; [helena.x, helena.y] = aufBoden(...p); helena.ziel = null; helena.wende('vorn'); kamera = blickZiel = helena.x > 300 && helena.x < 1300 ? 0 : klemme(helena.x - B / 2, -weite(), weite()); schiebt = null; }
   if (!muenzenUnterwegs()) zeigeMuenzen(); if (gestartet) szene.betritt?.(); speichere(); knoepfe(n === 'haus'); $('#besen').hidden = !istZimmer(n); $('#einrichten').hidden = n !== 'eigenes'; hinweisNr = 0; naechster = 8;
 }
-function begruesse(n) { if (n === 'haus') sage(stand.gesehen.haus ? 'haus_kurz' : 'haus'); else if (istZimmer(n)) sage('raum_' + n); if (!stand.gesehen[n]) { stand.gesehen[n] = 1; speichere(); } }
+function begruesse(n) { if (n === 'haus') sage(stand.gesehen.haus ? 'haus_kurz' : 'haus'); else if (n === 'einhornwiese' && !stand.frei.length) sage('wiese_leer'); else if (istZimmer(n)) sage('raum_' + n); if (!stand.gesehen[n]) { stand.gesehen[n] = 1; speichere(); } }
 
 /* ---------- Lampenlicht: abendliche Stimmung mit warmem Kegel ---------- */
 const licht = document.createElement('canvas'), schein = document.createElement('canvas'); let lichtOrt = null;
@@ -112,7 +116,7 @@ let zuletzt = 0;
 function lauf(t) {
   requestAnimationFrame(lauf);                                                       // zuerst: ein einzelner Fehler hält das Spiel nicht an
   const dt = Math.min(.034, (t - zuletzt) / 1000 || 0); zuletzt = t; zeit += dt; blende += klemme(blendeZiel - blende, -dt * 4, dt * 5);
-  helena.tick(dt); szene.tick(dt); anziehen.tick(dt); laden.tick(dt); einrichten.tick(dt); kauf.tick(dt); wuensche.tick(dt, gestartet && !wechsel && !obere()); hinweis(dt); zeichne(dt);
+  helena.tick(dt); szene.tick(dt); anziehen.tick(dt); laden.tick(dt); einrichten.tick(dt); kauf.tick(dt); kaefig.tick(dt); album.tick(dt); wuensche.tick(dt, gestartet && !wechsel && !obere()); hinweis(dt); zeichne(dt);
 }
 
 /* ---------- Hinweise, wenn 8 Sekunden nichts passiert ---------- */
@@ -158,16 +162,16 @@ const wackle = k => { k.classList.remove('wackel'); void k.offsetWidth; k.classL
 function knoepfe(imHaus) { knopf[0]?.classList.toggle('an', imHaus); }
 for (const [i, b] of ['house', 'dress', 'cat', 'cone', 'unicorn', 'sunflower'].entries()) {
   const k = document.createElement('button'); k.className = 'knopf'; k.innerHTML = `<img src="bilder/knopf_${b}.webp" alt="">`; knopf.push(k);
-  k.addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel) return; ruhe = 0; wackle(k); klang.knopf(); if (i > 3) sage('bald'); else if (i) { const z = ['', 'boutique', 'katzenkorb', 'eisstand'][i]; if (szene.name !== z) oeffne(z); else sage('raum_' + z); } else if (szene.name !== 'haus') oeffne('haus'); else sage('haus_kurz'); }); $('#leiste').append(k);
+  k.addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel) return; ruhe = 0; wackle(k); klang.knopf(); if (i) { const z = ['', 'boutique', 'katzenkorb', 'eisstand', 'einhornwiese', 'fruehling'][i]; if (szene.name !== z) oeffne(z); else if (i === 4) { if (!album.an) album.zeige(); } else sage('raum_' + z); } else if (szene.name !== 'haus') oeffne('haus'); else sage('haus_kurz'); }); $('#leiste').append(k);
 }
-const schloesser = () => { for (const [n, i] of [['eisstand', 3]]) { let s = knopf[i].querySelector('i'); if (!stand.orte[n] && !s) { s = document.createElement('i'); s.innerHTML = `<img src="bilder/knopf_coin.webp" alt="">${ORTE[n].preis}`; knopf[i].append(s); knopf[i].classList.add('zu'); } if (stand.orte[n] && s) { s.remove(); knopf[i].classList.remove('zu'); } } }; schloesser();
+const schloesser = () => { for (const [n, i] of [['eisstand', 3], ['einhornwiese', 4]]) { let s = knopf[i].querySelector('i'); if (!stand.orte[n] && !s) { s = document.createElement('i'); s.innerHTML = `<img src="bilder/knopf_coin.webp" alt="">${ORTE[n].preis}`; knopf[i].append(s); knopf[i].classList.add('zu'); } if (stand.orte[n] && s) { s.remove(); knopf[i].classList.remove('zu'); } } }; schloesser();
 $('#einrichten').addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel || obere() || szene.name !== 'eigenes') return; ruhe = 0; stand.gesehen.einrichten = 1; wackle($('#einrichten')); einrichten.zeige(); });
 // Besen: festhalten räumt das Zimmer auf
 { const k = $('#besen'); let uhr = 0; const weg = () => { clearTimeout(uhr); k.classList.remove('haelt'); };
   k.addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel || obere()) return; ruhe = 0; k.classList.add('haelt'); klang.stoff(); sage('aufraeumen_halten'); uhr = setTimeout(async () => { weg(); klang.wusch(); const n = szene.name; szene.raeumeAuf?.(); szene.sachen?.raeumeAuf(); await oeffne(n); klang.glitzer(); for (let i = 0; i < 8; i++) streue('stern', kamera + zufall(200, 1400), zufall(300, 950), 4); sage('aufgeraeumt'); }, 1600); });
   for (const n of ['pointerup', 'pointerleave', 'pointercancel']) k.addEventListener(n, weg); }
 let gezeigt = 0; const zeigeMuenzen = () => { $('#muenzen b').textContent = gezeigt = stand.muenzen; };
-zeigeMuenzen(); $('#schluessel b').textContent = stand.schluessel;
+zeigeMuenzen(); $('#schluessel b').textContent = schluesselZahl();
 beiMuenze(() => { gezeigt = Math.min(stand.muenzen, gezeigt + 1); $('#muenzen b').textContent = gezeigt; wackle($('#muenzen')); });
 const los = $('#los'); los.disabled = true;
 los.addEventListener('click', () => {
@@ -183,9 +187,9 @@ los.addEventListener('click', () => {
   await Promise.all([ladeBilder(['helena', 'kleidung', 'kleidung2', 'zimmer_klein', ...ATLAS[ort]]), new Promise(f => { muenzbild = new Image(); muenzbild.onload = muenzbild.onerror = f; muenzbild.src = 'bilder/knopf_coin.webp'; }), ladeBilder(['lewin', 'lotte'])]);
   await ladeEigene(); const p = PUNKTE.zimmer_punkte; for (const w of ['helena', 'lewin', 'lotte']) welt.puppen.push(new Puppe(w, 800, 930, p.horizont[1], p.fuss[1])); helena = welt.puppen[0]; helena.schritt = klang.schritt;
   anziehen = baueAnziehen(welt, () => knoepfe(false));
-  laden = baueAnziehen(welt, () => {}, true); kauf = baueKauf(welt); einrichten = baueEinrichten(welt, auf => { $('#leiste').hidden = auf; welt.richtetEin = auf; ruhe = 0; }); wuensche = baueWuensche(welt); verteile(welt.katzenOrt);
-  await ladeBilder([...atlanten(ort), 'symbole', 'katzen_klein', 'sachen_dinge']); setze(ort); requestAnimationFrame(lauf); FW.bereit = Math.round(performance.now());
+  laden = baueAnziehen(welt, () => {}, true); kauf = baueKauf(welt); kaefig = baueKaefig(welt); album = baueAlbum(welt); einrichten = baueEinrichten(welt, auf => { $('#leiste').hidden = auf; welt.richtetEin = auf; ruhe = 0; }); wuensche = baueWuensche(welt); verteile(welt.katzenOrt);
+  await ladeBilder([...atlanten(ort), 'symbole', 'katzen_klein', 'sachen_dinge', 'einhorn_dinge']); setze(ort); requestAnimationFrame(lauf); FW.bereit = Math.round(performance.now());
   await Promise.all([ladeStimmen().catch(() => {}), ladeBilder(IMMER)]); los.disabled = false;
   if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-self.FW = { get helena() { return helena; }, get szene() { return szene; }, get anziehen() { return anziehen; }, get laden() { return laden; }, get einrichten() { return einrichten; }, get kauf() { return kauf; }, welt, stand, sprachlog, getippt, pruefe, oeffne, get kamera() { return kamera; }, get wechsel() { return wechsel; }, get finger() { return finger; } };   // zum Prüfen
+self.FW = { get helena() { return helena; }, get szene() { return szene; }, get anziehen() { return anziehen; }, get laden() { return laden; }, get einrichten() { return einrichten; }, get kauf() { return kauf; }, get kaefig() { return kaefig; }, get album() { return album; }, welt, stand, sprachlog, getippt, pruefe, oeffne, get kamera() { return kamera; }, get wechsel() { return wechsel; }, get finger() { return finger; } };   // zum Prüfen
