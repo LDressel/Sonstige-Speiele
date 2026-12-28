@@ -1,5 +1,5 @@
 // Eigenleben: Figuren, Katzen und Dinge reagieren aufeinander und tun auch von selbst etwas. Spricht nie ungefragt, damit die Erzählerin frei bleibt.
-import { ctx, male, lage, klang } from './kern.js';
+import { ctx, male, lage, klang, XL, XR } from './kern.js';
 import { streue, steige, klemme, zufall } from './effekte.js';
 import { woIst, setzeWo, darfWeg, IMHAUS } from './wo.js';
 
@@ -12,12 +12,12 @@ export function macheLeben(raum, welt, stellen) {
   const draussen = !IMHAUS.includes(raum.name); let besuch = draussen ? zufall(2.5, 4) : zufall(11, 18);
   let zeit = 0, helenaPlan = zufall(9, 14), katzenPlan = zufall(7, 12), jagd = 0, tanzT = 0, still = false; const neben = new Set();
   const falter = { da: false, t: 0, plan: zufall(16, 28), x: 0, y: 0, tx: 0, ty: 0, sitzt: 0, runden: 0, dir: 1 };
-  const frei = p => p && !p.getragen && !p.tut && !p.an && !p.ziel && p.hoehe <= 0, stehtDa = p => p.x > 120 && p.x < 1480, wach = k => !(k.schlaf > 0) && !k.hops && !k.wolle;
-  const zu = (p, x, y, da) => p.geh(...(raum.rein ? raum.rein(x, y) : [klemme(x, 215, 1410), klemme(y, 872, 1000)]), da), abstand = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const frei = p => p && !p.getragen && !p.tut && !p.an && !p.ziel && p.hoehe <= 0, stehtDa = p => p.x > XL - 60 && p.x < XR + 60, wach = k => !(k.schlaf > 0) && !k.hops && !k.wolle;
+  const zu = (p, x, y, da) => p.geh(...(raum.rein ? raum.rein(x, y) : [klemme(x, XL + 15, XR - 15), klemme(y, 872, 1000)]), da), abstand = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
   /* ---------- Was tut der Besuch von selbst? ---------- */
   function gastTut(gast) {
-    if (!stehtDa(gast)) { zu(gast, helena.x > 760 ? zufall(330, 480) : zufall(1120, 1280), 915, () => { gast.winke(1.8); helena.froh = 2; klang.kichern(); }); return; }
+    if (!stehtDa(gast)) { zu(gast, helena.x + (helena.x > 760 ? -1 : 1) * zufall(260, 420), 915, () => { gast.winke(1.8); helena.froh = 2; klang.kichern(); }); return; }
     const plaetze = Object.keys(stellen.S).filter(n => ['steh', 'sitz'].includes(stellen.S[n].pose) && !stellen.S[n].nimmt && n !== 'klo' && stellen.kasten(n) && !leute().some(q => q.an?.n === n)), tier = tiere().filter(wach), r = Math.random();
     if (r < .55 && plaetze.length) { const n = wahl(plaetze), k = stellen.kasten(n); zu(gast, k[0] + k[2] * (stellen.S[n].x ?? .5), 885, () => { if (!gast.getragen && stellen.kasten(n) && !leute().some(q => q.an?.n === n)) { stellen.setze(gast, n, true); z.get(gast).bis = zufall(6, 10); } }); }
     else if (r < .7 && tier.length) { const k = wahl(tier); zu(gast, k.x + (k.x > 800 ? -125 : 125), k.y - 4, () => streichle(gast, k)); }
@@ -31,12 +31,12 @@ export function macheLeben(raum, welt, stellen) {
   /** Besuch: Im Haus kommt jemand vorbei, wenn Helena allein ist. Draußen und im Laden gehen alle mit. */
   function kommt() {
     const da = welt.puppen.filter(p => p !== helena && !raum.gaeste.includes(p) && (draussen || darfWeg(p.wer))); if (!da.length || raum.name === 'katzenkorb' || (!draussen && raum.gaeste.length)) return; const p = wahl(da), links = helena.x > 760;
-    Object.assign(p, { x: links ? -180 : 1780, y: 915, ziel: null, an: null, platz: null, getragen: null, hand: null, tut: null, hoehe: 0, sicht: 'seite' }); raum.gaeste.push(p); if (!draussen) setzeWo(p.wer, raum.name); z.get(p).plan = 9; if (draussen) besuch = 5; p.schritt = () => {};
-    const [x, y] = raum.rein ? raum.rein(links ? zufall(330, 470) : zufall(1120, 1290), 925) : [links ? zufall(330, 470) : zufall(1120, 1290), 925]; p.geh(x, y, () => { p.winke(1.8); helena.froh = 2; klang.kichern(); });
+    Object.assign(p, { x: helena.x + (links ? -1150 : 1150), y: 915, ziel: null, an: null, platz: null, getragen: null, hand: null, tut: null, hoehe: 0, sicht: 'seite' }); raum.gaeste.push(p); if (!draussen) setzeWo(p.wer, raum.name); z.get(p).plan = 9; if (draussen) besuch = 5; p.schritt = () => {};
+    const [x, y] = raum.rein ? raum.rein(helena.x + (links ? -1 : 1) * zufall(260, 420), 925) : [klemme(helena.x + (links ? -1 : 1) * zufall(260, 420), XL, XR), 925]; p.geh(x, y, () => { p.winke(1.8); helena.froh = 2; klang.kichern(); });
   }
 
   /* ---------- Katzen ---------- */
-  function lauf(k, x, y, da) { k.spring(klemme(x, 200, 1430), klemme(y, 878, 1000), da); }
+  function lauf(k, x, y, da) { k.spring(klemme(x, XL, XR), klemme(y, 878, 1000), da); }
   function katzeTut() {
     const k = wahl(tiere().filter(wach)), p = wahl(leute().filter(p => stehtDa(p) && !p.getragen && !p.ziel)); if (!k || !p || z.get(p).nass > 0) return;
     lauf(k, p.fussort[0] + (k.x > p.x ? 118 : -118), p.y + 8, () => { if (p.getragen || Math.abs(k.x - p.fussort[0]) > 200) return; k.zu = 2.6; k.f.stauch.v = 2; p.froh = Math.max(p.froh, 1.6); p.blick = Math.sign(k.x - p.x); klang.schnurren(); streue('herz', k.x, k.y - 160, 4, { v: 70, hoch: 120, g: 40, dauer: 1.7 }); });
@@ -67,21 +67,21 @@ export function macheLeben(raum, welt, stellen) {
   }
   function schiebe(o, dir, k = 1) { const [x, y] = raum.sachen.fuss(o); o.neu ||= { x, y, tiefe: y }; o.schub = dir * 460 * k; o.vh = 260 * k; o.stupse = o.stupse || 0; klang.plumps(.4); }
   function rolle(o, dt) {
-    if (o.amFinger || o.halter || !o.neu) { o.schub = 0; return; } o.neu.x += o.schub * dt; o.dreh = (o.dreh || 0) + o.schub * dt / 45; if (o.neu.x < 130 || o.neu.x > 1470) { o.schub *= -.7; o.neu.x = klemme(o.neu.x, 130, 1470); } o.schub *= Math.exp(-dt * 1.7);
+    if (o.amFinger || o.halter || !o.neu) { o.schub = 0; return; } o.neu.x += o.schub * dt; o.dreh = (o.dreh || 0) + o.schub * dt / 45; if (o.neu.x < XL - 60 || o.neu.x > XR + 60) { o.schub *= -.7; o.neu.x = klemme(o.neu.x, XL - 60, XR + 60); } o.schub *= Math.exp(-dt * 1.7);
     if (Math.abs(o.schub) > 25) return; o.schub = 0; const k = tiere().filter(wach).sort((a, b) => abstand(a, o.neu) - abstand(b, o.neu))[0];
-    if (k && (o.stupse = (o.stupse || 0) + 1) <= 3) { const d = Math.sign(o.neu.x - k.x) || 1; lauf(k, o.neu.x - d * 100, o.neu.y, () => { if (o.neu && !o.amFinger && !o.halter && Math.abs(o.neu.x - k.x) < 170) schiebe(o, o.neu.x > 1300 ? -1 : o.neu.x < 300 ? 1 : d, .75); }); } else o.stupse = 0;
+    if (k && (o.stupse = (o.stupse || 0) + 1) <= 3) { const d = Math.sign(o.neu.x - k.x) || 1; lauf(k, o.neu.x - d * 100, o.neu.y, () => { if (o.neu && !o.amFinger && !o.halter && Math.abs(o.neu.x - k.x) < 170) schiebe(o, o.neu.x > XR - 120 ? -1 : o.neu.x < XL + 120 ? 1 : d, .75); }); } else o.stupse = 0;
   }
 
   /* ---------- Schmetterling ---------- */
   function flieg(dt) {
-    const f = falter; if (!f.da) { if ((f.plan -= dt) > 0) return; f.da = true; f.t = 0; f.runden = 0; f.sitzt = 0; f.dir = Math.random() < .5 ? 1 : -1; f.x = f.dir > 0 ? -80 : 1680; f.y = 300; ziel(); }
+    const f = falter; if (!f.da) { if ((f.plan -= dt) > 0) return; f.da = true; f.t = 0; f.runden = 0; f.sitzt = 0; f.dir = Math.random() < .5 ? 1 : -1; f.x = welt.kamera + (f.dir > 0 ? -80 : 1680); f.y = 300; ziel(); }
     f.t += dt; const blume = raum.dinge.find(o => o.n === 'blume' && o.amFinger), hand = leute().find(p => p.hand?.n === 'blume' && !p.getragen);
     if (blume) { [f.tx, f.ty] = blume.ort; f.ty -= 40; f.sitzt = 0; } else if (hand) { f.tx = hand.fussort[0] + 150 * hand.mass; f.ty = hand.fussort[1] - 270 * hand.mass; }
     if (f.sitzt > 0) { f.sitzt -= dt; const p = f.auf; if (p && (p.getragen || p.geht)) f.sitzt = 0; else if (p) { [f.x, f.y] = p.kopf; f.y -= 118 * p.mass + p.hoehe * p.mass; p.froh = Math.max(p.froh, .3); } if (f.sitzt <= 0) ziel(); return; }
     const dx = f.tx - f.x, dy = f.ty - f.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, 230 * dt * (d > 500 ? 1.5 : 1)); f.x += dx / d * v + Math.sin(f.t * 3.1) * 55 * dt; f.y += dy / d * v + Math.cos(f.t * 4.3) * 70 * dt; if (Math.abs(dx) > 20) f.dir = Math.sign(dx);
     if (d < 34 && !blume && !hand) { if (f.weg) { f.da = f.weg = false; f.plan = zufall(35, 60); } else if (f.auf) { f.sitzt = 4.5; f.auf.wende('vorn'); f.auf.froh = 2.5; klang.glitzer(); streue('herz', f.x, f.y - 20, 4); } else ziel(); }
   }
-  function ziel() { const f = falter; f.auf = null; if (++f.runden > 5) { f.weg = true; f.tx = f.dir > 0 ? 1700 : -100; f.ty = 260; return; } const p = f.runden === 3 && wahl(leute().filter(p => stehtDa(p) && !p.getragen && !p.geht && p.an?.s.pose !== 'liegt')); if (p) { f.auf = p; f.tx = p.kopf[0]; f.ty = p.kopf[1] - 118 * p.mass; } else { f.tx = zufall(260, 1340); f.ty = zufall(240, 640); } }
+  function ziel() { const f = falter; f.auf = null; if (++f.runden > 5) { f.weg = true; f.tx = welt.kamera + (f.dir > 0 ? 1800 : -200); f.ty = 260; return; } const p = f.runden === 3 && wahl(leute().filter(p => stehtDa(p) && !p.getragen && !p.geht && p.an?.s.pose !== 'liegt')); if (p) { f.auf = p; f.tx = p.kopf[0]; f.ty = p.kopf[1] - 118 * p.mass; } else { f.tx = welt.kamera + zufall(260, 1340); f.ty = zufall(240, 640); } }
 
   return {
     falter, zustand: p => z.get(p), schiebe, gastTut, katzeTut, kommt, get plan() { return besuch; }, set plan(v) { besuch = v; },
@@ -104,9 +104,9 @@ export function macheLeben(raum, welt, stellen) {
       if (!ding && !getragen && (besuch -= dt) <= 0) { besuch = zufall(20, 35); kommt(); }
       if (frei(helena) && !ding) { if ((helenaPlan -= dt) <= 0) { helenaPlan = zufall(9, 15); if (!helena.hand) helenaTut(); } } else helenaPlan = Math.max(helenaPlan, 7);
       if ((katzenPlan -= dt) <= 0) { katzenPlan = zufall(9, 16); if (!ding) katzeTut(); }
-      if (raum.hell > .5 && Math.random() < dt * 1.2) streue('stern', zufall(300, 1300), zufall(250, 800), 1, { v: 14, hoch: 12, g: 4, gross: .3, dauer: 2.6 });            // Glitzerstaub im Lampenlicht
+      if (raum.hell > .5 && Math.random() < dt * 1.2) streue('stern', welt.kamera + zufall(300, 1300), zufall(250, 800), 1, { v: 14, hoch: 12, g: 4, gross: .3, dauer: 2.6 });            // Glitzerstaub im Lampenlicht
     },
     male() { const f = falter; if (!f.da) return; const n = 'haus_d_falter', l = lage(n), g = 105 / Math.max(l.w, l.h), schlag = f.sitzt > 0 ? .75 + Math.sin(f.t * 3) * .25 : .35 + Math.abs(Math.sin(f.t * 13)) * .65; ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.sitzt > 0 ? 0 : f.dir * .16 + Math.sin(f.t * 4) * .1); ctx.scale(g * schlag, g); ctx.translate(-l.x - l.w / 2, -l.y - l.h / 2); male(n); ctx.restore(); },
-    tipp(x, y) { const f = falter; if (!f.da || Math.hypot(x - f.x, y - f.y) > 72) return false; f.sitzt = 0; f.auf = null; klang.glitzer(); streue('herz', f.x, f.y, 8); f.tx = klemme(f.x + zufall(-420, 420), 200, 1400); f.ty = zufall(220, 480); for (const p of leute()) p.froh = Math.max(p.froh, 1.6); return true; },
+    tipp(x, y) { const f = falter; if (!f.da || Math.hypot(x - f.x, y - f.y) > 72) return false; f.sitzt = 0; f.auf = null; klang.glitzer(); streue('herz', f.x, f.y, 8); f.tx = klemme(f.x + zufall(-420, 420), welt.kamera + 200, welt.kamera + 1400); f.ty = zufall(220, 480); for (const p of leute()) p.froh = Math.max(p.froh, 1.6); return true; },
   };
 }

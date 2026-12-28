@@ -1,5 +1,5 @@
 // Übersicht: das offene Puppenhaus. Ein Zimmer antippen = hineinzoomen.
-import { ctx, male, lage, gibt, PUNKTE, klang, sage, stand, speichere, B, H } from './kern.js';
+import { ctx, male, lage, gibt, geladen, PUNKTE, klang, sage, stand, speichere, B, H } from './kern.js';
 import { Feder } from './figuren.js';
 import { woIst, setzeWo, IMHAUS } from './wo.js';
 import { streue, steige, maleTeilchen, mitFeder, zufall, glatt, gibMuenzen, verdiene } from './effekte.js';
@@ -20,6 +20,8 @@ export function baueHaus(welt) {
     name: 'haus', eigen: true, klopf: n => { geklopft = n; klopfT = .5; },
     /** Kamerafahrt: rein=true zoomt ins Zimmer, sonst heraus. */
     fahre(n, rein, da) { fahrt = { n, rein, t: 0, da }; },
+    /** Zimmer ließ sich nicht laden: wieder herauszoomen statt hängen bleiben. */
+    abbruch() { if (fahrt?.rein) fahrt = { n: fahrt.n, rein: false, t: 0 }; },
     kamera() {
       if (!fahrt) return [B / 2, H / 2, 1]; const [x, y, w, h] = rechteck(fahrt.n), e = glatt(Math.min(1, fahrt.t)), q = fahrt.rein ? e : 1 - e, ziel = Math.max(B / w, H / h), s = Math.exp(Math.log(ziel) * q);
       const f = (1 - 1 / s) / (1 - 1 / ziel || 1); return [B / 2 + (x + w / 2 - B / 2) * f, H / 2 + (y + h / 2 - H / 2) * f, s];
@@ -33,10 +35,10 @@ export function baueHaus(welt) {
       const [kx, ky, ks] = haus.kamera(), wo = f => { ctx.save(); ctx.translate(B / 2, H / 2); const s = 1 + (ks - 1) * f; ctx.scale(s, s); ctx.translate(-B / 2 - (kx - B / 2) * f, -H / 2 - (ky - H / 2) * f); };
       kisten.length = 0; wo(.5); male('haus_himmel'); maleDing('sonne'); for (const [n, v] of [['wolke', 1], ['wolke2', -1]]) { ctx.save(); ctx.translate(Math.sin(zeit * .11 * v) * 60, 0); maleDing(n); ctx.restore(); }
       if (bogen > 0) { const l = lage(pre + 'regenbogen'); ctx.save(); ctx.globalAlpha = Math.min(1, bogen, (7 - bogen)); ctx.translate(800, 560); ctx.scale(1100 / l.w, 760 / l.h); ctx.translate(-l.x - l.w / 2, -l.y - l.h); male(pre + 'regenbogen'); ctx.restore(); } ctx.restore();
-      wo(1); male('haus_wiese'); maleDing('baum'); maleDing('baum2');
+      wo(1); male('haus_wiese'); maleDing('baum'); maleDing('baum2'); male(pre + 'baumhaus');
       ctx.save(); for (const n of zimmer) {
         const [x, y, w, h] = rechteck(n); ctx.save(); ctx.beginPath(); if (n === 'dachboden') P._dach.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); else ctx.rect(x - 3, y - 3, w + 6, h + 6); ctx.clip();
-        const l = lage('mini_' + n), s = Math.max((w + 6) / l.w, (h + 6) / l.h); ctx.translate(x + w / 2, y + h / 2); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h / 2); male('mini_' + n);
+        const mb = n === 'eigenes' && geladen('eigen_zimmer') ? 'eigen_zimmer' : 'mini_' + n, l0 = lage(mb), l = mb === 'eigen_zimmer' ? { x: 0, y: 0, w: B, h: H } : l0, s = Math.max((w + 6) / l.w, (h + 6) / l.h); ctx.translate(x + w / 2, y + h / 2); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h / 2); if (mb === 'eigen_zimmer') male(mb, B / 2, H); else male(mb);
         const pos = (px, py) => [x + w / 2 + s * (px - l.x - l.w / 2), y + h / 2 + s * (py - l.y - l.h / 2)];
         const da = welt.puppen.filter(p => puppen[p.wer]() === n && traegt?.wer !== p.wer), plz = da.length === 3 ? [600, 830, 1060] : [760, 1010];
         for (const p of da) { const px = plz[da.indexOf(p)]; { const [a, b] = pos(px, 1010); kisten.push({ wer: p.wer, x: a, y: b - 230 * s, r: Math.max(44, 210 * s) }); } ctx.save(); const m = .62, q = { x: p.x, y: p.y, s: p.sicht, d: p.dreh }; const v = { an: p.an, platz: p.platz, hand: p.hand }; Object.assign(p, { x: px, y: 1010, sicht: 'vorn', dreh: 1, an: null, platz: null }); p.male(); welt.wuensche.maleBlase(p, 1.25); Object.assign(p, { x: q.x, y: q.y, sicht: q.s, dreh: q.d, ...v }); ctx.restore(); }
@@ -68,9 +70,9 @@ export function baueHaus(welt) {
       const n = zimmerBei(x, y); if (n) { haus.klopf(n); klang.tuer(false); streue('stern', x, y, 7); welt.oeffne(n); return n; }
       if (Math.abs(x - 1163) < 60 && y < 220) { klang.dampf(); for (let i = 0; i < 5; i++) steige('dampf', 1163 + zufall(-20, 20), 105); return merke('kamin'); } return null;
     },
-    hinweis(nr) { const l = [['haus_kurz', 'kueche'], ['umziehen_tipp', woIst('lewin')], ['h_haus_dach', 'dachboden'], ['h_haus_kleider', 'ankleide'], ['h_haus_post', 'post']], [satz, z] = l[nr % l.length]; if (z === 'post') return { ort: ding.post.ort, satz }; if (!zimmer.includes(z)) return null; const r = rechteck(z); haus.klopf(z); return { ort: [r[0] + r[2] / 2, r[1] + r[3] / 2], satz }; },
+    hinweis(nr) { const l = [['haus_kurz', 'kueche'], ['umziehen_tipp', woIst('lewin')], ['h_haus_baumhaus', 'eigenes'], ['h_haus_dach', 'dachboden'], ['h_haus_kleider', 'ankleide'], ['h_haus_post', 'post']], [satz, z] = l[nr % l.length]; if (z === 'post') return { ort: ding.post.ort, satz }; if (!zimmer.includes(z)) return null; const r = rechteck(z); haus.klopf(z); return { ort: [r[0] + r[2] / 2, r[1] + r[3] / 2], satz }; },
   };
-  const zimmerBei = (x, y) => zimmer.find(n => { const [a, b, w, h] = rechteck(n); return x > a && x < a + w && y > b && y < b + h && (n !== 'dachboden' || y > b + h * .15); });
+  const zimmerBei = (x, y) => zimmer.find(n => { if (n === 'eigenes') { const [a, b, w, h] = rechteck(n); return x < a + w + 34 && y > b - 74 && y < b + h + 210; } const [a, b, w, h] = rechteck(n); return x > a && x < a + w && y > b && y < b + h && (n !== 'dachboden' || y > b + h * .15); });
   function tippe(o) {
     const [art, k, p] = D[o.n]; klang[k](); if (art === 'huepf') { if (!o.h) o.vh = o.n.startsWith('wolke') ? 240 : 430; } else if (art === 'dreh') o.vd = 3; else if (art === 'kreisel') o.vd = 16; o.f.v = 1.8;
     if (o.n === 'post') { o.z = 1 - o.z; if (!o.z) p === 0; } if (p === 'tropfen') for (let i = 0; i < 10; i++) steige('tropfen', o.ort[0] + zufall(-90, 90), o.ort[1] + 40); else streue(p, ...o.ort, 7, { gross: .7 }); return merke(o.n);

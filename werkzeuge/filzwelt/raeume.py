@@ -1,9 +1,12 @@
 """Die sieben weiteren Zimmer. Aufruf: python raeume.py <raum> probe | alles | <teil,teil*>
 Ein Ding = (name, [Zustaende], x, y, z, groesse, drehung, liegt_auf). Verhalten im Spiel: filzwelt/daten/raeume.js"""
+import os,sys
+if 'raeume.py' in sys.argv[0] and sys.argv[1] not in('eis','back','sachen') and sys.argv[2]!='haus' or 'eigenes.py' in sys.argv[0]:os.environ.setdefault('BW','2800')   # breite Zimmer
 from gemein import *
 import dinge as D
 from dinge import *
 from laden import *
+import fluegel as FL
 YW=4.2
 def farbe(a,b,art):
     def f(x,z):
@@ -18,17 +21,17 @@ def farbe(a,b,art):
 def flaeche(x0,x1,z0,z1,y,f,U=400,W=300):
     V,Fa,u,w=grid(U,W,lambda u,w:(x0+(x1-x0)*u/(2*np.pi),0*u+y,z0+(z1-z0)*w),wrap=False);return mesh(V,Fa,f(V[:,0],V[:,2]),F())
 def zimmer(a,b,art,leiste,boden,c1,c2,teppich=None):
-    teil('wand');group('w');G.cap=230000;G.dens,G.L,G.r=3400,.075,.0026;flaeche(-8,8,.9,6.2,YW,farbe(a,b,art),900,420)
-    for i in range(27):x_((-6.5+i*.5,YW-.03,.45),(.47,.07,.98),leiste)
-    x_((0,YW-.07,.98),(16,.14,.13),CREME);x_((0,YW-.08,.09),(16,.16,.2),CREME);G.cap=110000
+    teil('wand');group('w');G.cap=330000;G.dens,G.L,G.r=3400,.075,.0026;flaeche(-10.5,10.5,.9,6.2,YW,farbe(a,b,art),1200,420)
+    for i in range(43):x_((-10.5+i*.5,YW-.03,.45),(.47,.07,.98),leiste)
+    x_((0,YW-.07,.98),(21,.14,.13),CREME);x_((0,YW-.08,.09),(21,.16,.2),CREME);G.cap=110000
     teil('boden');group('b');G.dens,G.L,G.r=3600,.07,.0022;G.cap=60000;r=np.random.default_rng(3)
     if boden=='dielen':
         for j in range(17):
-            x=-9.5+r.uniform(0,2)
-            while x<9.5:br=r.uniform(2.2,4);x_((x+br/2,YW-.27-j*.54,-.05),(br-.03,.515,.1),mix(lin(c1),lin(c2),np.array(r.random())));x+=br
+            x=-12+r.uniform(0,2)
+            while x<12:br=r.uniform(2.2,4);x_((x+br/2,YW-.27-j*.54,-.05),(br-.03,.515,.1),mix(lin(c1),lin(c2),np.array(r.random())));x+=br
     else:
         for j in range(10):
-            for i in range(17):x_((-7.6+i*.95,YW-.5-j*.95,-.05),(.92,.92,.1),(c1,c2)[(i+j)%2])
+            for i in range(25):x_((-11.4+i*.95,YW-.5-j*.95,-.05),(.92,.92,.1),(c1,c2)[(i+j)%2])
     if teppich:
         G.cap=230000;G.dens,G.L,G.r=15000,.085,.0022;group('t',(0,.1,0));R1,R2=2.6,1.45;V,Fa,u,w=grid(240,90,lambda u,w:(R1*w*np.cos(u),R2*w*np.sin(u),.075-.05*w**14));c=np.array([lin(q) for q in teppich])[np.clip((w*len(teppich)).astype(int),0,len(teppich)-1)]
         G.vd=np.array([0,.3,-1.]);mesh(V,Fa,c,F());G.vd=np.array([0,1.,0]);a_=np.arange(60)*2*np.pi/60;G.dens,G.L,G.r=9000,.05,.0016;[b_((R1*1.02*math.cos(q),R2*1.02*math.sin(q),.06),.08,teppich[i%len(teppich)],10) for i,q in enumerate(a_)]
@@ -45,11 +48,11 @@ def fensterwand(x,z,w=1.0,h=1.1,vor=ROSA,abend=False):
             V,Fa,u,q=grid(200,90,lambda u,q:(s*(w+.45-.62*(1-.4*np.exp(-((q-.36)/.2)**2))*u/(2*np.pi)),-.34+.06*np.sin(u*4.5),h+.3-(2*h+.6)*(1-q)),wrap=False);p=u/(2*np.pi)*4;k=q*13;p=p+.5*(np.floor(k)%2);mesh(V,Fa,mix(lin(vor),lin(CREME),(.2-np.hypot(p%1-.5,k%1-.5))*14),F(),solid=.02)
 def balken():
     teil('wand');group('d');G.dens,G.L,G.r=5000,.06,.002
-    for s in(-1,1):x_((s*4.35,YW-.3,4.75),(4.6,.4,.3),HOLZ,.05,(0,s*.62,0));x_((s*5.6,YW-.12,5.0),(4.5,.1,2.2),'#a8596a',.05,(0,s*.62,0))
-    x_((0,YW-.2,1.02),(16,.3,.16),HOLZ,.04)
+    for s in(-1,1):x_((s*8.0,YW-.3,4.75),(4.6,.4,.3),HOLZ,.05,(0,s*.62,0));x_((s*9.25,YW-.12,5.0),(4.5,.1,2.2),'#a8596a',.05,(0,s*.62,0))
+    x_((0,YW-.2,1.02),(21,.3,.16),HOLZ,.04)
 # Was hüpft, fliegt oder weggezogen wird, wirft keinen eingebrannten Schatten (den malt das Spiel). Hängendes wirft ihn etwas kleiner.
-LOS={'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'eis':(),'back':(),'sachen':()}
-HAENGT=('bild','bild2','spiegel','handtuch','glocke')
+LOS={'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'eis':(),'back':(),'sachen':()}
+HAENGT=('pinata','rundspiegel','spiegel2','lampe2','bild','bild2','spiegel','handtuch','glocke')
 L=lambda f,*a,**k:(lambda:f(*a,**k))
 def raum(name):
     R=[];d=lambda n,f,x,y,z=0,s=1,rot=0,auf=None:R.append((n,f if isinstance(f,list) else [f],x,y,z,s,rot,auf));vor=[]
@@ -77,7 +80,7 @@ def raum(name):
     if name=='esszimmer':
         zimmer('#e3ecd9','#b5cda4','h','#f4d9d3','dielen','#cf9f70','#ddb589');fensterwand(2.25,3.1,.95,1.0,HONIG);d('bild',L(bild,'fisch'),-1.7,4.1,3.5,.95)
         d('vitrine',L(vitrine),-3.95,3.55,0,1.05);d('kommode',L(kommode,1.9,1.15,.8,CREME,HONIG,2,SALBEI),3.75,3.5);d('pudding',L(pudding),3.75,3.4,1.32,1.0);d('glocke',L(servierglocke),3.75,3.4,1.3,1.0);d('bild2',L(bild,'herz'),4.6,4.1,3.45,.85)
-        d('stuhl',L(stuhl,ROSA),-1.15,3.15,0,1.05);d('stuhl2',L(stuhl,BLAU),1.15,3.15,0,1.05);d('esstisch',L(esstisch,3.6),0,2.1);d('kuchen',[L(kuchen,i) for i in range(5)],0,2.0,1.18,1.0,0,'esstisch');d('kerze',[L(kerze),L(kerze,True)],-.85,2.05,1.18,1,0,'esstisch');d('kerze2',[L(kerze,False,ROSA),L(kerze,True,ROSA)],.85,2.05,1.18,1,0,'esstisch');d('teekanne',L(teekanne),-1.4,2.0,1.18,.9,0,'esstisch');d('tasse',L(tasse,SALBEI),1.4,1.95,1.18,1,0,'esstisch')
+        d('stuhl',L(stuhl,ROSA),-1.15,3.15,0,1.05);d('stuhl2',L(stuhl,BLAU),1.15,3.15,0,1.05);d('esstisch',L(esstisch,3.6),0,2.1);d('kuchen',[L(kuchen,i) for i in range(5)],0,2.0,1.18,1.0,0,'esstisch');d('kerze',[L(kerze),L(D.kerze,True)],-.85,2.05,1.18,1,0,'esstisch');d('kerze2',[L(D.kerze,False,ROSA),L(D.kerze,True,ROSA)],.85,2.05,1.18,1,0,'esstisch');d('teekanne',L(teekanne),-1.4,2.0,1.18,.9,0,'esstisch');d('tasse',L(tasse,SALBEI),1.4,1.95,1.18,1,0,'esstisch')
         d('leuchter',[L(kronleuchter),L(kronleuchter,True)],0,2.4,4.2,1.1);d('geschenk',[L(geschenk),L(geschenk,True)],3.35,1.55,0,1.05);d('vogel',L(vogel),0,0,0);d('vase',L(vase),2.75,3.92,2.06,.75)
         vor=[(stuhlrueck,(),-3.05,-3.3,-.5,1.3),(schale,(ROSA,),3.2,-3.4,.55,1.5)]
     if name=='katzenzimmer':
@@ -111,7 +114,7 @@ def raum(name):
         d('korb',L(D.wollkorb),4.1,3.0,0,1.15);d('igel',L(igel),0,0,0);d('uhr',L(kuckucksuhr),4.35,4.1,3.7,.8);d('kuckuck',L(kuckuck),0,0,0);d('napf',L(napf,ROT),-4.0,1.5,0,.9);d('napf2',L(napf,BLAU,'milch'),-3.75,.75,0,.9);d('maus',L(spielmaus),3.95,1.6,0,1.0);d('ball',L(glockenball),3.75,.7,0,1.0);d('lampe',[L(haengelampe,HONIG),L(haengelampe,HONIG,True)],-3.55,2.5,4.15)
         vor=[(koerbchen,(),-3.2,-3.4,-.35,1.2),(D.wollkorb,(),3.2,-3.4,-.3,1.25)]
     if name=='eisstand':
-        import haus as H_;H_.himmel('#a9d3e6','#fdeedd');teil('himmel');group('hh');H_.huegel(-6,10,7,3.0,'#b9d3a0');H_.huegel(7,10,8,2.6,'#a9c78e');H_.huegel(0,8.5,9,1.8,'#c3d9a8');H_.wiese('#a5c583','#93b676','#ecd6ae')
+        import haus as H_;H_.himmel('#a9d3e6','#fdeedd');teil('himmel');group('hh');H_.huegel(-6,10,7,3.0,'#b9d3a0');H_.huegel(-15,9,7.5,2.6,'#a9c78e');H_.huegel(16,9,7.5,2.6,'#b9d3a0');H_.huegel(7,10,8,2.6,'#a9c78e');H_.huegel(0,8.5,9,1.8,'#c3d9a8');H_.wiese('#a5c583','#93b676','#ecd6ae')
         for o in objs():o['teil']={'himmel':'wand','wiese':'boden'}.get(o['teil'],o['teil'])
         d('sonne',L(H_.sonne),-2.9,7,4.75,.95);d('wolke',L(H_.wolke),1.9,7,4.85,.95);d('baum',L(H_.baum),-4.15,3.6,0,1.35);d('baum2',L(H_.baum,'#e8b4b0',False),4.75,4.2,0,1.3);d('zaun',L(H_.zaun),3.0,4.0,0,1.0)
         d('wagen',[L(eiswagen,True),L(eiswagen)],-.2,2.6,0,1.08);d('schild',L(riesenwaffel),-2.35,2.3,0,.95);d('schirm',L(sonnenschirm),3.05,1.9,0,.95);d('brunnen',L(brunnen),-3.95,1.5,0,.8);d('ballons',L(ballons),1.75,2.0,0,.95);d('blumen',L(H_.blumen,((-.25,.5,ROSA),(.0,.7,LILA),(.25,.45,HONIG))),-2.65,.95,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,CREME),(.0,.65,ROT),(.25,.42,BLAU))),4.35,1.1,0,.9)
@@ -130,6 +133,15 @@ def raum(name):
         teil('wand');teil('boden')
         for n,f in dict(tee=L(fuellung,'#b9783f'),wasser=L(fuellung,'#8ec3dd'),milch=L(fuellung,'#fffaf2'),kakao=L(fuellung,'#7a4a30'),marmelade=L(fuellung,ROT),erdbeere=L(erdbeere),stueck=L(tortenstueck),fischkeks=L(fischkeks),ballon=L(ballon),ballon2=L(ballon,BLAU),blume=L(handblume),apfel=L(apfel),keks=L(keks),toast=L(toast)).items():d(n,f,0,0,0)
         for n in 'banane orange kiwi birne blaubeere smoothie smoothiesaft suppe suppesaft trank tranksaft plueschhase plueschhasesaft plueschbaer plueschbaersaft plueschfisch plueschfischsaft pilz sternchen federchen'.split():d(n,L(globals()[n]),0,0,0)
+        for n,f in FL.FREI.items():d(n,f,0,0,0)
+    if name=='back':
+        for n in('schokolade','nuss','zitrone','karotte'):d(n,FL.FREI[n],0,0,0)
+        d('honig',L(FL.honig),0,0,0);d('banane',L(banane),0,0,0)
+        for a in('rund','herz','hoch'):
+            for t in('platte','creme','boden','guss'):d(f'{a}_{t}',L(torte2,a,t),0,0,0)
+        for t in('creme','boden','guss'):d(f'keil_{t}',L(keil2,t),0,0,0)
+        for t in(2,3,4,5):d(f'teig_{t}',L(teigweiss,t),0,0,0)
+    if 'sys' and os.environ.get('BW')=='2800':FL.plus(name,d)
     return R,vor
 def wollkorb():
     a=np.linspace(0,2*np.pi,60)
@@ -165,10 +177,10 @@ if __name__=='__main__':
         j={'wand':(['wand'],erst+['boden'],1,None),'boden':(['boden'],erst,1,None),'vorne':(['vorne'],[],0,None)}
         for n,fs,x,y,z,s,rot,a in R:
             for i in range(len(fs)):t=f'd_{n}'+(f'_{i}' if len(fs)>1 else '');j[t]=([t],[],0,(0,0,0) if (x,y,z)==(0,0,0) else None)
-        j['wand']=(['wand'],[t for t in erst if t[2:].removesuffix('_0') not in LOS[name]]+['boden'],1,None);j['boden']=(['boden'],[t for t in erst if t[2:].removesuffix('_0') not in LOS[name]],1,None)
+        j['wand']=(['wand'],[t for t in erst if t[2:].removesuffix('_0') not in LOS[name]+('haarbuerste','zahnbuerste','muetze_','gitarre','kissen2','eimer','hocker','schaukel','laufrad','schaukelpferd')]+['boden'],1,None);j['boden']=(['boden'],[t for t in erst if t[2:].removesuffix('_0') not in LOS[name]+('haarbuerste','zahnbuerste','muetze_','gitarre','kissen2','eimer','hocker','schaukel','laufrad','schaukelpferd')],1,None)
         for k in j:
             klein=[(g_,g_.scale.copy()) for g_ in bpy.data.objects if k=='wand' and name!='ankleide' and g_.type=='EMPTY' and g_.name.split('.')[0] in HAENGT]
             klein+=[(g_,g_.scale.copy()) for g_ in bpy.data.objects if k=='wand' and name=='ankleide' and g_.type=='EMPTY' and g_.name.split('.')[0] in('bild','bild2','glocke')]
             for g_,sc in klein:g_.scale=sc*.86
-            if was=='alles' or any(k==w or (w.endswith('*') and k.startswith(w[:-1])) for w in was.split(',')):z,sch,v,ref=j[k];ebene(f'{name}_{k}',z,sch,['wand'] if k=='boden' else ['d_wanne'] if k=='d_schaum' else [],voll=bool(v),ref=ref)
+            if was=='alles' or (was=='neu' and k.startswith('d_') and not os.path.exists(f'{ROH}/{name}_{k}.png')) or any(k==w or (w.endswith('*') and k.startswith(w[:-1])) for w in was.split(',')):z,sch,v,ref=j[k];ebene(f'{name}_{k}',z,sch,['wand'] if k=='boden' else ['d_wanne'] if k=='d_schaum' else [k.replace('creme','boden')] if name=='back' and k.endswith('_creme') else ['d_schuessel_0'] if k in('d_teig_2','d_teig_3') else ['d_form_0'] if k in('d_teig_4','d_teig_5') else [],voll=bool(v),ref=ref)
             for g_,sc in klein:g_.scale=sc

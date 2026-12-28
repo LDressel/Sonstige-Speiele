@@ -21,6 +21,8 @@ python raeume.py kueche probe          # ebenso bad wohnzimmer esszimmer katzenz
 python raeume.py kueche alles          # oder 'wand,d_*'; danach: haus (kleines Bild fürs Haus) und punkte
 python kleider.py alles                # Kleidung, passt allen drei Puppen; auch einzeln: kleid_bunt
 python haus.py haus alles              # offenes Haus; 'haus.py zauber alles' = Zauberwerkstatt
+python raeume.py bad neu               # nur Gegenstände, von denen es noch kein Bild gibt
+python eigenes.py moebel               # Möbel fürs eigene Zimmer; 'eigenes.py w_creme', 'b_hell' = Tapete, Boden
 python packe.py                        # roh/*.png -> filzwelt/bilder/*.webp und bilder.json
 ```
 - `K` = Bildpunkte je Bühnenpunkt, `N` = Qualität (Vorschau: `K=.8 N=16`).
@@ -32,6 +34,10 @@ python packe.py                        # roh/*.png -> filzwelt/bilder/*.webp und
 - Katzen: `KATZEN` in `tiere.py`
 - Zimmer: `zimmer.py`, je Gegenstand eine Funktion
 - Andere Zimmer: Einrichtung in `raeume.py`, Gegenstände in `dinge.py`, Verhalten beim Antippen in `filzwelt/daten/raeume.js`
+- Die beiden Seitenteile jedes Zimmers (links und rechts vom ursprünglichen Bild) und lose Sachen wie Pizza oder Bausteine: `fluegel.py`. Wände sind 2800 Bühnenpunkte breit, von -600 bis 2200.
+- Große Spielsachen (Karussell, Rakete, Kamera, Automaten): `filzwelt/js/spielzeug.js`, eingeschaltet in `daten/raeume.js`
+- Eigenes Zimmer: Möbel in `eigenes_teile.py`, Regal und Verhalten in `filzwelt/daten/moebel.js`
+- Pizzaofen, Popcorn, Mixer, Waschmaschine: `filzwelt/daten/geraete.js`; Tortengeschmack und -formen: `backen.js`
 - Kleidung: `STUECKE` in `kleider.py` und `filzwelt/daten/kleidung.js`
 - Läden, Eis, Backsachen, Füllungen: Gegenstände in `laden.py`, aufgestellt in `raeume.py` (`boutique katzenkorb eisstand eis back sachen`)
 - Preise: `filzwelt/daten/kleidung.js`, `katzen.js`, `orte.js`; Wünsche: `wuensche.js`; Eis-Stufen: `eis.js`; Backen: `backen.js`

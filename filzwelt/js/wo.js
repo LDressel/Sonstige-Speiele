@@ -1,7 +1,7 @@
 // Wer ist gerade in welchem Zimmer? Gespeichert in stand.wo: { wer: { o: Zimmer, x, y, n: Stelle } }
-import { stand, speichere } from './kern.js';
+import { stand, speichere, XL, XR } from './kern.js';
 const HEIM = { lewin: 'wohnzimmer', lotte: 'kueche' };
-export const IMHAUS = ['kinderzimmer', 'kueche', 'bad', 'wohnzimmer', 'esszimmer', 'katzenzimmer', 'dachboden', 'ankleide'];
+export const IMHAUS = ['kinderzimmer', 'kueche', 'bad', 'wohnzimmer', 'esszimmer', 'katzenzimmer', 'dachboden', 'ankleide', 'eigenes'];
 const zuletzt = {};                                                              // vom Kind gesetzt: bleibt dann eine Weile dort
 export const woIst = w => stand.wo[w]?.o || HEIM[w];
 export function setzeWo(w, o, mehr = {}, vomKind = false) { stand.wo[w] = { o, ...mehr }; if (vomKind) zuletzt[w] = performance.now(); speichere(); }
@@ -13,4 +13,4 @@ export function gaesteIn(name, welt, erster) {
   return l;
 }
 /** Beim Verlassen merken, wo alle stehen oder sitzen. */
-export function merkeOrte(raum) { if (!IMHAUS.includes(raum.name) && raum.name !== 'eigenes') return; for (const p of raum.gaeste) if (p.x > 150 && p.x < 1450) stand.wo[p.wer] = { o: raum.name, x: Math.round(p.x), y: Math.round(p.y), ...(p.an && p.an.s.pose !== 'flug' ? { n: p.an.n } : {}) }; speichere(); }
+export function merkeOrte(raum) { if (!IMHAUS.includes(raum.name)) return; for (const p of raum.gaeste) if (p.x > XL - 50 && p.x < XR + 50) stand.wo[p.wer] = { o: raum.name, x: Math.round(p.x), y: Math.round(p.y), ...(p.an && p.an.s.pose !== 'flug' ? { n: p.an.n } : {}) }; speichere(); }

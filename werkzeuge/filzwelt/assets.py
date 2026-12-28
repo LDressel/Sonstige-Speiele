@@ -4,7 +4,7 @@ def ico(n):
     import bmesh;b=bmesh.new();bmesh.ops.create_icosphere(b,subdivisions=n,radius=1);V=np.array([v.co for v in b.verts]);F=np.array([[v.index for v in f.verts] for f in b.faces]);b.free();return V,F
 ICO=None;ICO6=ico(6)
 def gs(d,c,s): return np.exp(-((d-nrm(c))**2).sum(-1)/(2*s*s))
-def head(skin,eye,brow,lip='#d2606c',tilt=0,zu=0,froh=False):
+def head(skin,eye,brow,lip='#d2606c',tilt=0,zu=0,froh=False,mund=None):
     # zu: 0 offen, .5 halb, 1 zu | froh: lachende Augen und offener Mund
     global ICO
     if ICO is None: ICO=ico(7)
@@ -27,11 +27,15 @@ def head(skin,eye,brow,lip='#d2606c',tilt=0,zu=0,froh=False):
     if froh:
         top=-.40+.5*x**2;bot=top-.17*np.clip(1-(x/.21)**2,0,1);inn=np.clip((top-z)*70,0,1)*np.clip((z-bot)*70,0,1)*(np.abs(x)<.21)*front
         c=mix(c,lin('#8c3040'),inn);c=mix(c,lin('#e8808a'),inn*np.clip((-.475-z+.6*x**2)*40,0,1))
+    if mund=='auf':                                                             # weit offen, zum Abbeißen
+        rr_=np.hypot(x/.155,(z+.50)/.15);inn=np.clip((1-rr_)*14,0,1)*front;c=mix(c,lin('#b8485c'),np.clip((1.13-rr_)*14,0,1)*front);c=mix(c,lin('#7a2636'),inn);c=mix(c,lin('#ec8d96'),inn*np.clip((-.53-z)*22,0,1));c=mix(c,lin('#ffffff'),inn*np.clip((z+.405)*50,0,1))
+    if mund=='kau':                                                             # dicke Backen
+        for s in(-1,1):V=V+d*(.13*gs(d,(s*.5,-.78,-.42),.2))[:,None]
     P=lambda V:V*H+np.array([0,0,HZ])
     mesh(P(V),F,c,VINYL())
     def on(xs,zs,rad,cc):
         q=nrm(np.stack([xs,-np.sqrt(1-xs**2-zs**2),zs],-1));ii=np.argmax(q@d.T,1);tube(P(q*(np.linalg.norm(V[ii],axis=1)+.004)[:,None]),rad,cc,FELT(),8)
-    G.on=False;t=np.linspace(-1,1,26);(on(t*.21,-.40+.5*(t*.21)**2,.011*(1-.4*t**4),'#b8485c'),on(t*.21,-.40+.5*(t*.21)**2-.17*(1-t**2),.011*(1-.4*t**4),'#b8485c')) if froh else on(t*.175,-.475+.075*t**2,.0125*(1-.55*t**4),'#b8485c')
+    G.on=False;t=np.linspace(-1,1,26);(on(t*.21,-.40+.5*(t*.21)**2,.011*(1-.4*t**4),'#b8485c'),on(t*.21,-.40+.5*(t*.21)**2-.17*(1-t**2),.011*(1-.4*t**4),'#b8485c')) if froh else None if mund=='auf' else on(t*.1,-.49+.035*t**2,.0135*(1-.4*t**4),'#b8485c') if mund=='kau' else on(t*.175,-.475+.075*t**2,.0125*(1-.55*t**4),'#b8485c')
     for s in(-1,1): on(s*(.36+.12*t),.345-.05*t**2+.012*t,.0095*(1-.7*t**4),brow)
     G.on=True
     for s in(-1,1):

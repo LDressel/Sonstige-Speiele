@@ -169,3 +169,37 @@ def pilz():l_([(.01,0),(.07,0),(.085,.05),(.06,.18),(.01,.2)],CREME);l_([(.01,.1
 def sternchen():s_([cap((0,0,.2),(.17*math.sin(a),0,.2+.17*math.cos(a)),.085,.03) for a in np.arange(5)*1.2566],'#f3cf6a',.03,.012);gesicht(.21,-.08,.04)
 def federchen():
     r_(spl([(-.05,0,0),(0,0,.25),(.1,0,.52)],14),.013,CREME,8);s_([ell((.03,0,.32),(.085,.025,.2),),ell((.07,0,.44),(.05,.022,.1))],'#a99ad0',.05,.012)
+
+# ---- Torten zum Einfärben: Platte und Creme fertig, Boden und Guss weiß (Farbe kommt im Spiel) ----
+def herzform(r,z0,z1,c,tropf=0,rand=.05):
+    f=lambda u:(16*np.sin(u)**3/16*r,-(13*np.cos(u)-5*np.cos(2*u)-2*np.cos(3*u)-np.cos(4*u))/15.*r*-.72)
+    V,Fa,u,w=grid(200,40,lambda u,w:(lambda x,y,q:(x*q,y*q,np.where(w<.2,z0+0*w,np.where(w>.8,z1+0*w,z0+(z1-z0)*(w-.2)/.6))))(*f(u),np.where(w<.2,w/.2,np.where(w>.8,(1-w)/.2,1.))));mesh(V,Fa,c,F())
+    return f
+WEISS='#ffffff'
+def torte2(a,t):
+    if t=='platte':l_([(.01,0),(.5,0),(.52,.05),(.2,.14),(1.45,.24),(1.5,.3),(.01,.3)],CREME,U=160)
+    st={'rund':((1.15,.3,.62),(.7,.92,.52)),'hoch':((1.12,.3,.5),(.82,.8,.46),(.5,1.26,.44))}
+    if a=='herz':
+        if t=='creme':herzform(1.27,.56,.68,'#fff3e2')
+        if t=='boden':herzform(1.25,.3,.57,WEISS);herzform(1.25,.67,.98,WEISS)
+        if t=='guss':
+            f=herzform(1.31,.95,1.05,WEISS);r=np.random.default_rng(3)
+            for u in np.arange(30)*2*np.pi/30:
+                x,y=f(u);s_([cap((x,y,.98),(x,y,.86-r.uniform(0,.24)),.07,.06)],WEISS,.03,.018) if y<.35 else None
+        return
+    for r,z,h in st[a]:
+        if t=='creme':l_([(r+.032,z+h*.44),(r+.045,z+h*.5),(r+.032,z+h*.56)],'#fff3e2',U=150,W=10)
+        if t=='boden':l_([(.01,z),(r,z),(r+.03,z+.05),(r+.03,z+h-.06),(r-.04,z+h),(.01,z+h)],WEISS,U=160)
+        if t=='guss':
+            q=r+.03;zz=z+h;g=np.random.default_rng(int(r*100));n=int(q*15);l_([(.01,zz+.05),(q-.08,zz+.05),(q+.02,zz),(q+.03,zz-.07),(q,zz-.09)],WEISS,U=160);[s_([cap((q*math.cos(b),q*math.sin(b),zz-.03),((q+.03)*math.cos(b),(q+.03)*math.sin(b),zz-.1-g.uniform(0,.2)),.07,.06)],WEISS,.03,.018) for b in np.arange(n)*2*math.pi/n+.1 if math.sin(b)<.35]
+def keil2(t):
+    def keil(z,h,r=.62):a=np.linspace(-.62,.3,14);return [cap((-.42,.0,z+h/2),(-.42+1.35*r*math.cos(q),1.35*r*math.sin(q),z+h/2),h*.42,h*.5) for q in a]
+    if t=='boden':s_(keil(0,.2),WEISS,.03,.018);s_(keil(.26,.2),WEISS,.03,.018)
+    if t=='creme':s_(keil(.19,.08),'#fff3e2',.02,.016)
+    if t=='guss':s_(keil(.42,.14,.64),WEISS,.04,.018)
+def teigweiss(st):
+    """Nur der Teig, weiß zum Einfärben: 2 und 3 in der Schüssel, 4 und 5 in der Backform (roh, gebacken)"""
+    if st==2:s_([ell((0,0,.5),(.8,.78,.16)),ell((-.28,-.2,.62),(.24,.24,.1)),ell((.3,.1,.62),(.26,.24,.1)),ell((.05,-.35,.6),(.2,.2,.09))],lambda V:mix(np.tile(lin('#dcdcdc'),(len(V),1)),lin(WEISS),np.sin(V[:,0]*13)*np.sin(V[:,1]*11)*4),.05,.025)
+    if st==3:s_([ell((0,0,.54),(.82,.8,.13))],'#e8e8e8',.06,.025);r_(spl([(.5*k*math.cos(k*9),.5*k*math.sin(k*9),.665) for k in np.linspace(.15,1.1,16)],50),.03,WEISS,8)
+    if st==4:s_([ell((0,0,.32),(.63,.62,.07))],WEISS,.05,.02)
+    if st==5:s_([ell((0,0,.4),(.66,.65,.2)),ell((.1,0,.48),(.4,.4,.15))],WEISS,.06,.02)

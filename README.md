@@ -160,18 +160,20 @@ Es wird in Abschnitten gebaut und wächst noch.
 
 **Spielen:** `https://ldressel.github.io/Sonstige-Speiele/filzwelt/`
 
-- **Haus:** acht Zimmer zum Antippen, in jedem gibt es viel zu entdecken und eine versteckte Münze.
+- **Haus:** acht breite Zimmer zum Antippen (wischen oder die runden Pfeile antippen), in jedem gibt es viel zu entdecken und eine versteckte Münze.
 - **Ankleide:** Helena, Lewin und Lotte umziehen (Spiegel im Ankleidezimmer).
 - **Zauberwerkstatt:** Formen nachmalen und Böses in Gutes verwandeln (Zauberstab auf dem Dachboden), dafür gibt es Münzen.
-- **Boutique, Katzenkorb, Eisstand** (runde Knöpfe unten): 75 Kleidungsstücke, 29 gibt es von Anfang an, 46 zum Anprobieren und Kaufen, sechs Katzen fürs Haus, Eis nach Bild oder frei bauen.
-- **Backen:** Schüssel auf dem Küchentisch antippen, rühren, backen, die Torte frei schmücken und verteilen.
+- **Boutique, Katzenkorb, Eisstand** (runde Knöpfe unten): 75 Kleidungsstücke, 29 gibt es von Anfang an, 46 zum Anprobieren und Kaufen, sechs Katzen fürs Haus, Eis nach Bild oder frei bauen. Ist beim Eis nach Bild etwas falsch, schüttelt der Gast den Kopf und möchte ein neues.
+- **Backen:** Schüssel auf dem Küchentisch antippen, bis zu drei Geschmackszutaten aussuchen, rühren, Tortenform wählen, backen, die Torte frei schmücken und verteilen.
+- **Eigenes Zimmer im Baumhaus:** Tapete, Boden und Möbel aussuchen und frei hinstellen (Farbeimer oben rechts).
+- **Große Spielsachen:** Karussell, Schaukel, Rakete, Puppentheater, Eisenbahn, Kamera, Pizzaofen, Popcornmaschine, Seifenblasen, Instrumente und mehr.
 - **Ziehen und kombinieren:** Kekse, Tassen, Bälle usw. mit dem Finger ziehen, den Figuren geben oder aufeinander legen (Kanne → Tasse → trinken).
 - **Figuren hochheben** und an Möbel setzen: Sofa, Wanne, Waschbecken, Klavier, Bett …
 - **Geräte:** Obst in den Mixer legen und antippen, dann gibt es Smoothies in der Farbe des Obstes. Genauso: Suppe im Topf, Zaubertränke im Kessel (groß, klein, schweben, glitzern), Kuscheltiere aus der Nähmaschine.
 - **Selbst Gemachtes mitnehmen:** Die geschmückte Torte und das gebaute Eis kann Helena in jedes Zimmer tragen, anschneiden und verfüttern.
 - **Alle dürfen überallhin:** Im offenen Haus Lewin, Lotte und die Katzen in ein anderes Zimmer ziehen. Katzen lassen sich auch im Zimmer tragen.
 - **Die Welt lebt:** Besuch kommt vorbei, alle tanzen mit, Katzen jagen Bällen nach, wer aus der Wanne kommt, tropft.
-- **Wünsche** in Sprechblasen: höchstens zwei, laufen nie ab, geben 2–5 Münzen.
+- **Wünsche** in Sprechblasen: höchstens einer auf einmal, alle paar Minuten, laufen nie ab, geben 2–5 Münzen.
 - **Besen oben rechts festhalten:** räumt das Zimmer auf.
 
 ### Für Eltern

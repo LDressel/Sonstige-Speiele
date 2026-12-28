@@ -1,5 +1,5 @@
 // Mixer, Topf, Zauberkessel, Nähmaschine: hineinlegen, antippen, etwas Neues kommt heraus.
-import { ctx, male, lage, gibt, klang, sage, stand, speichere, aufLeinwand, merkeBild } from './kern.js';
+import { ctx, male, lage, gibt, klang, sage, stand, speichere, aufLeinwand, merkeBild, XL, XR } from './kern.js';
 import { streue, steige, zufall, klemme } from './effekte.js';
 import { GERAETE, OBST, FARBE, TRANK } from '../daten/geraete.js';
 
@@ -25,12 +25,18 @@ export function macheGeraete(raum, welt, S) {
   const G = GERAETE[raum.name] || {}, R = {}, merk = () => { (stand.zimmer[raum.name] ||= {})._geraete = Object.fromEntries(Object.entries(R).map(([n, r]) => [n, r.rein])); speichere(); }; let wahl = Math.floor(Math.random() * 3), trankNr = 0, zeit = 0;
   for (const n in G) if (raum.nach[n]) R[n] = { rein: [...(stand.zimmer[raum.name]?._geraete?.[n] || [])], t: 0, plumps: 0 };
   function fertig(n, r) {
-    const g = G[n], o = raum.nach[n], farbe = n === 'naehmaschine' ? WOLLE[(wahl + Math.floor(wahl / 3)) % WOLLE.length] : mische(r.rein), art = g.aus[wahl++ % g.aus.length], zahl = g.fuerAlle ? Math.min(3, 1 + raum.gaeste.length) : 1, [mx, my] = S.mitte(o), gleich = r.rein.every(q => q === r.rein[0]), erste = r.rein.find(q => TRANK[q]);
+    const g = G[n], o = raum.nach[n]; if (g.an) o.z = 0; if (g.roh) return fertigRoh(n, r, g, o); const farbe = n === 'naehmaschine' ? WOLLE[(wahl + Math.floor(wahl / 3)) % WOLLE.length] : mische(r.rein), art = g.aus[wahl++ % g.aus.length], zahl = g.fuerAlle ? Math.min(3, 1 + raum.gaeste.length) : 1, [mx, my] = S.mitte(o), gleich = r.rein.every(q => q === r.rein[0]), erste = r.rein.find(q => TRANK[q]);
     for (let i = 0; i < zahl; i++) {
       const d = S.neuesDing(art, mx, my, bildFuer(art, farbe)); d.farbe = farbe; if (d.zug.trink) d.inhalt = art; if (art === 'trank') d.trank = TRANK[r.rein[0]] || (erste && Math.random() < .5 ? TRANK[erste] : ['glitzer', 'gross', 'schweben', 'klein'][trankNr++ % 4]);
-      const kueche = raum.name === 'kueche', x = kueche ? mx + 25 + i * 115 : mx + (mx > 800 ? -210 : 210); S.lege(d, klemme(x, 160, 1440), kueche ? 990 : 960); d.h = 180; d.vh = 420;
+      const kueche = raum.name === 'kueche', x = kueche ? mx + 25 + i * 115 : mx + (mx > 800 ? -210 : 210); S.lege(d, klemme(x, XL, XR), kueche ? 990 : 960); d.h = 180; d.vh = 420;
     }
     streue('stern', mx, my - 40, 14, { v: 260 }); klang.fanfare(); raum.freude(2); sage(n === 'mixer' ? (gleich && OBST.includes(r.rein[0]) ? 'mix_' + r.rein[0] : 'mix_bunt') : g.satz[2]); r.rein = []; merk(); welt.getan?.(raum.name, n);
+  }
+  /** Fertige Dinge ohne eigene Farbe: Pizza, Popcorn, Spiegelei, frische Wäsche. */
+  function fertigRoh(n, r, g, o) {
+    const [mx, my] = S.mitte(o), l = g.zurueck ? [...r.rein] : Array(g.fuerAlle ? Math.min(3, 1 + raum.gaeste.length) : 1).fill(g.aus[0]), dir = mx > 800 ? -1 : 1;
+    l.forEach((q, i) => { const d = S.neuesDing(q, mx, my); S.lege(d, klemme(mx + dir * (120 + i * 115), XL, XR), 975 + (i % 2) * 18); d.h = 190; d.vh = 430; });
+    streue('stern', mx, my - 40, 14, { v: 260 }); klang[g.ende || 'fanfare'](); if (g.puste) raum.spielzeug.puste(mx, my - 120, g.puste); raum.freude(2); if (l.length || !g.zurueck) sage(g.satz[2]); r.rein = []; merk(); welt.getan?.(raum.name, n);
   }
   return {
     R,
@@ -39,8 +45,8 @@ export function macheGeraete(raum, welt, S) {
     rein(a, b) { const r = R[b.n], g = G[b.n], [x, y] = S.mitte(b); r.rein.push(a.n); r.plumps = 1; b.f.v = 2.4; klang.plumps(.4); klang.blubb(); streue('punkt', x, y - b.l.h * .3, 6, { gross: .5 }); merk(); if (r.rein.length === 1) sage(g.satz[0]); },
     /** Antippen: startet, wenn etwas drin ist. */
     tipp(o) {
-      const r = R[o.n], g = G[o.n]; if (!r) return false; if (r.t > 0) return true; if (!r.rein.length) { if (g.satz[1] && (o.n === 'mixer' || !stand.gesehen['leer_' + o.n])) { stand.gesehen['leer_' + o.n] = 1; sage(g.satz[1]); } return false; }
-      r.t = g.dauer; klang[g.klang](); return true;
+      const r = R[o.n], g = G[o.n]; if (!r) return false; if (r.t > 0) return true; if (!r.rein.length && !g.leer) { if (g.satz[1] && (o.n === 'mixer' || !stand.gesehen['leer_' + o.n])) { stand.gesehen['leer_' + o.n] = 1; sage(g.satz[1]); } return false; }
+      r.t = g.dauer; if (g.an) o.z = 1; klang[g.klang](); return true;
     },
     lockt: () => Object.keys(R).find(n => R[n].rein.length && !R[n].t),
     tick(dt) {

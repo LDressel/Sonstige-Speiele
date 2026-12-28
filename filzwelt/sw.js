@@ -1,12 +1,12 @@
 // Offline-Unterstützung: Dateien werden beim ersten Öffnen gespeichert, danach läuft das Spiel auch ohne Internet.
 // Nach jeder Änderung die Zahl erhöhen.
-const CACHE = 'filzwelt-v6';
-const FILES = ['./', './index.html', './stil.css', './manifest.webmanifest', ...['kern', 'figuren', 'effekte', 'kinderzimmer', 'raum', 'haus', 'ankleide', 'zauber', 'kaufen', 'katzen', 'eis', 'backen', 'wuensche', 'sachen', 'stellen', 'leben', 'wo', 'geraete', 'spiel'].map(n => `./js/${n}.js`), ...['puppen', 'geraete', 'kleidung', 'kinderzimmer', 'raeume', 'formen', 'katzen', 'eis', 'wuensche', 'sachen', 'stellen', 'orte', 'backen'].map(n => `./daten/${n}.js`), './bilder/bilder.json', './ton/liste.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'filzwelt-v7';
+const FILES = ['./', './index.html', './stil.css', './manifest.webmanifest', ...['kern', 'figuren', 'effekte', 'kinderzimmer', 'raum', 'haus', 'ankleide', 'zauber', 'kaufen', 'katzen', 'eis', 'backen', 'wuensche', 'sachen', 'stellen', 'leben', 'wo', 'geraete', 'spielzeug', 'einrichten', 'spiel'].map(n => `./js/${n}.js`), ...['puppen', 'moebel', 'geraete', 'kleidung', 'kinderzimmer', 'raeume', 'formen', 'katzen', 'eis', 'wuensche', 'sachen', 'stellen', 'orte', 'backen'].map(n => `./daten/${n}.js`), './bilder/bilder.json', './ton/liste.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
     await c.addAll(FILES);
     const t = await (await fetch('./bilder/bilder.json')).json(), at = [...new Set(Object.values(t.bilder).map(b => b[0]))];
-    await c.addAll([...at, ...['coin', 'key', 'house', 'dress', 'cat', 'cone', 'unicorn', 'sunflower', 'besen'].map(n => 'knopf_' + n)].map(n => `./bilder/${n}.webp`));
+    await c.addAll([...at, ...['coin', 'key', 'house', 'dress', 'cat', 'cone', 'unicorn', 'sunflower', 'besen', 'farbe'].map(n => 'knopf_' + n)].map(n => `./bilder/${n}.webp`));
     await c.addAll((await (await fetch('./ton/liste.json')).json()).map(n => `./ton/${n}.mp3`));
   }));
   self.skipWaiting();

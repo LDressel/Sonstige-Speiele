@@ -1,18 +1,13 @@
-// Das Kinderzimmer: Schrank mit Überraschungen, Spieluhr, klingende Sterne, Ball und Katze
-import { ctx, male, lage, PUNKTE, sage, spricht, klang, stand, speichere } from './kern.js';
-import { Katze, Feder, schatten } from './figuren.js';
+// Das Kinderzimmer: Schrank mit Überraschungen, Spieluhr, klingende Sterne, Ball und Eisenbahn. Alles andere macht raum.js.
+import { ctx, male, lage, PUNKTE, sage, klang, stand, speichere, XL, XR } from './kern.js';
+import { Feder, schatten } from './figuren.js';
 import { streue, steige, mitFeder, kasten, mitte, klemme, zufall } from './effekte.js';
-import { macheSachen } from './sachen.js';
-import { macheStellen } from './stellen.js';
-import { Heimkatze, plaetze, greifKatze } from './katzen.js';
-import { macheLeben } from './leben.js';
-import { gaesteIn, merkeOrte } from './wo.js';
+import { macheBahn } from './spielzeug.js';
 import Z from '../daten/kinderzimmer.js';
 
-export function baueKinderzimmer(welt) {
-  const helena = welt.helena, hz = PUNKTE.zimmer_punkte.horizont[1], fy = PUNKTE.zimmer_punkte.fuss[1], katze = new Katze('tiger', ...Z.start.katze, hz, fy); let zeit = 0, sachen = null;
-  const gaeste = gaesteIn('kinderzimmer', welt, [1180, 930]), freunde = [], freu = t => { for (const p of [helena, ...gaeste]) { p.froh = Math.max(p.froh, t); if (!p.ziel) p.huepf(430); } };
-  { const da = [Z.start.katze, Z.start.helena, ...gaeste.map(g => [g.x, g.y])], mein = stand.katzen.filter(k => welt.katzenOrt[k] === 'kinderzimmer'), pl = plaetze(mein.length, da).map(([x, y]) => [Math.max(x, 640), y]); mein.forEach((k, i) => pl[i] && freunde.push(new Heimkatze(k, ...pl[i], hz, fy))); }
+/** Zusatz zu baueRaum: feste Teile mit eigenem Verhalten. */
+export function baueKinderzimmer(welt, raum) {
+  const helena = welt.helena, katze = raum.katzen.find(k => k.wer === 'tiger'), freu = t => raum.freude(t), bahn = macheBahn('kinderzimmer_d_', 1240, 1004, raum.hz, raum.fy); let zeit = 0;
   const lampe = { an: stand.licht, wackel: new Feder(0, 160, 7), hell: stand.licht ? 1 : 0, ort: mitte('zimmer_lampe_an'), trifft: kasten('zimmer_lampe_aus'),
     tipp() { this.an = !this.an; stand.licht = this.an; speichere(); this.wackel.v = 1.1; klang.klick(this.an); if (this.an) streue('punkt', this.ort[0], this.ort[1] - 40, 5); sage(this.an ? 'licht_an' : 'licht_aus', true); },
     tick(dt) { this.wackel.tick(dt); this.hell += ((this.an ? 1 : 0) - this.hell) * Math.min(1, dt * 7); },
@@ -64,46 +59,28 @@ export function baueKinderzimmer(welt) {
     tick(dt) {
       this.x += this.vx * dt; this.y += this.vy * dt; this.z += this.vz * dt; this.vz -= 1700 * dt; this.roll += this.vx * dt;
       if (this.z <= 0) { this.z = 0; if (this.vz < -90) { klang.plumps(Math.min(1, -this.vz / 600)); this.vz *= -.52; } else this.vz = 0; const r = Math.exp(-dt * 1.5); this.vx *= r; this.vy *= r; }
-      if (this.x < 560 || this.x > 1480) { this.vx = Math.abs(this.vx) * (this.x < 560 ? 1 : -1) * .7; this.x = klemme(this.x, 560, 1480); } this.y = klemme(this.y, 850, 985);
-      if (this.spiele && Math.abs(this.vx) < 45 && !this.z && !katze.hops) { const d = Math.sign(this.x - katze.x) || 1, zweite = this.spiele === 1; this.spiele = 0; katze.spring(this.x - d * 120, klemme(this.y - 12, 850, 970), () => { klang.miau(); if (zweite) { this.stoss(this.x > 1300 ? -1 : this.x < 720 ? 1 : d, .55); this.spiele = 0; } }); }
+      if (this.x < 560 || this.x > XR) { this.vx = Math.abs(this.vx) * (this.x < 560 ? 1 : -1) * .7; this.x = klemme(this.x, 560, XR); } this.y = klemme(this.y, 850, 985);
+      if (this.spiele && Math.abs(this.vx) < 45 && !this.z && !katze.hops) { const d = Math.sign(this.x - katze.x) || 1, zweite = this.spiele === 1; this.spiele = 0; katze.spring(this.x - d * 120, klemme(this.y - 12, 880, 970), () => { klang.miau(); if (zweite) { this.stoss(this.x > XR - 200 ? -1 : this.x < 720 ? 1 : d, .55); this.spiele = 0; } }); }
     },
     male() { const m = (this.y - helena.horizont) / (helena.fussY - helena.horizont), n = 8, u = 2 * Math.PI * 58; schatten(this.x, this.y - 6, 72 * m, .38 * (1 - Math.min(.8, this.z / 220))); ctx.save(); ctx.translate(this.x, this.y - this.z); ctx.scale(m, m); const w = this.roll / u * n, k = Math.round(w), rest = (w - k) / n * 6.283; ctx.translate(0, -58); ctx.rotate(rest); ctx.translate(0, 58); male('zimmer_ball_' + ((k % n) + n) % n); ctx.restore(); } };
 
-  const tk = { trifft: (x, y) => katze.trifft(x, y), get ort() { return [katze.x, katze.y - 110]; }, tipp() { katze.streicheln(); klang.schnurren(); if (Math.random() < .35) setTimeout(klang.miau, 900); streue('herz', katze.x, katze.y - 190, 6, { v: 90, hoch: 130, g: 40, dauer: 1.7 }); if (!stand.gesehen.schnurren && !spricht()) { stand.gesehen.schnurren = 1; speichere(); sage('schnurren', true); } } };
-  const th = { trifft: (x, y) => helena.trifft(x, y), get ort() { return helena.kopf; }, tipp() { if (!sachen.benutze(helena)) welt.tippHelena(); } };
-  const wackler = (n, art, tippe) => { const l = lage('zimmer_' + n), f = new Feder(0, art === 'bild' ? 60 : 190, art === 'bild' ? 2.6 : 7); return { ort: mitte('zimmer_' + n), f, trifft: kasten('zimmer_' + n), tipp() { f.v = 1.8; tippe(this); }, male() { art === 'bild' ? mitFeder(l.x + l.w / 2, l.y, 0, f.w * .13, () => male('zimmer_' + n)) : mitFeder(l.x + l.w / 2, l.y + l.h, f.w * .09, 0, () => male('zimmer_' + n)); } }; };
-  const bild0 = wackler('bild_0', 'bild', o => { klang.klopf(); streue('herz', ...o.ort, 6); }), bild1 = wackler('bild_1', 'bild', o => { klang.miau(); streue('punkt', ...o.ort, 6); }), teddy = teddyDing();
-  function teddyDing() {                                                         // der Teddy lässt sich herumtragen
-    const l = lage('zimmer_teddy'), o = { n: 'teddy', d: { art: 'huepf', klang: 'quietsch' }, l, y: 800, fuss: [l.x + l.w / 2, l.y + l.h, 800], anker: [l.x + l.w / 2, l.y + l.h], gross: 1, inhalt: null, neu: null, z: 0, zahl: 1, f: new Feder(0, 190, 7), h: 0, vh: 0, tipps: 0, bild: () => 'zimmer_teddy', herkunft: ['zimmer_dinge'], tipp() { o.f.v = 1.8; o.vh = 380; klang.quietsch(); streue('herz', ...o.ort, 7); } }; ausstatten(o); return o;
-  }
-  function ausstatten(o) { const lok = (x, y) => { const [a, b] = sachen ? sachen.fuss(o) : o.anker, k = sachen ? sachen.k(o) : 1; return [o.anker[0] + (x - a) / k, o.anker[1] + (y - b) / k]; }; o.lok = lok; o.tipp ||= () => { o.f.v = 2; o.vh = 430; klang.huepf(.7); streue('herz', ...o.ort, 4); }; o.trifft = (x, y) => { if (o.halter) return false; const [a, b] = lok(x, y), l = o.l, r = 14; return a > l.x - r && a < l.x + l.w + r && b > l.y - r && b < l.y + l.h + r; }; Object.defineProperty(o, 'ort', { configurable: true, get: () => sachen ? sachen.mitte(o) : [o.l.x + o.l.w / 2, o.l.y + o.l.h / 2] }); }
-  const maleDing = o => { const [a, b] = sachen.fuss(o), k = sachen.k(o); if (o.neu && !o.amFinger) schatten(a, b - 4, o.l.w * k * .5, .34 * (1 - Math.min(.8, o.h / 300))); ctx.save(); ctx.translate(a, b - o.h); ctx.scale(k * (1 + o.f.w * .03), k * (1 - o.f.w * .08)); ctx.translate(-o.anker[0], -o.anker[1]); male(o.bild(o.z)); ctx.restore(); };
-  const szene = { lampe, schrank, gast, uhr, sterne, ball, katze: tk, helena: th, bild0, bild1, teddy };
-  // vorderstes zuerst
-  szene.reihe = [['gast', gast], ['ball', ball], ['katze', tk], ['helena', th], ['uhr', uhr], ['teddy', teddy], ['bild0', bild0], ['bild1', bild1], ...sterne.map(s => ['sterne', s]), ['lampe', lampe], ['schrank', schrank]];
-  const uhrL = lage('zimmer_uhr_kasten'), raum = { name: 'kinderzimmer', dinge: [teddy], nach: { teddy, uhr: { l: uhrL, anker: [uhrL.x + uhrL.w / 2, uhrL.y + uhrL.h], fuss: [uhrL.x + uhrL.w / 2, uhrL.y + uhrL.h], neu: null, gross: 1, m0: 1, y: 830 } }, hz, fy, gaeste, tanzt: false, rein: (x, y) => [klemme(x, x < Z.boden.x[0] ? Z.boden.x[0] : 200, 1420), Math.max(y, Z.boden.hindernis && x < Z.boden.hindernis.bisX ? Z.boden.hindernis.abY : Z.boden.y[0])], katzen: [katze, ...freunde], get hell() { return lampe.hell; }, steht: new Set(), ausstatten, freude: freu, imKasten: (o, x, y, r = 0) => { const [a, b] = o.lok(x, y), l = o.l; return a > l.x - r && a < l.x + l.w + r && b > l.y - r && b < l.y + l.h + r; } };
-  sachen = macheSachen(raum, welt); raum.sachen = sachen; if (helena.hand) ausstatten(helena.hand); const stellen = macheStellen(raum, welt); raum.stellen = stellen; const leben = macheLeben(raum, welt, stellen), oben = (x, y) => [...raum.dinge].reverse().find(o => o.trifft(x, y));
+  const uhrL = lage('zimmer_uhr_kasten'), FEST = [['uhr', uhr], ...sterne.map(s => ['sterne', s]), ['lampe', lampe], ['schrank', schrank]], VORN = [['gast', gast], ['ball', ball], ['bahn', bahn]];
+  raum.nach.uhr = { n: 'uhr', d: {}, l: uhrL, anker: [uhrL.x + uhrL.w / 2, uhrL.y + uhrL.h], fuss: [uhrL.x + uhrL.w / 2, uhrL.y + uhrL.h], neu: null, gross: 1, m0: 1, y: 830 };
+  const ort = { lampe: () => lampe.ort, schrank: () => schrank.ort, uhr: () => uhr.ort, sterne: () => sterne[2].ort, ball: () => ball.ort, katze: () => [katze.x, katze.y - 110], teddy: () => raum.nach.teddy?.ort || helena.kopf };
+  const nimm = (l, x, y) => { for (const [n, d] of l) if (d.trifft(x, y)) { d.tipp(); if (!stand.gesehen[n]) { stand.gesehen[n] = 1; speichere(); } helena.froh = Math.max(helena.froh, .9); return n; } return null; };
   return {
-    sachen, stellen, leben, gaeste, katzen: freunde, dinge: raum.dinge, get gast() { return gaeste[0]; }, verlasse() { merkeOrte(raum); sachen.verlasse(); stellen.verlasse(); },
-    greif(x, y) {
-      for (const p of [helena, ...gaeste]) if (p.hand) { const m = p.mass; if (Math.hypot(x - p.x - 150 * m, y - p.y + 215 * m) < 85 * m) return sachen.greif(p.hand, x, y); }
-      for (const p of [helena, ...gaeste]) if (p.an) { const [a, b] = p.kopf; if (Math.abs(x - a) < 105 * p.mass && Math.abs(y - b) < 105 * p.mass) return stellen.greif(p, x, y); }
-      const o = oben(x, y); if (o && !(helena.trifft(x, y) && helena.tiefe > sachen.tiefe(o))) return sachen.greif(o, x, y); if (ball.trifft(x, y) || katze.trifft(x, y) || gast.trifft(x, y)) return null; const q = [helena, ...gaeste, ...freunde].filter(p => p.trifft(x, y)).sort((a, b) => (b.tiefe ?? b.y) - (a.tiefe ?? a.y))[0]; return !q ? null : q instanceof Heimkatze ? greifKatze(q, raum, welt, x, y) : stellen.greif(q, x, y);
-    },
-    maleVorneDinge() { leben.male(); for (const o of raum.dinge) if (o.amFinger) maleDing(o); },
-    name: 'kinderzimmer', start: Z.start.helena, boden: Z.boden, teile: szene, katze, ebenen: { hinten: 'zimmer_wand', vorne: 'zimmer_vorne' }, lichtOrt: lampe.ort, get hell() { return lampe.hell; }, freude: freu,
-    tick(dt) {
-      zeit += dt; katze.tick(dt); for (const g of gaeste) g.tick(dt); for (const k of freunde) k.tick(dt); sachen.tick(dt); stellen.tick(dt); for (const o of raum.dinge) if (!o.faellt && !o.amFinger && (o.vh || o.h > 0)) { o.h += o.vh * dt; o.vh -= 1900 * dt; if (o.h <= 0) { o.h = 0; o.vh = 0; o.f.v = 2; } } for (const o of raum.dinge) if (o !== teddy) o.f.tick(dt); for (const n of ['lampe', 'schrank', 'uhr', 'ball']) szene[n].tick(dt); for (const s of sterne) { s.f.tick(dt); s.gross.tick(dt); } for (const w of [bild0, bild1, teddy]) w.f.tick(dt);
-      katze.schau = (helena.x - katze.x) / 400; leben.tick(dt); if (ball.spiele) katze.schau = Math.sign(ball.x - katze.x);
-    },
-    maleHinten() { male('zimmer_wand'); bild0.male(); bild1.male(); },
-    maleDinge(figuren) {
-      male('zimmer_boden'); schrank.male(); lampe.male(); male('zimmer_mitte'); if (!teddy.neu && !teddy.halter) maleDing(teddy); uhr.male();
+    teile: { lampe, schrank, gast, uhr, sterne, ball, bahn }, katze, lichtOrt: lampe.ort, get hell() { return lampe.hell; },
+    tick(dt) { zeit += dt; for (const o of [lampe, schrank, uhr, ball, bahn]) o.tick(dt); for (const s of sterne) { s.f.tick(dt); s.gross.tick(dt); } },
+    danach() { if (ball.spiele) katze.schau = Math.sign(ball.x - katze.x); },
+    maleHinten() {},
+    maleFest() {
+      schrank.male(); lampe.male(); male('zimmer_mitte'); uhr.male();
       for (const st of sterne) { ctx.save(); ctx.translate(...st.auf); ctx.rotate(st.f.w + Math.sin(zeit * .8 + st.auf[0]) * .006); ctx.translate(-st.auf[0], -st.auf[1]); const g = 1 + st.gross.w * .12; ctx.translate(...st.ort); ctx.scale(g, 1 + (g - 1) * .3); ctx.translate(-st.ort[0], -st.ort[1]); male(st.n); ctx.restore(); }
-      const f = [...figuren, [katze.y, katze], [ball.y, ball], ...freunde.map(k => [k.tiefe, k]), ...raum.dinge.filter(o => !o.halter && !o.amFinger && (o !== teddy || o.neu)).map(o => [sachen.tiefe(o), { male: () => maleDing(o) }])]; if (gast.vorn()) f.push([gast.y, gast]); f.sort((a, b) => a[0] - b[0]).forEach(q => q[1].male());
     },
-    tipp(x, y) { if (leben.tipp(x, y)) return 'falter'; const los = oben(x, y); if (los && los !== teddy) { if (!sachen.antippen(los)) los.tipp(); return los.n; } for (const k of freunde) if (k.trifft(x, y)) { k.tipp(); return 'katze'; } for (const g of gaeste) if (g.trifft(x, y)) { if (!sachen.benutze(g)) { g.winke(); g.huepf(); klang.kichern(); streue('herz', g.x, g.kopf[1] - 100, 6, { v: 200, hoch: 110, g: 120, dauer: 1.5 }); sage(g.wer + '_winkt', true); } return g.wer; }
-      for (const [n, d] of szene.reihe) if (d.trifft(x, y)) { d.tipp(); if (!stand.gesehen[n]) { stand.gesehen[n] = 1; speichere(); } if (n !== 'helena') helena.froh = Math.max(helena.froh, .9); return n; } return null; },
-    hinweis(nr) { const neu = Z.hinweise.filter(n => !stand.gesehen[n]), l = neu.length ? neu : Z.hinweise, n = l[nr % l.length]; return { ort: n === 'sterne' ? sterne[2].ort : szene[n].ort, satz: 'hinweis_' + n }; },
+    figuren() { const f = [[ball.y, ball], [bahn.y, bahn]]; if (gast.vorn()) f.push([gast.y, gast]); return f; },
+    /** Hier wird nichts gezogen, sondern angetippt. */
+    meins: (x, y) => VORN.some(([, d]) => d.trifft(x, y)),
+    tippVorn: (x, y) => nimm(VORN, x, y), tipp: (x, y) => nimm(FEST, x, y),
+    hinweis(nr) { const neu = Z.hinweise.filter(n => !stand.gesehen[n]), l = neu.length ? neu : Z.hinweise, n = l[nr % l.length]; return { ort: ort[n](), satz: 'hinweis_' + n }; },
   };
 }

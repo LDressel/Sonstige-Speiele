@@ -23,7 +23,7 @@ def area(p,t,e,size,c):
     o.rotation_euler=(mathutils.Vector(t)-mathutils.Vector(p)).to_track_quat('-Z','Y').to_euler();return o
 area((-6,-8,9),(0,0,1.2),1150,3.2,(1,.92,.8));area((7,-5,5),(0,1,1),260,5,(.86,.93,1));area((3,3.4,8),(0,0,1.5),260,4,(1,.88,.74))
 # Buehne: logisch 1600x1200, gerendert mit Rand 2000x1250 (Mitte = Buehne). K = Bildpunkte je logischem Punkt
-BW,BH=2000,1250;K=float(os.environ.get('K','1.5'));PROBE=int(os.environ.get('N','40'))
+BW,BH=int(os.environ.get('BW','2000')),1250;K=float(os.environ.get('K','1.5'));PROBE=int(os.environ.get('N','40'))
 _c=bpy.data.cameras.new('c');_c.sensor_width=36;_c.lens=54*1600/BW;CAM=bpy.data.objects.new('c',_c);S.collection.objects.link(CAM)
 CAM.location=(0,-11.6,3.7);CAM.rotation_euler=(mathutils.Vector((0,0,1.7))-CAM.location).to_track_quat('-Z','Y').to_euler();S.camera=CAM
 def unschaerfe(f,fd):_c.dof.use_dof=True;_c.dof.aperture_fstop=f;_c.dof.focus_distance=fd

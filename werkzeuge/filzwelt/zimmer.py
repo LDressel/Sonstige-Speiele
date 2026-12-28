@@ -1,4 +1,6 @@
 """Kinderzimmer (Stilprobe). Aufruf: python zimmer.py probe | alles | <ebene,ebene>"""
+import os,sys
+if 'zimmer.py' in sys.argv[0] and sys.argv[1]!='haus':os.environ.setdefault('BW','2800')
 from gemein import *
 unschaerfe(1.0,11.3)
 CREME,ROSA,SALBEI,HONIG,BLAU,HOLZ='#fff3e2','#efa3ae','#a9c3a0','#f2c879','#a9c6d6','#d7a873'
@@ -14,9 +16,9 @@ def bluemchen(x,z,cs=(ROSA,'#c9b3e0',HONIG)):
     c=np.tile(lin('#fbe6d8'),(len(x),1));p=x*1.35;q=z*1.35;rei=np.floor(q);p=p+.5*(rei%2);sp=np.floor(p);p=p%1-.5;q=q%1-.5;an=np.arctan2(q,p);r=np.hypot(p,q)
     k=((sp+2*rei)%3).astype(int);cc=np.array([lin(a) for a in cs])[k];c=c*(1-(t:=np.clip((.17*(1+.33*np.cos(5*an))-r)*22,0,1)*.8)[:,None])+cc*t[:,None];return mix(c,lin('#fff3d6'),(.05-r)*40)
 def wand():
-    teil('wand');G.cap=230000;dichte(3400,.075,.0026);T(0,0);flaeche(-8,8,.9,6.2,YW,bluemchen,900,420)
-    for i in range(27):box((-6.5+i*.5,YW-.03,.45),(.47,.07,.98),'#cfdcc6',PAINT(),.03)
-    box((0,YW-.07,.98),(16,.14,.13),CREME,PAINT(),.03);box((0,YW-.08,.09),(16,.16,.2),CREME,PAINT(),.03)
+    teil('wand');G.cap=330000;dichte(3400,.075,.0026);T(0,0);flaeche(-10.5,10.5,.9,6.2,YW,bluemchen,1200,420)
+    for i in range(43):box((-10.5+i*.5,YW-.03,.45),(.47,.07,.98),'#cfdcc6',PAINT(),.03)
+    box((0,YW-.07,.98),(21,.14,.13),CREME,PAINT(),.03);box((0,YW-.08,.09),(21,.16,.2),CREME,PAINT(),.03)
     G.cap=110000
 def fenster():
     teil('wand');T(-.75,YW);w,z0,z1=1.15,2.0,4.3;G.on=False
@@ -63,8 +65,8 @@ def boden():
     teil('boden');dichte(3600,.07,.0022);T(0,0);G.cap=60000
     cs=['#e8cda4','#e2c397','#ecd6b2','#dfbd8f'];r=np.random.default_rng(3)
     for j in range(17):
-        x=-9.5+r.uniform(0,2)
-        while x<9.5:b=r.uniform(2.2,4);box((x+b/2,YW-.27-j*.54,-.05),(b-.03,.515,.1),cs[r.integers(4)],WOOD(),.03);x+=b
+        x=-12+r.uniform(0,2)
+        while x<12:b=r.uniform(2.2,4);box((x+b/2,YW-.27-j*.54,-.05),(b-.03,.515,.1),cs[r.integers(4)],WOOD(),.03);x+=b
     G.cap=230000;dichte(15000,.085,.0022);T(.15,.35);R1,R2=2.75,1.75
     V,F,u,w=grid(240,90,lambda u,w:(R1*w*np.cos(u)*(1+.006*np.sin(u*9)),R2*w*np.sin(u),.075-.05*w**14));rg=w*5.2;c=np.array([lin(q) for q in(CREME,ROSA,CREME,SALBEI,CREME,ROSA)])[np.clip(np.floor(rg+.05*np.sin(u*13)),0,5).astype(int)]
     G.vd=np.array([0,.3,-1.]);mesh(V,F,c,FELT());dichte(9000,.05,.0016)

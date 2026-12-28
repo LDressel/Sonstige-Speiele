@@ -11,4 +11,4 @@ export const WUENSCHE = {
   muetze: { art: 'kleid', ort: 'ankleide', stueck: 'hut_muetze', platz: 'kopf', muenzen: 4 },
   eis: { art: 'eis', ort: 'eis', muenzen: 5 },
 };
-export const HOECHSTENS = 2, PAUSE = [22, 45];                                   // Wünsche gleichzeitig, Sekunden bis zum nächsten
+export const HOECHSTENS = 1, ERSTER = 90, PAUSE = [150, 270];                     // Wünsche gleichzeitig, Sekunden bis zum ersten und dann ohne Wunsch bis zum nächsten

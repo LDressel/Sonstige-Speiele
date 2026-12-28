@@ -1,5 +1,5 @@
 // Gekaufte Katzen leben im Haus: sitzen, hüpfen, mit Wolle spielen, schlafen, gestreichelt werden
-import { ctx, male, klang, stand } from './kern.js';
+import { ctx, male, klang, stand, XL, XR } from './kern.js';
 import { Katze, Feder, schatten } from './figuren.js';
 import { streue, steige, zufall, klemme } from './effekte.js';
 import { KATZEN, KATZENPLAETZE, KATZENZIMMER } from '../daten/katzen.js';
@@ -24,14 +24,14 @@ export class Heimkatze extends Katze {
     super.tick(dt); if (this.getragen) return; if (this.faellt) { this.hoehe += this.vh * dt; this.vh -= 2300 * dt; if (this.hoehe <= 0) { this.hoehe = 0; this.faellt = false; this.f.stauch.v = 3; klang.plumps(.2); } return; } if (this.wolle) this.rolle(dt); if (this.schlaf > 0) { this.schlaf -= dt; if (this.schlaf <= 0) this.f.stauch.v = 3; return; }
     this.laune -= dt; if (this.laune > 0 || this.hops || this.wolle || this.zu > 0) return; this.laune = zufall(5, 11); const r = Math.random(); if (this.auf && r > .28) { this.runter(); this.laune = 1.6; return; }
     if (r < .28) { this.schlaf = zufall(13, 25); this.f.stauch.v = -2; }
-    else if (r < .62) this.spring(klemme(this.x + zufall(-260, 260), 240, 1420), klemme(this.y + zufall(-60, 60), 880, 1000));
+    else if (r < .62) this.spring(klemme(this.x + zufall(-260, 260), XL + 40, XR), klemme(this.y + zufall(-60, 60), 880, 1000));
     else this.spiele();
   }
   spiele() { const d = this.x > 800 ? -1 : 1; this.wolle = { x: this.x + d * 90, y: this.y + 6, z: 0, vx: d * 260, vz: 380, n: 0, t: 0, w: 0 }; }
   rolle(dt) {
-    const b = this.wolle; b.t += dt; b.x = klemme(b.x + b.vx * dt, 180, 1450); b.w += b.vx * dt / 38; b.z += b.vz * dt; b.vz -= 1700 * dt; if (b.z <= 0) { b.z = 0; b.vz = b.vz < -90 ? b.vz * -.5 : 0; b.vx *= Math.exp(-dt * 1.6); }
+    const b = this.wolle; b.t += dt; b.x = klemme(b.x + b.vx * dt, XL - 20, XR + 20); b.w += b.vx * dt / 38; b.z += b.vz * dt; b.vz -= 1700 * dt; if (b.z <= 0) { b.z = 0; b.vz = b.vz < -90 ? b.vz * -.5 : 0; b.vx *= Math.exp(-dt * 1.6); }
     if (b.weg) { if ((b.weg -= dt) <= 0) this.wolle = null; return; }
-    if (Math.abs(b.vx) < 60 && !this.hops && this.schlaf <= 0) { const d = Math.sign(b.x - this.x) || 1; this.spring(b.x - d * 95, this.y, () => { if (!this.wolle) return; if (++b.n > 2) { b.weg = .6; return; } b.vx = (b.x > 1250 ? -1 : b.x < 380 ? 1 : d) * zufall(230, 330); b.vz = 420; }); }
+    if (Math.abs(b.vx) < 60 && !this.hops && this.schlaf <= 0) { const d = Math.sign(b.x - this.x) || 1; this.spring(b.x - d * 95, this.y, () => { if (!this.wolle) return; if (++b.n > 2) { b.weg = .6; return; } b.vx = (b.x > XR - 170 ? -1 : b.x < XL + 180 ? 1 : d) * zufall(230, 330); b.vz = 420; }); }
   }
   tipp() {
     streue('herz', this.x, this.y - 170 * this.mass, 6, { v: 90, hoch: 130, g: 40, dauer: 1.7 }); klang.schnurren(); this.laune = Math.max(this.laune, 4);
@@ -51,10 +51,10 @@ export function greifKatze(k, raum, welt, x, y) {
     zieh(x, y) { if (!bewegt) { if (Math.hypot(x - zx, y - zy) < 28) return; bewegt = true; k.runter(); k.hops = null; k.wolle = null; k.schlaf = 0; k.faellt = false; k.hoehe = 0; klang.miau(); } k.getragen = [x, y - 90]; k.x = x; k.y = 930; k.hoehe = (930 - y - 95) / k.mass; if (Math.random() < .08) steige('herz', x, y - 100); },
     los(x, y) {
       if (!bewegt) return false; k.getragen = null; k.laune = 5; const p = [welt.helena, ...raum.gaeste].filter(p => p.trifft(x, y)).sort((a, b) => b.tiefe - a.tiefe)[0];
-      if (p) { const [px, py] = p.fussort, r = px > 1250 ? -1 : 1; k.x = px + r * 112; k.y = klemme(py + 10, 885, 1002); k.hoehe = 70; k.vh = 0; k.faellt = true; k.zu = 3; p.froh = 3; p.wende('vorn'); klang.schnurren(); streue('herz', (px + k.x) / 2, py - 250, 9, { v: 110, hoch: 130, g: 40, dauer: 1.7 }); return 'katze'; }
-      const n = raum.stellen.wo(x, y), s = n && S[n]; if (n && ['wanne', 'dusche', 'brunnen', 'waschbecken', 'spuele'].includes(n)) { const q = raum.stellen.kasten(n); klang.platsch(); klang.miau(); for (let i = 0; i < 14; i++) steige('tropfen', x + zufall(-80, 80), y - 40); k.x = klemme(q[0] + q[2] / 2, 260, 1380); k.y = 890; k.hoehe = 0; k.spring(klemme(k.x + (k.x > 800 ? -330 : 330), 240, 1400), 950); return 'katze'; }
+      if (p) { const [px, py] = p.fussort, r = px > XR - 170 ? -1 : 1; k.x = px + r * 112; k.y = klemme(py + 10, 885, 1002); k.hoehe = 70; k.vh = 0; k.faellt = true; k.zu = 3; p.froh = 3; p.wende('vorn'); klang.schnurren(); streue('herz', (px + k.x) / 2, py - 250, 9, { v: 110, hoch: 130, g: 40, dauer: 1.7 }); return 'katze'; }
+      const n = raum.stellen.wo(x, y), s = n && S[n]; if (n && ['wanne', 'dusche', 'brunnen', 'waschbecken', 'spuele'].includes(n)) { const q = raum.stellen.kasten(n); klang.platsch(); klang.miau(); for (let i = 0; i < 14; i++) steige('tropfen', x + zufall(-80, 80), y - 40); k.x = klemme(q[0] + q[2] / 2, XL, XR); k.y = 890; k.hoehe = 0; k.spring(klemme(k.x + (k.x > 800 ? -330 : 330), XL, XR), 950); return 'katze'; }
       if (s && ['sitz', 'liegt', 'rein'].includes(s.pose) && !s.auf) { const q = raum.stellen.kasten(n), t = raum.stellen.tiefe(n), voll = [welt.helena, ...raum.gaeste].some(p => p.an?.n === n); k.x = s.ort ? s.ort[0] + 90 : q[0] + q[2] * (voll ? .22 : s.x ?? .5); k.y = s.ort ? s.ort[1] + 40 : q[1] + q[3] * (s.y ?? .6); k.auf = { n, tiefe: (s.ort ? s.ort[2] : t) + (s.pose === 'rein' ? -.4 : s.vor || .7), m: (Math.max(t, 800) - raum.hz) / (raum.fy - raum.hz) }; k.hoehe = 0; k.f.stauch.v = 3; k.zu = 2.5; klang.schnurren(); streue('herz', k.x, k.y - 130, 7, { v: 90, hoch: 130, g: 40, dauer: 1.7 }); if (s.pose !== 'rein') k.schlaf = 14; return 'katze'; }
-      k.x = klemme(x, 200, 1430); const f = y + 95; k.y = klemme(f, 885, 1002); k.hoehe = Math.max(0, k.y - f) / k.mass; k.vh = 0; k.faellt = true; return 'katze';
+      k.x = klemme(x, XL, XR); const f = y + 95; k.y = klemme(f, 885, 1002); k.hoehe = Math.max(0, k.y - f) / k.mass; k.vh = 0; k.faellt = true; return 'katze';
     },
   };
 }

@@ -1,10 +1,12 @@
 // Puppen und Katzen aus Einzelteilen, bewegt mit Federn
-import { ctx, male, PUNKTE, gibt, stand, speichere } from './kern.js';
+import { ctx, male, lage, PUNKTE, gibt, stand, speichere } from './kern.js';
 import { PUPPEN, EBENEN, REIFEN, SCHLEIFEN, SITZ } from '../daten/puppen.js';
 import { VERDRAENGT } from '../daten/kleidung.js';
-import { maleInHand } from './sachen.js';
+import { maleInHand, maleAmMund } from './sachen.js';
 import { steige } from './effekte.js';
 const G = Math.PI / 180;
+/** Takt beim Essen: erster Bissen nach BISS0 Sekunden, dann alle BISS Sekunden einer. */
+export const BISS0 = .6, BISS = .85;
 /** Gedämpfte Feder: läuft weich und leicht überschwingend zum Ziel. */
 export class Feder {
   constructor(w = 0, haerte = 170, daempfung = 15) { this.w = this.ziel = w; this.v = 0; this.k = haerte; this.d = daempfung; }
@@ -35,7 +37,7 @@ export class Puppe {
     const f = this.f; this.uhr += dt; this.froh -= dt; this.winkt -= dt;
     { const z = this.zauber; if (z && (z.t -= dt) <= 0) { this.zauber = null; this.huepf(300); } const a = this.zauber?.art, k = Math.min(1, dt * 3.5); this.wuchs += ((a === 'gross' ? 1.32 : a === 'klein' ? .5 : 1) - this.wuchs) * k; if (Math.abs(this.wuchs - 1) < .002) this.wuchs = 1; this.schweb += ((a === 'schweben' ? 105 + Math.sin(this.uhr * 2) * 22 : 0) - this.schweb) * k; if (this.schweb < .3) this.schweb = 0; if (a && Math.random() < dt * (a === 'glitzer' ? 16 : 2.5)) steige('stern', this.fussort[0] + (Math.random() - .5) * 220 * this.mass, this.fussort[1] - Math.random() * 430 * this.mass); }
     let laeuft = false;
-    if (this.ziel) {
+    if (this.ziel && !this.tut?.von) {
       const dx = this.ziel[0] - this.x, dy = this.ziel[1] - this.y, d = Math.hypot(dx, dy * 1.8), v = PUPPEN[this.wer].tempo * this.mass * dt;
       if (d <= v) { this.x = this.ziel[0]; this.y = this.ziel[1]; this.ziel = null; this.wende('vorn'); f.stauch.v = 1.6; this.da?.(); this.da = null; }
       else { laeuft = true; this.x += dx / d * v; this.y += dy / d * v; this.wende('seite', Math.abs(dx) < 12 ? this.dreh : Math.sign(dx)); }
@@ -55,7 +57,7 @@ export class Puppe {
       const q = Math.sin(this.an.t * 9), a = this.an.t < 24 ? this.an.s.arme : null, [ol, ul] = { haende: [.05, -1.5 + q * .25], hoch: [1.1 + q * .22, .7 + q * .3], tasten: [.1, -1.2 + q * .3], rueren: [.1, -1.1 + q * .35], vor: [.1, -1.15] }[a] || [.02, -.35]; f.oal.ziel = ol; f.ual.ziel = ul; f.oar.ziel = -ol; f.uar.ziel = a === 'tasten' || a === 'rueren' ? 1.2 + q * .3 : -ul;
     }
     if (this.hand) {                                                               // etwas in der Hand: halten, zum Mund führen oder damit wackeln
-      const r = laeuft && this.sicht === 'seite' ? ['oal', 'ual'] : ['oar', 'uar'], isst = this.tut?.von, wackel = this.tut && !isst ? Math.sin(this.tut.t * 11) * .3 : 0; f[r[0]].ziel = isst ? -.3 : -.18 + (this.tut && !isst ? -.35 : 0); f[r[1]].ziel = isst ? -2.75 + Math.sin(this.tut.t * 10) * .12 : -1.25 + wackel;
+      const r = laeuft && this.sicht === 'seite' ? ['oal', 'ual'] : ['oar', 'uar'], isst = this.tut?.von, wackel = this.tut && !isst ? Math.sin(this.tut.t * 11) * .3 : 0; f[r[0]].ziel = isst ? -.3 : -.18 + (this.tut && !isst ? -.35 : 0); f[r[1]].ziel = isst ? -2.35 - (this.kaut > .6 ? .3 : 0) : -1.25 + wackel; if (isst) { if (this.sicht !== 'vorn') this.wende('vorn'); f.kopf.ziel = Math.sin(this.tut.t * 14) * (this.kaut < .6 ? .022 : 0); f.stauch.ziel = this.kaut < .6 ? Math.sin(this.tut.t * 14) * .008 : 0; }
     }
     f.stauch.ziel = laeuft ? 0 : atem * .006;
     f.zopf.ziel = laeuft ? .16 + s * .06 : 0; f.zopf.v += -f.kopf.v * dt * 9 - this.vh * dt * .012; f.kipp.ziel = 1;
@@ -64,14 +66,18 @@ export class Puppe {
     // Blinzeln
     this.blinzelIn -= dt; if (this.blinzelIn < 0) { this.blinzel = .19; this.blinzelIn = Math.random() < .2 ? .35 : 2 + Math.random() * 3; } this.blinzel -= dt;
   }
-  gesicht() { if (this.an?.s.pose === 'liegt') return 'kopf_zu'; if (this.froh > 0) return 'kopf_froh'; const b = this.blinzel; return b > .15 || (b > 0 && b < .045) ? 'kopf_halb' : b > 0 ? 'kopf_zu' : 'kopf_offen'; }
+  /** Isst oder trinkt gerade: 0 = Mund weit offen vor dem Bissen, bis 1 = fertig gekaut. */
+  /** Hinter einem Tisch reckt sich beim Essen hoch, wer isst, sonst verdeckt die Tischplatte das Essen. */
+  get reckt() { const t = this.tut; return this.hand && t?.von ? Math.min(1, t.t / .4) : 0; }
+  get kaut() { const t = this.tut; return t?.von ? (t.t < BISS0 ? 1 : ((t.t - BISS0) / BISS) % 1) : null; }
+  gesicht() { if (this.miene) return this.miene; if (this.an?.s.pose === 'liegt') return 'kopf_zu'; if (this.tut?.von) { const q = this.kaut, m = q > .66 || this.tut.t < BISS0 || this.tut.art === 'trinken'; return m && this.tut.t > .15 ? 'kopf_mund' : this.blinzel > 0 ? 'kopf_zu' : 'kopf_kau'; } if (this.froh > 0) return 'kopf_froh'; const b = this.blinzel; return b > .15 || (b > 0 && b < .045) ? 'kopf_halb' : b > 0 ? 'kopf_zu' : 'kopf_offen'; }
   male() {
     const f = this.f, m = this.mass, P = PUNKTE[`${this.wer}_${this.sicht}_gelenke`], pre = `${this.wer}_${this.sicht}_`, seite = this.sicht === 'seite', b = this.beine;
     const pl = this.platz, sitzt = pl && this.an?.s.pose === 'sitz', gt = this.getragen, dreht = this.an?.s.dreht ? Math.cos(Math.min(this.an.t, 6) * Math.PI * 2 / 1.5) : 1;
     if (!pl && !gt) schatten(this.x, this.y - 6 * m, 128 * m * Math.max(.2, 1 - (this.hoehe + this.schweb) / 500), .66 * Math.max(0, 1 - (this.hoehe + this.schweb) / 260)); else if (gt) schatten(gt[0], 960, 90, .3);
-    ctx.save(); if (gt) { ctx.translate(gt[0], gt[1] + 330 * m); ctx.translate(0, -330 * m); ctx.rotate(Math.sin(this.uhr * 5) * .07); ctx.translate(0, 330 * m); } else if (pl) { ctx.translate(pl.x + (pl.dx || 0), pl.y + (pl.dy || 0) - (this.hoehe + this.schweb * .4) * m); if (sitzt) ctx.translate(0, 150 * m); if (this.an.s.pose === 'liegt') { ctx.rotate(-Math.PI / 2 + .06); ctx.translate(0, 190 * m); } if (pl.flug) ctx.translate(0, 150 * m); if (Math.abs(dreht) < 1) ctx.scale(Math.sign(dreht || 1) * Math.max(.12, Math.abs(dreht)), 1); } else ctx.translate(this.x, this.y - (this.hoehe + this.schweb) * m); ctx.scale(m * this.dreh * f.kipp.w * (1 + f.stauch.w * .5), m * (1 - f.stauch.w * .5));
+    ctx.save(); if (gt) { ctx.translate(gt[0], gt[1] + 330 * m); ctx.translate(0, -330 * m); ctx.rotate(Math.sin(this.uhr * 5) * .07); ctx.translate(0, 330 * m); } else if (pl) { ctx.translate(pl.x + (pl.dx || 0), pl.y + (pl.dy || 0) - (this.hoehe + this.schweb * .4) * m); if (sitzt) ctx.translate(0, 150 * m); if (this.an.s.pose === 'liegt') { if (this.an.s.flip) ctx.scale(-1, 1); ctx.rotate(-Math.PI / 2 + .06); ctx.translate(0, 190 * m); } if (pl.flug) ctx.translate(0, 150 * m); if (Math.abs(dreht) < 1) ctx.scale(Math.sign(dreht || 1) * Math.max(.12, Math.abs(dreht)), 1); } else ctx.translate(this.x, this.y - (this.hoehe + this.schweb) * m); ctx.scale(m * this.dreh * f.kipp.w * (1 + f.stauch.w * .5), m * (1 - f.stauch.w * .5));
     const winkt = !seite && (f.oar.w < -.7 || this.hand), folge = winkt ? [...EBENEN.vorn.filter(t => t !== 'unterarm_r'), 'unterarm_r'] : EBENEN[this.sicht];   // winkender Arm liegt vor dem Zopf
-    for (let t of folge) {
+    const isst = !!(this.hand && this.tut?.von); for (let t of folge) {
       let b1 = null; if (t.startsWith('k:')) { t = t.slice(2); b1 = this.stoff(t); if (!b1) continue; } else if (!gibt(pre + (t === 'kopf' ? 'kopf_offen' : t))) continue;
       const n = t.slice(-1), links = n === 'l'; ctx.save();
       if (/^(bein|schuh|hose)/.test(t)) { if (sitzt || pl?.flug) { const hy = P['huefte_' + n][1]; ctx.translate(links ? -9 : 9, hy + 34); ctx.scale(1.06, .62); ctx.translate(0, -hy); um(P['huefte_' + n], Math.sin(this.uhr * 2.2 + (links ? 0 : 2)) * .06); } else if (gt) um(P['huefte_' + n], Math.sin(this.uhr * 7 + (links ? 0 : 2)) * .22); const w = (links ? b : -b); um(P['huefte_' + n], -w * .42); if (this.geht) ctx.translate(0, -Math.max(0, Math.cos(this.phase) * (links ? 1 : -1)) * 13); }
@@ -82,14 +88,20 @@ export class Puppe {
       }
       if (t === 'hut') { const h = this.kleidung.kopf, s = SITZ[this.wer]; ctx.translate(0, REIFEN.includes(h) ? s.reif : SCHLEIFEN.includes(h) ? s.schleife : 0); }
       male(b1 || pre + (t === 'kopf' ? this.gesicht() : t));
-      if (this.hand && t === (seite ? 'unterarm_l' : 'unterarm_r')) { const [x, y] = seite ? [-40, -116] : [122, -138], w = -f.neig.w - (seite ? f.oal.w + f.ual.w : f.oar.w + f.uar.w); ctx.save(); ctx.translate(x, y); ctx.rotate(w); maleInHand(this.hand, this); ctx.restore(); }
+      if (isst && t === 'unterarm_r') { ctx.restore(); ctx.save(); this.amMund(P, pre); }
+      if (this.hand && !isst && t === (seite ? 'unterarm_l' : 'unterarm_r')) { const [x, y] = seite ? [-40, -116] : [122, -138], w = -f.neig.w - (seite ? f.oal.w + f.ual.w : f.oar.w + f.uar.w); ctx.save(); ctx.translate(x, y); ctx.rotate(w); maleInHand(this.hand, this); ctx.restore(); }
       ctx.restore();
     }
     ctx.restore();
   }
+  /** Das Essen direkt vor dem Mund, im Takt der Bissen. */
+  amMund(P, pre) {
+    const f = this.f, l = lage(pre + 'kopf_offen'), q = this.kaut, t = this.tut.t, a = Math.min(1, t / .45), h = a * a * (3 - 2 * a); ctx.translate(0, -this.wipp); um([0, 0], f.neig.w); um(P.hals, f.kopf.w);
+    const mx = l.x + l.w * .5, my = l.y + l.h * .83, weg = q > .66 ? 1 - (q - .66) / .34 : 1; ctx.translate(122 + (mx - 122) * h, -138 + (my + 7 + weg * 24 + 138) * h); maleAmMund(this.hand, this);
+  }
   get fussort() { const p = this.platz, m = this.mass; return p ? [p.x + (p.dx || 0), p.y + (p.dy || 0) + (this.an.s.pose === 'sitz' || p.flug ? 110 * m : 0)] : [this.x, this.y - this.schweb * m]; }
   trifft(x, y) { const m = this.mass, [fx, fy] = this.fussort; if (this.an?.s.pose === 'liegt') return Math.abs(x - fx) < 230 && Math.abs(y - fy) < 90; return Math.abs(x - fx) < 125 * m && y < fy + 10 && y > fy - 520 * m; }
-  get kopf() { const [x, y] = this.fussort; return this.an?.s.pose === 'liegt' ? [x - 170, y - 40] : [x, y - 390 * this.mass]; }
+  get kopf() { const [x, y] = this.fussort; return this.an?.s.pose === 'liegt' ? [x + (this.an.s.flip ? 170 : -170), y - 40] : [x, y - 390 * this.mass]; }
 }
 
 export class Katze {

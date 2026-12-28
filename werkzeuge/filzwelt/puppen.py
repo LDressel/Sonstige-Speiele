@@ -37,7 +37,7 @@ def zoepfe(p):
 if __name__=='__main__':
     wer,sicht=sys.argv[1:3];nur=sys.argv[3].split(',') if len(sys.argv)>3 else None;p=PUPPEN[wer]
     rot=0 if sicht=='vorn' else .78;drehung(rot);g=group(wer,(0,0,0),rot,p['gross'])
-    koepfe={'kopf_offen':{},'kopf_halb':dict(zu=.5),'kopf_zu':dict(zu=1),'kopf_froh':dict(froh=True)}
+    koepfe={'kopf_offen':{},'kopf_halb':dict(zu=.5),'kopf_zu':dict(zu=1),'kopf_froh':dict(froh=True),'kopf_mund':dict(mund='auf'),'kopf_kau':dict(mund='kau')}
     for k,a in koepfe.items():teil(k);head(p['haut'],p['augen'],p['brauen'],**a)
     
     if p['frisur']=='zoepfe':zoepfe(p)

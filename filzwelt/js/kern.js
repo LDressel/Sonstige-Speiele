@@ -1,5 +1,6 @@
 // Bühne, Bilder, Ton, Speichern
 export const B = 1600, H = 1200, RAND = 200;          // logische Bühne, zusätzlicher Bildrand links/rechts
+export const WEIT = 600, XL = -390, XR = 1990;          // Zimmer sind breiter als die Bühne: so weit reicht das Bild nach links und rechts, so weit der Boden
 export const cv = document.getElementById('buehne');
 export let ctx = cv.getContext('2d', { alpha: false });
 /** Zeichnet f auf eine eigene kleine Leinwand statt auf die Bühne. */
@@ -23,8 +24,10 @@ export async function ladeBilder(atlanten) {
   await Promise.all(atlanten.map(async a => {
     if (BILD[a]) return;
     const url = `bilder/${a}.webp`;
-    try { BILD[a] = await createImageBitmap(await (await fetch(url)).blob()); }
-    catch (e) { const im = new Image(); await new Promise((ja, nein) => { im.onload = ja; im.onerror = nein; im.src = url; }); BILD[a] = im; }
+    for (let v = 0; ; v++) {                                                         // Funkloch: noch zweimal versuchen
+      try { const r = await fetch(url); if (!r.ok) throw Error(url); BILD[a] = await createImageBitmap(await r.blob()); return; }
+      catch (e) { try { const im = new Image(); await new Promise((ja, nein) => { im.onload = ja; im.onerror = () => nein(Error(url)); im.src = url; }); BILD[a] = im; return; } catch (e2) { if (v > 1) throw e2; await new Promise(f => setTimeout(f, 500 * (v + 1))); } }
+    }
   }));
 }
 /** Bilder einer verlassenen Szene freigeben (iPads haben wenig Speicher). */
@@ -35,9 +38,12 @@ export function behalteBild(art, leinwand, w, h) { merkeBild('eigen_' + art, lei
 export async function ladeEigene() { for (const art in stand.eigen) { const u = localStorage.getItem(PLATZ + '_bild_' + art), im = new Image(); if (!u || !await new Promise(f => { im.onload = () => f(true); im.onerror = () => f(false); im.src = u; })) { delete stand.eigen[art]; continue; } merkeBild('eigen_' + art, im, ...stand.eigen[art].l); } }
 export const gibt = name => !!TAFEL?.[name];
 export const geladen = name => !!(TAFEL?.[name] && BILD[TAFEL[name][0]]);
+const holt = new Set();
+/** Fehlt ein Bild doch einmal, bleibt die Stelle kurz leer und es wird nachgeladen, statt dass das Spiel stehen bleibt. */
+function ladeNach(a) { if (holt.has(a) || a.startsWith('eigen_')) return; holt.add(a); console.warn('nachgeladen', a); ladeBilder([a]).catch(() => {}).finally(() => setTimeout(() => holt.delete(a), 1500)); }
 /** Zeichnet ein Bild an seiner gerenderten Lage (relativ zum aktuellen Nullpunkt). */
 export function male(name, dx = 0, dy = 0) {
-  const t = TAFEL[name]; ctx.drawImage(BILD[t[0]], t[1], t[2], t[3], t[4], t[5] + dx, t[6] + dy, t[7], t[8]);
+  const t = TAFEL[name]; if (!t) return; if (!BILD[t[0]]) return ladeNach(t[0]); ctx.drawImage(BILD[t[0]], t[1], t[2], t[3], t[4], t[5] + dx, t[6] + dy, t[7], t[8]);
 }
 export const lage = name => { const t = TAFEL[name]; return { x: t[5], y: t[6], w: t[7], h: t[8] }; };
 
@@ -120,12 +126,23 @@ export const klang = {
   taste: i => { const f = 392 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14][i % 9] / 12); ton(f, 0, .9, { art: 'triangle', laut: .2 }); ton(f * 2, 0, .5, { laut: .07 }); },
   tanz: () => { const n = [0, 4, 7, 4, 5, 9, 12, 9, 7, 11, 14, 11, 12, 7, 4, 0]; n.forEach((k, i) => { ton(523 * 2 ** (k / 12), i * .2, .24, { art: 'triangle', laut: .1 }); if (!(i % 2)) ton(131 * 2 ** ([0, 5, 7, 0][i >> 2] / 12), i * .2, .2, { laut: .16 }); }); },
   fanfare: () => [[523, 0], [659, .13], [784, .26], [1046, .4], [784, .6], [1046, .74]].forEach(([f, t]) => { ton(f, t, .4, { art: 'triangle', laut: .13 }); glocke(f, t, .08); }),
+  bumm: () => { ton(150, 0, .28, { bis: 55, laut: .5 }); rauschen(0, .09, { f: 900, laut: .2 }); },
+  xylo: i => { const f = 523 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12][i % 8] / 12); ton(f, 0, .5, { laut: .24 }); ton(f * 4, 0, .12, { laut: .08 }); },
+  kristall: i => glocke(784 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12), 0, .2),
+  gitarre: () => { const k = [[196, 247, 294, 392, 494], [220, 262, 330, 440, 523], [262, 330, 392, 523, 659]][Math.floor(Math.random() * 3)]; k.forEach((f, i) => { ton(f, i * .035, 1.1, { art: 'triangle', laut: .13 }); ton(f * 2, i * .035, .4, { laut: .04 }); }); },
+  rassel: () => [0, .12, .24, .36].forEach(t => rauschen(t, .07, { f: 5200, laut: .16, art: 'highpass' })),
+  tuut: () => [0, .42].forEach(t => { ton(392, t, .3, { art: 'triangle', laut: .13, an: .03 }); ton(494, t, .3, { art: 'triangle', laut: .1, an: .03 }); }),
+  popp: () => { for (let i = 0; i < 11; i++) ton(300 + Math.random() * 500, i * .11 + Math.random() * .06, .05, { bis: 900 + Math.random() * 400, laut: .13 }); },
+  plopp: () => { ton(620, 0, .07, { bis: 1500, laut: .15 }); rauschen(0, .04, { f: 4000, laut: .06, art: 'highpass' }); },
+  rakete: () => { rauschen(0, 3.2, { f: 180, bis: 1400, laut: .4 }); ton(70, 0, 3, { art: 'triangle', bis: 260, laut: .15, an: .2 }); },
+  knips: () => { rauschen(0, .05, { f: 5000, laut: .25, art: 'highpass' }); rauschen(.09, .06, { f: 3000, laut: .2, art: 'highpass' }); glocke(1568, .12, .06); },
+  knack: () => [0, .07, .16].forEach(t => rauschen(t, .05, { f: 2400, q: 3, laut: .3, art: 'bandpass' })),
   lied: () => { let t = 0; for (const [n, d] of LIED) { glocke(1046.5 * 2 ** (n / 12), t, .11); t += d * .42; } return t; },
 };
 
 /* ---------- Speichern ---------- */
 const PLATZ = 'filzwelt', VERSION = 1;
-export const stand = { v: VERSION, muenzen: 0, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {} };
+export const stand = { v: VERSION, muenzen: 0, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, eigenes: { w: 'creme', b: 'hell', m: [] } };
 try { const g = JSON.parse(localStorage.getItem(PLATZ)); if (g && g.v === VERSION) Object.assign(stand, g); } catch (e) { /* ohne Speicher spielen */ }
 let gesperrt = false;
 export function neustart() { gesperrt = true; try { for (const k of Object.keys(localStorage)) if (k === PLATZ || k.startsWith(PLATZ + '_bild_')) localStorage.removeItem(k); } catch (e) { /* egal */ } location.reload(); }
