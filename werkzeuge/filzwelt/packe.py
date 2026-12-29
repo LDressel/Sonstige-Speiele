@@ -1,6 +1,6 @@
 """Macht aus roh/*.png die WebP-Bilder des Spiels und bilder.json (Name -> Atlas, Ausschnitt, Lage).
 Aufruf: python packe.py (alles) | python packe.py inseln"""
-import json,glob,os,sys
+import re,json,glob,os,sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -45,11 +45,14 @@ def geldschein(n,wert,tier,f):
     a,m=zu(*lies(n));a=a.copy()
     for (b,_),x,h in(((tier[1],0),.3,.74),((zu(*lies(f'wort_d_z_{wert}'))),.69,.62)):q=min(a.height*h/b.height,a.width*.4/b.width);b=b.resize((round(b.width*q),round(b.height*q)),Image.LANCZOS);a.alpha_composite(b,(round(a.width*x-b.width/2),round(a.height*.5-b.height/2)))
     return ('geld_'+str(wert),*kleiner(a,dict(m,x=-a.width/2/m['k'],y=-a.height/2/m['k']),f))
+INSELK=re.findall(r"'((?:kleid|oben|unten|umhang|schuhe|kette|arm|hut)_\w+)':lambda|'((?:unten|schuhe|oben)_\w+)':\w",open('insel_kleider.py').read());INSELK={'_'.join(x) .strip('_') for x in INSELK}   # Südsee-Kleidung
+inselk=lambda n:'_'.join(n.split('_')[1:3]) in INSELK
 def inseln():
     """Bootsfahrt: Meer in Schichten, Inseln und Tiere, Boot (auch am Haus), Geldbeutel."""
     flaeche('meer_himmel',78,True,'#8fcdd0');[flaeche(f'meer_w{i}',76) for i in range(7)]
     am_haus=('meer_d_steg',);atlas('meer_dinge',stuecke([n for n in namen('meer_d_') if n not in am_haus]));atlas('boot_dinge',stuecke(namen('boot_d_')+list(am_haus)),84,1024)
     for r in('strand','camp'):flaeche(r+'_sand',76);atlas(r+'_dinge',stuecke([n for n in namen(r+'_d_') if n!='camp_d_schild_strand' or r=='camp']),84,2048)
+    flaeche('krone_sand',76);flaeche('bambus_innen',78);[atlas(r+'_dinge',stuecke(namen(r+'_d_')),84,2048) for r in('krone','ball')];atlas('kleidung4',stuecke([n for n in namen('k_') if inselk(n)]),84,3000)
     atlas('geld_dinge',stuecke([n for n in namen('geld_d_') if '_note' not in n])+[geldschein('geld_d_note5',5,ganz('tiger'),1),geldschein('geld_d_note10',10,ganzes('rosalie'),1)],84,2048)
 if sys.argv[1:]==['inseln']:                                                     # nur die Inselbilder neu packen
     J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);inseln();[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));sys.exit()
@@ -74,7 +77,7 @@ atlas('einhorn_dinge',stuecke(namen('einhorn_d_')+namen('einhorn_s_'))+[lose(n,{
 wolle=zu(*lies('katzenzimmer_d_wolle'));wolle[1].update(x=-wolle[0].width/2/wolle[1]['k'],y=-wolle[0].height/wolle[1]['k']);atlas('katzen_klein',[ganz(k) for k in ['tiger']+KATZEN]+[('spiel_wolle',*wolle)],breite=1024)
 L=[('se_'+n[6:],*kleiner(a,m,.4)) for n,a,m in stuecke([n for n in namen('eis_d_') if n[6:].startswith(('kugel','sosse','waffel','becher','streusel','kirsche','gummi'))])]
 for n,q in dict(tasche='boutique_d_tasche',stab='dachboden_d_stab',besen='dachboden_d_besen',eis='eisstand_d_schild',wagen='eisstand_d_wagen_1',stall='einhornwiese_d_stall_1',ei='fruehling_d_ei_rosa_0',sommer='sommer_d_blume_2',herbst='herbst_d_blatt_rot',winter='winter_d_flocke',baden='bad_d_wanne',kuchen='esszimmer_d_kuchen_0',musik='wohnzimmer_d_platte',schlafen='dachboden_d_mond_1',schaum='bad_d_schaum',ente='bad_d_ente',schule='wort_d_schulhaus').items():a,m=zu(*lies(q));L.append(('symbol_'+n,*kleiner(a,m,min(1,(520 if n in('wagen','stall') else 240)/max(a.size)))))
-atlas('symbole',L,breite=1024);kl=namen('k_');ALLE=open('kleider.py').read();teile=lambda q:[n for n in kl if f"'{'_'.join(n.split('_')[1:3])}':" in q];drei=teile(ALLE[ALLE.index('# ab hier Filzschule'):]);zwei=[n for n in teile(ALLE[ALLE.index(" 'kleid_blumen'"):]) if n not in drei];atlas('kleidung',stuecke([n for n in kl if n not in zwei+drei]));atlas('kleidung2',stuecke(zwei),breite=3000);atlas('kleidung3',stuecke(drei),breite=3000)
+atlas('symbole',L,breite=1024);kl=[n for n in namen('k_') if not inselk(n)];ALLE=open('kleider.py').read();teile=lambda q:[n for n in kl if f"'{'_'.join(n.split('_')[1:3])}':" in q];drei=teile(ALLE[ALLE.index('# ab hier Filzschule'):]);zwei=[n for n in teile(ALLE[ALLE.index(" 'kleid_blumen'"):]) if n not in drei];atlas('kleidung',stuecke([n for n in kl if n not in zwei+drei]));atlas('kleidung2',stuecke(zwei),breite=3000);atlas('kleidung3',stuecke(drei),breite=3000)
 for r in('back','sachen'):atlas(r+'_dinge',stuecke(namen(r+'_d_')))
 # eigenes Zimmer: Möbel verkleinert, Tapeten und Böden einzeln (nur die gewählten werden geladen), dazu runde Muster fürs Regal
 W_=[n[10:] for n in namen('eigenes_w_')];B_=[n[10:] for n in namen('eigenes_b_')];mu=[]

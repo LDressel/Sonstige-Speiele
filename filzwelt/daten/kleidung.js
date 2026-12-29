@@ -30,6 +30,20 @@ export const SCHULWARE = {
   hut_schule: 3, hut_frosch: 3, hut_kaefer: 3, hut_biene: 3, hut_fuchs: 4, hut_drache: 4, hut_kapitaen: 4, hut_blumentopf: 3, haar_mint: 2,
 };
 for (const s in SCHULWARE) { const p = s.split('_')[0]; SORTIMENT[{ hut: 'kopf', haar: 'kopf' }[p] || p].unshift(s); PREISE[s] = SCHULWARE[s]; }
+// Südsee-Kleidung aus der Bambus-Boutique (Bilder: werkzeuge/filzwelt/insel_kleider.py). Preise stehen gleich daneben. Gekauftes liegt danach auch zu Hause in der Ankleide.
+export const INSELPREISE = {
+  kleid: { kleid_muschel: 12, kleid_suedsee: 14, kleid_koralle: 15 },
+  oben: { oben_blueten: 6, oben_muschel: 6, oben_palmweste: 7, oben_prinz: 8, oben_koralle: 8 },
+  unten: { unten_bast: 6, unten_palmrock: 7, unten_bastbunt: 8, unten_palmhose: 6, unten_prinz: 8 },
+  schuhe: { schuhe_sandale: 4, schuhe_sandblume: 5, schuhe_muschel: 7 },
+  kopf: { hut_hibiskus: 5, hut_palmkranz: 5, hut_blueten: 7, hut_prinz: 8, hut_muschel: 10, hut_perlen: 10, hut_korallen: 12 },
+  schmuck: { kette_blumen: 3, kette_muschel: 5, arm_blumen: 3, arm_perlen: 4, umhang_meer: 10, umhang_bluete: 10 },
+};
+export const INSELWARE = Object.fromEntries(Object.entries(INSELPREISE).map(([p, l]) => [p, Object.keys(l)])); for (const l of Object.values(INSELPREISE)) Object.assign(PREISE, l);
+/** Willkommensgeschenke auf der Prinzessinneninsel. */
+export const GESCHENKE = { lewin: ['oben_palmweste', 'unten_palmhose', 'hut_palmkranz'], helena: ['kleid_muschel', 'hut_muschel'], lotte: ['oben_blueten', 'unten_bast', 'kette_blumen'] };
 export const PLAETZE = Object.keys(KLEIDUNG);
-export const VERDRAENGT = { kleid: ['oben', 'unten'], oben: ['kleid'], unten: ['kleid'], schuhe: [], kopf: [] };
-export const TEILE = ['rumpf', 'kleid', 'bund', 'hose_l', 'hose_r', 'aermel', 'schuh_l', 'schuh_r', 'hut'];
+/** Wo ein Stück sitzt, steht in seinem Namen. Umhang, Kette und Armband lassen sich mit allem kombinieren. */
+export const platzVon = s => { const p = s.split('_')[0]; return p === 'hut' || p === 'haar' ? 'kopf' : p; };
+export const VERDRAENGT = { kleid: ['oben', 'unten'], oben: ['kleid'], unten: ['kleid'], schuhe: [], kopf: [], umhang: [], kette: [], arm: [] };
+export const TEILE = ['umhang', 'rumpf', 'kleid', 'bast', 'bund', 'spange', 'kette', 'band_l', 'hose_l', 'hose_r', 'aermel', 'schuh_l', 'schuh_r', 'hut'];

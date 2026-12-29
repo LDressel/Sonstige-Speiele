@@ -11,6 +11,6 @@ export const SITZ = { helena: { reif: 56, schleife: 14 }, lewin: { reif: 14, sch
 
 // Reihenfolge der Teile von hinten nach vorn. 'kopf' wird durch das passende Gesicht ersetzt, k: = Kleidungsteil.
 export const EBENEN = {
-  vorn: ['zopf_l', 'zopf_r', 'koerper', 'bein_l', 'bein_r', 'k:schuh_l', 'k:schuh_r', 'k:hose_l', 'k:hose_r', 'k:rumpf', 'k:bund', 'k:kleid', 'oberarm_l', 'oberarm_r', 'k:aermel', 'unterarm_l', 'unterarm_r', 'kopf', 'haar', 'schleife_l', 'schleife_r', 'k:hut'],
-  seite: ['zopf_r', 'oberarm_r', 'unterarm_r', 'koerper', 'bein_r', 'k:schuh_r', 'k:hose_r', 'bein_l', 'k:schuh_l', 'k:hose_l', 'k:rumpf', 'k:bund', 'k:kleid', 'oberarm_l', 'k:aermel', 'unterarm_l', 'schleife_r', 'kopf', 'haar', 'zopf_l', 'schleife_l', 'k:hut'],
+  vorn: ['k:umhang', 'zopf_l', 'zopf_r', 'koerper', 'bein_l', 'bein_r', 'k:schuh_l', 'k:schuh_r', 'k:hose_l', 'k:hose_r', 'k:rumpf', 'k:bast', 'k:bund', 'k:kleid', 'oberarm_l', 'oberarm_r', 'k:aermel', 'k:spange', 'k:kette', 'unterarm_l', 'k:band_l', 'unterarm_r', 'k:band_r', 'kopf', 'haar', 'schleife_l', 'schleife_r', 'k:hut'],
+  seite: ['k:umhang', 'zopf_r', 'oberarm_r', 'unterarm_r', 'k:band_r', 'koerper', 'bein_r', 'k:schuh_r', 'k:hose_r', 'bein_l', 'k:schuh_l', 'k:hose_l', 'k:rumpf', 'k:bast', 'k:bund', 'k:kleid', 'k:spange', 'k:kette', 'oberarm_l', 'k:aermel', 'unterarm_l', 'k:band_l', 'schleife_r', 'kopf', 'haar', 'zopf_l', 'schleife_l', 'k:hut'],
 };

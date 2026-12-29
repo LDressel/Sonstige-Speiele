@@ -21,7 +21,7 @@ const um = ([x, y], w) => { ctx.translate(x, y); ctx.rotate(w); ctx.translate(-x
 export class Puppe {
   constructor(wer, x, y, horizont, fussY) {
     Object.assign(this, { wer, x, y, horizont, fussY, ziel: null, sicht: 'vorn', dreh: 1, phase: 0, uhr: 0, blinzelIn: 2, blinzel: 0, froh: 0, winkt: 0, an: null, platz: null, getragen: null, hand: null, tut: null, probe: null, hoehe: 0, vh: 0, blick: 0, wuchs: 1, schweb: 0, zauber: null, schritt: () => {}, da: null });
-    this.f = { kopf: new Feder(0, 120, 11), stauch: new Feder(0, 260, 13), neig: new Feder(0, 120, 13), oal: new Feder(), oar: new Feder(), ual: new Feder(), uar: new Feder(), zopf: new Feder(0, 75, 5), kipp: new Feder(1, 300, 22) };
+    this.f = { kopf: new Feder(0, 120, 11), stauch: new Feder(0, 260, 13), neig: new Feder(0, 120, 13), oal: new Feder(), oar: new Feder(), ual: new Feder(), uar: new Feder(), zopf: new Feder(0, 75, 5), schwung: new Feder(0, 60, 4), kipp: new Feder(1, 300, 22) };
   }
   get mass() { return this.wuchs * PUPPEN[this.wer].gross * (this.platz ? this.platz.m : (this.y - this.horizont) / (this.fussY - this.horizont)); }
   /** Was die Puppe anhat: { platz: stueck }, wird gespeichert. */
@@ -56,10 +56,15 @@ export class Puppe {
     if (this.an && this.winkt <= 0) {                                               // an einem Möbel beschäftigt
       const q = Math.sin(this.an.t * 9), a = this.an.t < 24 ? this.an.s.arme : null, [ol, ul] = { haende: [.05, -1.5 + q * .25], hoch: [1.1 + q * .22, .7 + q * .3], tasten: [.1, -1.2 + q * .3], rueren: [.1, -1.1 + q * .35], vor: [.1, -1.15] }[a] || [.02, -.35]; f.oal.ziel = ol; f.ual.ziel = ul; f.oar.ziel = -ol; f.uar.ziel = a === 'tasten' || a === 'rueren' ? 1.2 + q * .3 : -ul;
     }
+    if (this.tanz) {                                                               // tanz: { art, s } mit s = -1 bis 1 im Takt der Musik
+      const { art, s: q } = this.tanz, a = Math.abs(q), [ol, ul, or, ur, ne] = { klatsch: [.05, -1.55 + a * .5, -.05, 1.55 - a * .5, q * .02], huefte: [.6 + q * .4, .35 + q * .5, -.6 + q * .4, -.35 + q * .5, -q * .075], sprung: [1.35, .5, -1.35, -.5, 0], links: [1.25, .3, -.1, 1.1, -.09], rechts: [.1, -1.1, -1.25, -.3, .09], dreh: [1.05, .25, -1.05, -.25, 0], welle: [1.45 + q * .25, .45 + q * .35, -1.45 + q * .25, -.45 + q * .35, q * .05], knicks: [.75, .2, -.75, -.2, 0] }[art] || [.3 + q * .18, -.2, -.3 + q * .18, .2, q * .03];
+      f.oal.ziel = ol; f.ual.ziel = ul; f.oar.ziel = or; f.uar.ziel = ur; f.neig.ziel = ne; f.kopf.ziel = -ne * .8 + q * .03;
+    }
     if (this.hand) {                                                               // etwas in der Hand: halten, zum Mund führen oder damit wackeln
       const r = laeuft && this.sicht === 'seite' ? ['oal', 'ual'] : ['oar', 'uar'], isst = this.tut?.von, wackel = this.tut && !isst ? Math.sin(this.tut.t * 11) * .3 : 0; f[r[0]].ziel = isst ? -.3 : -.18 + (this.tut && !isst ? -.35 : 0); f[r[1]].ziel = isst ? -2.35 - (this.kaut > .6 ? .3 : 0) : -1.25 + wackel; if (isst) { if (this.sicht !== 'vorn') this.wende('vorn'); f.kopf.ziel = Math.sin(this.tut.t * 14) * (this.kaut < .6 ? .022 : 0); f.stauch.ziel = this.kaut < .6 ? Math.sin(this.tut.t * 14) * .008 : 0; }
     }
-    f.stauch.ziel = laeuft ? 0 : atem * .006;
+    f.stauch.ziel = this.tanz ? (this.tanz.art === 'knicks' ? .16 : .012 + Math.abs(this.tanz.s) * .03) : laeuft ? 0 : atem * .006;
+    f.schwung.ziel = laeuft ? -.1 + s * .09 : this.tanz ? this.tanz.s * (this.tanz.art === 'huefte' ? .2 : .12) : Math.sin(this.uhr * 1.3) * .012; f.schwung.v += -f.neig.v * dt * 14;
     f.zopf.ziel = laeuft ? .16 + s * .06 : 0; f.zopf.v += -f.kopf.v * dt * 9 - this.vh * dt * .012; f.kipp.ziel = 1;
     for (const k in f) f[k].tick(dt);
     this.geht = laeuft; this.beine = laeuft ? s : 0; this.wipp = laeuft ? Math.abs(Math.cos(this.phase)) * 9 : 0;
@@ -76,16 +81,17 @@ export class Puppe {
     const pl = this.platz, sitzt = pl && this.an?.s.pose === 'sitz', gt = this.getragen, dreht = this.an?.s.dreht ? Math.cos(Math.min(this.an.t, 6) * Math.PI * 2 / 1.5) : 1;
     if (this.ohneSchatten) { /* fliegt, klettert, schwimmt */ } else if (!pl && !gt) schatten(this.x, this.y - 6 * m, 128 * m * Math.max(.2, 1 - (this.hoehe + this.schweb) / 500), .66 * Math.max(0, 1 - (this.hoehe + this.schweb) / 260)); else if (gt) schatten(gt[0], 960, 90, .3);
     ctx.save(); if (gt) { ctx.translate(gt[0], gt[1] + 330 * m); ctx.translate(0, -330 * m); ctx.rotate(Math.sin(this.uhr * 5) * .07); ctx.translate(0, 330 * m); } else if (pl) { ctx.translate(pl.x + (pl.dx || 0), pl.y + (pl.dy || 0) - (this.hoehe + this.schweb * .4) * m); if (sitzt) ctx.translate(0, 150 * m); if (this.an.s.pose === 'liegt') { if (this.an.s.flip) ctx.scale(-1, 1); ctx.rotate(-Math.PI / 2 + .06); ctx.translate(0, 190 * m); } if (pl.flug) ctx.translate(0, 150 * m); if (Math.abs(dreht) < 1) ctx.scale(Math.sign(dreht || 1) * Math.max(.12, Math.abs(dreht)), 1); } else ctx.translate(this.x, this.y - (this.hoehe + this.schweb) * m); ctx.scale(m * this.dreh * f.kipp.w * (1 + f.stauch.w * .5), m * (1 - f.stauch.w * .5));
-    const winkt = !seite && (f.oar.w < -.7 || this.hand), folge = winkt ? [...EBENEN.vorn.filter(t => t !== 'unterarm_r'), 'unterarm_r'] : EBENEN[this.sicht];   // winkender Arm liegt vor dem Zopf
+    const winkt = !seite && (f.oar.w < -.7 || this.hand), folge = winkt ? [...EBENEN.vorn.filter(t => t !== 'unterarm_r' && t !== 'k:band_r'), 'unterarm_r', 'k:band_r'] : EBENEN[this.sicht];   // winkender Arm liegt vor dem Zopf
     const isst = !!(this.hand && this.tut?.von); for (let t of folge) {
       let b1 = null; if (t.startsWith('k:')) { t = t.slice(2); b1 = this.stoff(t); if (!b1) continue; } else if (!gibt(pre + (t === 'kopf' ? 'kopf_offen' : t))) continue;
       const n = t.slice(-1), links = n === 'l'; ctx.save();
       if (/^(bein|schuh|hose)/.test(t)) { if (sitzt || pl?.flug) { const hy = P['huefte_' + n][1]; ctx.translate(links ? -9 : 9, hy + 34); ctx.scale(1.06, .62); ctx.translate(0, -hy); um(P['huefte_' + n], Math.sin(this.uhr * 2.2 + (links ? 0 : 2)) * .06); } else if (gt) um(P['huefte_' + n], Math.sin(this.uhr * 7 + (links ? 0 : 2)) * .22); const w = (links ? b : -b); um(P['huefte_' + n], -w * .42); if (this.geht) ctx.translate(0, -Math.max(0, Math.cos(this.phase) * (links ? 1 : -1)) * 13); }
       else {
         ctx.translate(0, -this.wipp); um([0, 0], f.neig.w);
-        if (/arm/.test(t)) { um(P['schulter_' + n], links ? f.oal.w : f.oar.w); if (t[0] === 'u') um(P['ellbogen_' + n], links ? f.ual.w : f.uar.w); }
+        if (/arm|band/.test(t)) { um(P['schulter_' + n], links ? f.oal.w : f.oar.w); if (t[0] === 'u' || t[0] === 'b') um(P['ellbogen_' + n], links ? f.ual.w : f.uar.w); }
         else if (/^(kopf|haar|zopf|schleife|hut)/.test(t)) { um(P.hals, f.kopf.w); if (t.startsWith('zopf')) um(P['zopf_' + n], f.zopf.w * (seite ? 1 : links ? 1 : -1) + Math.sin(this.uhr * 1.7 + (links ? 0 : 1)) * .015); }
       }
+      if (t === 'bast' || t === 'umhang' || t === 'kette') { const y = lage(b1).y + 6, w = f.schwung.w * { bast: 1, umhang: 1.1, kette: .35 }[t]; ctx.transform(1, Math.abs(w) * .05, -w, 1 - Math.abs(w) * .1, w * y, Math.abs(w) * .1 * y); }   /* oben fest, unten schwingt es mit */
       if (t === 'hut') { const h = this.kleidung.kopf, s = SITZ[this.wer]; ctx.translate(0, REIFEN.includes(h) ? s.reif : SCHLEIFEN.includes(h) ? s.schleife : 0); }
       male(b1 || pre + (t === 'kopf' ? this.gesicht() : t));
       if (isst && t === 'unterarm_r') { ctx.restore(); ctx.save(); this.amMund(P, pre); }

@@ -50,8 +50,8 @@ export function male(name, dx = 0, dy = 0) {
 export const lage = name => { const t = TAFEL[name]; return { x: t[5], y: t[6], w: t[7], h: t[8] }; };
 
 /* ---------- Ton ---------- */
-const AC = new (window.AudioContext || window.webkitAudioContext)();
-const haupt = AC.createGain(); haupt.gain.value = .9; haupt.connect(AC.destination);
+export const AC = new (window.AudioContext || window.webkitAudioContext)();
+export const haupt = AC.createGain(); haupt.gain.value = .9; haupt.connect(AC.destination);
 const PUFFER = {}; let stimme = null, sprechNr = 0;
 export const sprachlog = [];                            // für Tests: was wurde wirklich abgespielt
 export function tonAn() { if (AC.state !== 'running') AC.resume().catch(() => {}); }
@@ -149,7 +149,7 @@ export const klang = {
 
 /* ---------- Speichern ---------- */
 const PLATZ = 'filzwelt', VERSION = 2;
-export const stand = { v: VERSION, muenzen: 0, scheine: 0, schule: { stufe: {}, stempel: {}, gut: {}, zuletzt: [], runden: 0 }, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, frei: [], entdeckt: {}, bund: {}, schmuck: {}, funde: 1, inseln: {}, geld: null, camp: { m: [], p: {} }, eigenes: { w: 'creme', b: 'hell', m: [] } };
+export const stand = { v: VERSION, muenzen: 0, scheine: 0, schule: { stufe: {}, stempel: {}, gut: {}, zuletzt: [], runden: 0 }, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, frei: [], entdeckt: {}, bund: {}, schmuck: {}, funde: 1, inseln: {}, geld: null, camp: { m: [], p: {} }, krone: { geschenk: {} }, ball: { girlande: [], laterne: [], fackel: [], tanz: 0 }, eigenes: { w: 'creme', b: 'hell', m: [] } };
 try { const g = JSON.parse(localStorage.getItem(PLATZ)); if (g && g.v >= 1 && g.v <= VERSION) Object.assign(stand, g, { v: VERSION });   /* 1 -> 2: Inseln und Geldbeutel kommen dazu, alles andere bleibt */ } catch (e) { /* ohne Speicher spielen */ }
 let gesperrt = false;
 export function neustart() { gesperrt = true; try { for (const k of Object.keys(localStorage)) if (k === PLATZ || k.startsWith(PLATZ + '_bild_')) localStorage.removeItem(k); } catch (e) { /* egal */ } location.reload(); }

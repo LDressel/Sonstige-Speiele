@@ -1,7 +1,7 @@
 // Bootsfahrt: Preise, Belohnungen und Plätze auf der Seekarte. Reihenfolge = Reihenfolge beim Freikaufen.
 export const INSELN = [
   { n: 'palmeninsel', szene: 'palmeninsel', preis: 10, x: 330, y: 745 },
-  { n: 'kroneninsel', preis: 15, x: 805, y: 655 },
+  { n: 'kroneninsel', szene: 'kroneninsel', preis: 15, x: 805, y: 655 },
   { n: 'cafeinsel', preis: 20, x: 1285, y: 745 },
 ];
 export const BELOHNUNG = { hoechstens: 3 };                 // Münzen je Runde in jedem Inselspiel
