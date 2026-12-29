@@ -148,9 +148,9 @@ export const klang = {
 };
 
 /* ---------- Speichern ---------- */
-const PLATZ = 'filzwelt', VERSION = 1;
-export const stand = { v: VERSION, muenzen: 0, scheine: 0, schule: { stufe: {}, stempel: {}, gut: {}, zuletzt: [], runden: 0 }, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, frei: [], entdeckt: {}, bund: {}, schmuck: {}, funde: 1, eigenes: { w: 'creme', b: 'hell', m: [] } };
-try { const g = JSON.parse(localStorage.getItem(PLATZ)); if (g && g.v === VERSION) Object.assign(stand, g); } catch (e) { /* ohne Speicher spielen */ }
+const PLATZ = 'filzwelt', VERSION = 2;
+export const stand = { v: VERSION, muenzen: 0, scheine: 0, schule: { stufe: {}, stempel: {}, gut: {}, zuletzt: [], runden: 0 }, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, frei: [], entdeckt: {}, bund: {}, schmuck: {}, funde: 1, inseln: {}, geld: null, camp: { m: [], p: {} }, eigenes: { w: 'creme', b: 'hell', m: [] } };
+try { const g = JSON.parse(localStorage.getItem(PLATZ)); if (g && g.v >= 1 && g.v <= VERSION) Object.assign(stand, g, { v: VERSION });   /* 1 -> 2: Inseln und Geldbeutel kommen dazu, alles andere bleibt */ } catch (e) { /* ohne Speicher spielen */ }
 let gesperrt = false;
 export function neustart() { gesperrt = true; try { for (const k of Object.keys(localStorage)) if (k === PLATZ || k.startsWith(PLATZ + '_bild_')) localStorage.removeItem(k); } catch (e) { /* egal */ } location.reload(); }
 export function speichere() { if (gesperrt) return; try { localStorage.setItem(PLATZ, JSON.stringify(stand)); } catch (e) { /* privat oder voll */ } }

@@ -1,6 +1,6 @@
 """Macht aus roh/*.png die WebP-Bilder des Spiels und bilder.json (Name -> Atlas, Ausschnitt, Lage).
-Aufruf: python packe.py"""
-import json,glob,os
+Aufruf: python packe.py (alles) | python packe.py inseln"""
+import json,glob,os,sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -31,6 +31,29 @@ def flaeche(n,q=78,deckend=False,grund='#b08a60'):
     if not da(n):return print('FEHLT',n)
     a,m=lies(n);a,m=zu(gras_heilen(a) if n in('einhornwiese_boden','fruehling_boden','sommer_boden','herbst_boden','winter_boden') else a,m);a=Image.alpha_composite(Image.new('RGBA',a.size,grund),a).convert('RGB') if deckend else a;sichere(a,Z+n+'.webp',quality=q,alpha_quality=88);eintrag(n,n,0,0,a,m)
 namen=lambda p:sorted(os.path.basename(f)[:-4] for f in glob.glob(R+p+'*.png'));stuecke=lambda L:[(n,*zu(*lies(n))) for n in L]
+def ganz(k):
+    T_=[lies(f'{k}_{t}') for t in('schwanz','koerper','kopf_offen')];q=T_[0][1]['k'];x=min(m['x'] for _,m in T_);y=min(m['y'] for _,m in T_);im=Image.new('RGBA',(max(round((m['x']-x)*q)+a.width for a,m in T_),max(round((m['y']-y)*q)+a.height for a,m in T_)))
+    for a,m in T_:
+        s=Image.new('RGBA',im.size);s.paste(a,(round((m['x']-x)*q),round((m['y']-y)*q)));im=Image.alpha_composite(im,s)
+    return ('ganz_'+k,*zu(im,dict(T_[0][1],x=x,y=y)))
+def ganzes(k):
+    T_=[lies(f'{k}_e_{t}') for t in('schweif','bein0','bein2','koerper','bein3','bein1','kopf_offen')];q=T_[0][1]['k'];x=min(m['x'] for _,m in T_);y=min(m['y'] for _,m in T_);im=Image.new('RGBA',(max(round((m['x']-x)*q)+a.width for a,m in T_),max(round((m['y']-y)*q)+a.height for a,m in T_)))
+    for a,m in T_:s=Image.new('RGBA',im.size);s.paste(a,(round((m['x']-x)*q),round((m['y']-y)*q)));im=Image.alpha_composite(im,s)
+    return ('ganz_'+k,*kleiner(*zu(im,dict(T_[0][1],x=x,y=y)),.52))
+def geldschein(n,wert,tier,f):
+    """Leerer Filzschein + Filztier + große Zahl."""
+    a,m=zu(*lies(n));a=a.copy()
+    for (b,_),x,h in(((tier[1],0),.3,.74),((zu(*lies(f'wort_d_z_{wert}'))),.69,.62)):q=min(a.height*h/b.height,a.width*.4/b.width);b=b.resize((round(b.width*q),round(b.height*q)),Image.LANCZOS);a.alpha_composite(b,(round(a.width*x-b.width/2),round(a.height*.5-b.height/2)))
+    return ('geld_'+str(wert),*kleiner(a,dict(m,x=-a.width/2/m['k'],y=-a.height/2/m['k']),f))
+def inseln():
+    """Bootsfahrt: Meer in Schichten, Inseln und Tiere, Boot (auch am Haus), Geldbeutel."""
+    flaeche('meer_himmel',78,True,'#8fcdd0');[flaeche(f'meer_w{i}',76) for i in range(7)]
+    am_haus=('meer_d_steg',);atlas('meer_dinge',stuecke([n for n in namen('meer_d_') if n not in am_haus]));atlas('boot_dinge',stuecke(namen('boot_d_')+list(am_haus)),84,1024)
+    for r in('strand','camp'):flaeche(r+'_sand',76);atlas(r+'_dinge',stuecke([n for n in namen(r+'_d_') if n!='camp_d_schild_strand' or r=='camp']),84,2048)
+    atlas('geld_dinge',stuecke([n for n in namen('geld_d_') if '_note' not in n])+[geldschein('geld_d_note5',5,ganz('tiger'),1),geldschein('geld_d_note10',10,ganzes('rosalie'),1)],84,2048)
+if sys.argv[1:]==['inseln']:                                                     # nur die Inselbilder neu packen
+    J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);inseln();[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));sys.exit()
+inseln()
 for n in('wand','boden','mitte','vorne'):flaeche('zimmer_'+n,80,n=='wand')
 for r in RAEUME+ORTE:
     for n in('wand','boden','vorne'):flaeche(f'{r}_{n}',78,n=='wand')
@@ -44,16 +67,7 @@ for k in ['tiger']+KATZEN:atlas(k,stuecke(namen(k+'_')),breite=1024)
 flaeche('kueche_haus',74,True)
 atlas('eis_dinge',stuecke([n for n in namen('eis_d_') if n not in('eis_d_theke','eis_d_markise')]));[flaeche('eis_d_'+n,80) for n in('theke','markise')]
 # kleine Bilder für Wünsche: name -> Bild aus einem Zimmer
-def ganz(k):
-    T_=[lies(f'{k}_{t}') for t in('schwanz','koerper','kopf_offen')];q=T_[0][1]['k'];x=min(m['x'] for _,m in T_);y=min(m['y'] for _,m in T_);im=Image.new('RGBA',(max(round((m['x']-x)*q)+a.width for a,m in T_),max(round((m['y']-y)*q)+a.height for a,m in T_)))
-    for a,m in T_:
-        s=Image.new('RGBA',im.size);s.paste(a,(round((m['x']-x)*q),round((m['y']-y)*q)));im=Image.alpha_composite(im,s)
-    return ('ganz_'+k,*zu(im,dict(T_[0][1],x=x,y=y)))
 # Einhörner: Einzelteile je Atlas, dazu ganze kleine Bilder fürs Album; Käfig, Schlösser, Schlüssel, Schmuck. einhorn_l_* = loser Schmuck, steht auf (0, 0)
-def ganzes(k):
-    T_=[lies(f'{k}_e_{t}') for t in('schweif','bein0','bein2','koerper','bein3','bein1','kopf_offen')];q=T_[0][1]['k'];x=min(m['x'] for _,m in T_);y=min(m['y'] for _,m in T_);im=Image.new('RGBA',(max(round((m['x']-x)*q)+a.width for a,m in T_),max(round((m['y']-y)*q)+a.height for a,m in T_)))
-    for a,m in T_:s=Image.new('RGBA',im.size);s.paste(a,(round((m['x']-x)*q),round((m['y']-y)*q)));im=Image.alpha_composite(im,s)
-    return ('ganz_'+k,*kleiner(*zu(im,dict(T_[0][1],x=x,y=y)),.52))
 def lose(n,q,f=1):a,m=zu(*lies(q));a,m=kleiner(a,m,f);return (n,a,dict(m,x=-a.width/2/m['k'],y=-a.height/m['k']))
 for k in EINHORN:atlas(k,stuecke(namen(k+'_e_')),breite=1024)
 atlas('einhorn_dinge',stuecke(namen('einhorn_d_')+namen('einhorn_s_'))+[lose(n,{'einhorn_l_sattel':'wort_d_sattel','einhorn_l_fluegel':'wort_d_fluegel'}.get(n,n)) for n in namen('einhorn_l_')]+[lose('einhorn_l_buerste','ankleide_d_haarbuerste')]+[ganzes(k) for k in EINHORN],84,2048)

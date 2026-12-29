@@ -33,7 +33,7 @@ export function baueKauf(welt) {
   return {
     an: false, get offen() { return auf > .02; }, orte,
     /** w: { bild(): zeichnet um (0,0), preis, satz: [..], kauf() } */
-    zeige(neu) { w = neu; this.an = true; fertig = 0; hilfe = false; auf = Math.max(auf, .03); sage([...w.satz, (w.schein ? 'skostet_' : 'kostet_') + w.preis]); },
+    zeige(neu) { w = neu; this.an = true; fertig = 0; hilfe = !!w.hilfe; auf = Math.max(auf, .03); sage(hilfe ? [...w.satz, 'fehlt_' + (w.preis - stand.muenzen), stand.orte.eisstand ? 'fehlt_tipp_eis' : 'fehlt_tipp'] : [...w.satz, (w.schein ? 'skostet_' : 'kostet_') + w.preis]); },
     schliesse() { this.an = false; },
     tick(dt) { zeit += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); for (const k in druck) druck[k].tick(dt); if (fertig > 0 && (fertig -= dt) <= 0) { this.an = false; } },
     male() {

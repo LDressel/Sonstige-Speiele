@@ -1,13 +1,14 @@
 // Übersicht: das offene Puppenhaus. Ein Zimmer antippen = hineinzoomen.
 import { ctx, male, lage, gibt, geladen, PUNKTE, klang, sage, stand, speichere, B, H } from './kern.js';
 import { Feder } from './figuren.js';
+import { maleBoot } from './boot.js';
 import { woIst, setzeWo, IMHAUS } from './wo.js';
 import { streue, steige, maleTeilchen, mitFeder, zufall, glatt, gibMuenzen, verdiene } from './effekte.js';
 
 export function baueHaus(welt) {
   const P = PUNKTE.haus_punkte, zimmer = Object.keys(P).filter(k => k.startsWith('zimmer_')).map(k => k.slice(7)), pre = 'haus_d_';
   let zeit = 0, fahrt = null, geklopft = null, klopfT = 0, bogen = 0, rauch = 0, gesamt = new Set();
-  const falter = { x: 1010, y: 985, t: 0, flucht: 0 }, ding = {};
+  const boot = { f: new Feder(0, 120, 5), ort: [78, 1040] }, falter = { x: 1010, y: 985, t: 0, flucht: 0 }, ding = {};
   const D = {                                                                    // [Bewegung, Klang, Teilchen]
     sonne: ['dreh', 'glitzer', 'stern'], wolke: ['huepf', 'wasser', 'tropfen'], wolke2: ['huepf', 'wasser', 'tropfen'], baum: ['wackel', 'fluester', 'punkt'], baum2: ['wackel', 'vogel', 'herz'], vogel: ['huepf', 'vogel', 'herz'],
     post: ['wackel', 'tuer', 'herz'], blumen: ['wackel', 'blume', 'punkt'], blumen2: ['wackel', 'blume', 'herz'], zaun: ['wackel', 'klimper', 'punkt'], rad: ['kreisel', 'wusch', 'stern'], igel: ['huepf', 'piep', 'herz'], pilz: ['huepf', 'huepf', 'punkt'] };
@@ -29,7 +30,7 @@ export function baueHaus(welt) {
     tick(dt) {
       zeit += dt; klopfT -= dt; bogen -= dt; if (fahrt) { fahrt.t += dt / .85; if (fahrt.t >= 1) { const f = fahrt; if (!f.rein) fahrt = null; if (f.da) { f.da(); f.da = null; } } }
       for (const n in ding) { const o = ding[n]; o.f.tick(dt); if (o.vh || o.h > 0) { o.h += o.vh * dt; o.vh -= 1700 * dt; if (o.h <= 0) { o.h = 0; o.vh = 0; o.f.v = 2; } } o.dreh += o.vd * dt; o.vd *= 1 - dt * .55; }
-      ding.rad.vd = Math.max(ding.rad.vd, .9); falter.t += dt; falter.flucht -= dt; rauch -= dt; if (rauch < 0) { rauch = .55; steige('dampf', 1163, 108); }
+      ding.rad.vd = Math.max(ding.rad.vd, .9); boot.f.tick(dt); falter.t += dt; falter.flucht -= dt; rauch -= dt; if (rauch < 0) { rauch = .55; steige('dampf', 1163, 108); }
     },
     male(dt) {
       const [kx, ky, ks] = haus.kamera(), wo = f => { ctx.save(); ctx.translate(B / 2, H / 2); const s = 1 + (ks - 1) * f; ctx.scale(s, s); ctx.translate(-B / 2 - (kx - B / 2) * f, -H / 2 - (ky - H / 2) * f); };
@@ -46,6 +47,8 @@ export function baueHaus(welt) {
         ctx.restore(); if (traegt && traegt.ziel === n) { ctx.fillStyle = `rgba(255,232,170,${.42 + Math.sin(zeit * 6) * .12})`; ctx.fillRect(x, y, w, h); } if (n === geklopft && klopfT > 0) { ctx.fillStyle = `rgba(255,236,180,${klopfT * .8})`; ctx.fillRect(x, y, w, h); }
       } ctx.restore();
       male('haus_rahmen'); for (const o of Object.values(ding).filter(o => !['sonne', 'wolke', 'wolke2', 'baum', 'baum2'].includes(o.n)).sort((a, b) => a.y - b.y)) maleDing(o.n);
+      ctx.save(); ctx.translate(20, 1190); ctx.scale(1.12, 1); male('boot_d_see'); ctx.restore(); ctx.save(); ctx.translate(-55, 1082); ctx.scale(.5, .5); male('meer_d_steg'); ctx.restore();
+      ctx.save(); ctx.translate(92, 1142 + Math.sin(zeit * 1.6) * 3); ctx.rotate(Math.sin(zeit * 1.1) * .025 + boot.f.w * .06); ctx.scale(.6, .6); maleBoot(); ctx.restore();
       if (!stand.orte.einhornwiese) stand.frei.forEach((w, i) => { const o = herde[w] ||= { f: new Feder(0, 200, 7), h: 0, vh: 0 }, n = stand.frei.length, x = 800 + (i - (n - 1) / 2) * Math.min(150, 1150 / n), y = 1010 + (i % 2) * 34, l = lage('ganz_' + w), s = 128 / l.h; o.f.tick(dt); if (o.vh || o.h > 0) { o.h += o.vh * dt; o.vh -= 1500 * dt; if (o.h <= 0) { o.h = 0; o.vh = 0; o.f.v = 2; } } o.ort = [x, y - 60]; ctx.save(); ctx.translate(x, y - o.h + Math.sin(zeit * 1.8 + i * 2) * 2); ctx.scale(s * (1 + o.f.w * .2), s * (1 - o.f.w * .2)); ctx.translate(-l.x - l.w / 2, -l.y - l.h); male('ganz_' + w); ctx.restore(); });
       const fx = falter.x + Math.sin(falter.t * .7) * 170, fy = falter.y + Math.sin(falter.t * 1.3) * 28 - (falter.flucht > 0 ? Math.sin(falter.flucht / 2 * Math.PI) * 220 : 0); falter.ort = [fx, fy]; ctx.save(); ctx.translate(fx, fy); ctx.rotate(Math.sin(falter.t * 2) * .25); ctx.scale(.35 + .65 * Math.abs(Math.sin(falter.t * (falter.flucht > 0 ? 16 : 8))), 1); male(pre + 'falter'); ctx.restore();
       if (traegt) { const p = welt.puppen.find(p => p.wer === traegt.wer); ctx.save(); ctx.translate(traegt.x, traegt.y); ctx.rotate(Math.sin(zeit * 6) * .08); if (p) { const q = { x: p.x, y: p.y, s: p.sicht, d: p.dreh, an: p.an, platz: p.platz }; const m = .42; ctx.scale(m, m); Object.assign(p, { x: 0, y: 1010, sicht: 'vorn', dreh: 1, an: null, platz: null }); ctx.translate(0, -1010 + 300); p.male(); Object.assign(p, { x: q.x, y: q.y, sicht: q.s, dreh: q.d, an: q.an, platz: q.platz }); } else { ctx.scale(.62, .62); ctx.translate(0, 110); male('ganz_' + traegt.wer); } ctx.restore(); }
@@ -66,13 +69,14 @@ export function baueHaus(welt) {
     tipp(x, y) {
       if (fahrt?.rein) return null;
       if (fahrt) { const [kx, ky, ks] = haus.kamera(); x = kx + (x - B / 2) / ks; y = ky + (y - H / 2) / ks; if (fahrt.t > .4) fahrt = null; else return null; }   // schon beim Herauszoomen antippbar
+      if (x < 238 && y > 1130 - 250 && Math.hypot((x - 92) / 150, (y - 1060) / 150) < 1) { boot.f.v = 4; klang.tuut(); klang.platsch(); welt.oeffne('meer'); return 'boot'; }
       if (falter.ort && Math.hypot(x - falter.ort[0], y - falter.ort[1]) < 60) { falter.flucht = 2; klang.glitzer(); streue('punkt', ...falter.ort, 6, { gross: .5 }); return merke('falter'); }
       if (!stand.orte.einhornwiese) for (const w of [...stand.frei].reverse()) { const o = herde[w]; if (o?.ort && Math.abs(x - o.ort[0]) < 62 && Math.abs(y - o.ort[1]) < 78) { o.vh = 380; klang.wiehern(); streue('herz', ...o.ort, 5); sage('eh_' + w); return 'einhorn'; } }
       for (const o of Object.values(ding).reverse()) { const l = o.l, r = Math.max(4, (84 - Math.min(l.w, l.h)) / 2); if (['wolke', 'wolke2', 'sonne', 'baum', 'baum2'].includes(o.n) && zimmerBei(x, y)) continue; if (x > l.x - r && x < l.x + l.w + r && y > l.y - r && y < l.y + l.h + r) return tippe(o); }
       const n = zimmerBei(x, y); if (n) { haus.klopf(n); klang.tuer(false); streue('stern', x, y, 7); welt.oeffne(n); return n; }
       if (Math.abs(x - 1163) < 60 && y < 220) { klang.dampf(); for (let i = 0; i < 5; i++) steige('dampf', 1163 + zufall(-20, 20), 105); return merke('kamin'); } return null;
     },
-    hinweis(nr) { const l = [['haus_kurz', 'kueche'], ['umziehen_tipp', woIst('lewin')], ['h_haus_baumhaus', 'eigenes'], ['h_haus_dach', 'dachboden'], ['h_haus_kleider', 'ankleide'], ['h_haus_post', 'post']], [satz, z] = l[nr % l.length]; if (z === 'post') return { ort: ding.post.ort, satz }; if (!zimmer.includes(z)) return null; const r = rechteck(z); haus.klopf(z); return { ort: [r[0] + r[2] / 2, r[1] + r[3] / 2], satz }; },
+    hinweis(nr) { const l = [['haus_kurz', 'kueche'], ['umziehen_tipp', woIst('lewin')], ['h_haus_baumhaus', 'eigenes'], ['h_haus_dach', 'dachboden'], ['h_haus_kleider', 'ankleide'], ['h_haus_post', 'post'], ['h_haus_boot', 'boot']], [satz, z] = l[nr % l.length]; if (z === 'boot') { boot.f.v = 4; return { ort: boot.ort, satz }; } if (z === 'post') return { ort: ding.post.ort, satz }; if (!zimmer.includes(z)) return null; const r = rechteck(z); haus.klopf(z); return { ort: [r[0] + r[2] / 2, r[1] + r[3] / 2], satz }; },
   };
   const zimmerBei = (x, y) => zimmer.find(n => { if (n === 'eigenes') { const [a, b, w, h] = rechteck(n); return x < a + w + 34 && y > b - 74 && y < b + h + 210; } const [a, b, w, h] = rechteck(n); return x > a && x < a + w && y > b && y < b + h && (n !== 'dachboden' || y > b + h * .15); });
   function tippe(o) {
