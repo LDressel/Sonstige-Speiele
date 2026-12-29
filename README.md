@@ -163,7 +163,7 @@ Es wird in Abschnitten gebaut und wächst noch.
 - **Haus:** acht breite Zimmer zum Antippen (wischen oder die runden Pfeile antippen), in jedem gibt es viel zu entdecken und eine versteckte Münze.
 - **Ankleide:** Helena, Lewin und Lotte umziehen (Spiegel im Ankleidezimmer).
 - **Zauberwerkstatt:** Formen nachmalen und Böses in Gutes verwandeln (Zauberstab auf dem Dachboden), dafür gibt es Münzen.
-- **Boutique, Katzenkorb, Eisstand** (runde Knöpfe unten): 75 Kleidungsstücke, 29 gibt es von Anfang an, 46 zum Anprobieren und Kaufen, sechs Katzen fürs Haus, Eis nach Bild oder frei bauen. Ist beim Eis nach Bild etwas falsch, schüttelt der Gast den Kopf und möchte ein neues.
+- **Boutique, Katzenkorb, Eisstand** (runde Knöpfe unten): 105 Kleidungsstücke, 29 gibt es von Anfang an, der Rest zum Anprobieren und Kaufen, elf Katzen fürs Haus, Eis nach Bild oder frei bauen. Ist beim Eis nach Bild etwas falsch, schüttelt der Gast den Kopf und möchte ein neues.
 - **Backen:** Schüssel auf dem Küchentisch antippen, bis zu drei Geschmackszutaten aussuchen, rühren, Tortenform wählen, backen, die Torte frei schmücken und verteilen.
 - **Eigenes Zimmer im Baumhaus:** Tapete, Boden und Möbel aussuchen und frei hinstellen (Farbeimer oben rechts).
 - **Große Spielsachen:** Karussell, Schaukel, Rakete, Puppentheater, Eisenbahn, Kamera, Pizzaofen, Popcornmaschine, Seifenblasen, Instrumente und mehr.
@@ -177,6 +177,9 @@ Es wird in Abschnitten gebaut und wächst noch.
 - **Zwölf Einhörner befreien:** In jedem Zimmer und an vier Orten draußen und in den Läden steht oder hängt ein Käfig unter einem Tuch. Tuch wegziehen, passenden Schlüssel (Herz, Stern, Blume, Schneeflocke) ins Schloss ziehen und drehen.
 - **Einhornwiese** (Einhorn unten): füttern, reiten, über die Hürde springen. Mit dem Stall (20 Münzen) auch bürsten und schmücken. Sind alle zwölf frei, gibt es ein Regenbogenfest.
 - **Sammelalbum:** Einhorn-Knopf auf der Wiese noch einmal antippen. Fehlende Einhörner sind Schatten, Antippen zeigt das Versteck.
+- **Filzschule** (Schulhaus unten): Reimtheater, Silbenbahn, Tafel mit Anlauten, Rechenperlen, Herzbaum mit den verliebten Zahlen und Lese-Ecke am Bücherregal (Wörter in Großbuchstaben mit Bildern verbinden, Buchstaben ordnen). 32 Lernspiele mit 165 Wörtern, in drei Schwierigkeiten, die sich von selbst anpassen. Lesen muss man nur in der Lese-Ecke, die Eule wiederholt jede Aufgabe.
+- **Scheine:** die zweite Währung. Acht gelöste Aufgaben füllen das Stempelheft, das gibt einen Schein. Fehler kosten nichts, nach zwei Versuchen hilft das Spiel. Wer nur herumtippt, bekommt für diese Aufgabe keinen Stempel.
+- **Für Scheine zu kaufen:** fünf Katzen, 30 Kleidungsstücke, 32 Sachen fürs eigene Zimmer (letztes Fach im Regal), neun Eiszutaten (runder Knopf rechts im Eisstand) und sieben Schmuckstücke für die Einhörner (Schmuckstand auf der Wiese antippen).
 - **Wünsche** in Sprechblasen: höchstens einer auf einmal, alle paar Minuten, laufen nie ab, geben 2–5 Münzen.
 - **Besen oben rechts festhalten:** räumt das Zimmer auf.
 

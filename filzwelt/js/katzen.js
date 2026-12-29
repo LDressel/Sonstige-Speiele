@@ -63,4 +63,4 @@ export class Kaufkatze extends Katze {
   constructor(wer, [x, y, tiefe], horizont, fussY) { super(wer, x, y, horizont, fussY); this.fest = (tiefe - horizont) / (fussY - horizont) * .92; this.tiefe = tiefe + 1; this.y = y - 14 * this.fest; this.uhr = Math.random() * 9; }
   get mass() { return this.fest || super.mass; }
 }
-export const preisVon = k => KATZEN[k].preis;
+export const preisVon = k => KATZEN[k].preis, fuerSchein = k => !!KATZEN[k].schein;

@@ -7,6 +7,7 @@ import dinge as D
 from dinge import *
 from laden import *
 import fluegel as FL
+import schule_teile as ST,dinge as ET_
 YW=4.2
 def farbe(a,b,art):
     def f(x,z):
@@ -51,8 +52,8 @@ def balken():
     for s in(-1,1):x_((s*8.0,YW-.3,4.75),(4.6,.4,.3),HOLZ,.05,(0,s*.62,0));x_((s*9.25,YW-.12,5.0),(4.5,.1,2.2),'#a8596a',.05,(0,s*.62,0))
     x_((0,YW-.2,1.02),(21,.3,.16),HOLZ,.04)
 # Was hüpft, fliegt oder weggezogen wird, wirft keinen eingebrannten Schatten (den malt das Spiel). Hängendes wirft ihn etwas kleiner.
-LOS={'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'einhornwiese':('frosch',),'fruehling':('kueken','kueken2','ballons'),'eis':(),'back':(),'sachen':()}
-HAENGT=('pinata','rundspiegel','spiegel2','lampe2','bild','bild2','spiegel','handtuch','glocke')
+LOS={'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'einhornwiese':('frosch',),'fruehling':('kueken','kueken2','ballons'),'schule':('ranzen','tuete','ball'),'eis':(),'back':(),'sachen':()}
+HAENGT=('pinata','rundspiegel','spiegel2','lampe2','bild','bild2','spiegel','handtuch','glocke','schulglocke')
 L=lambda f,*a,**k:(lambda:f(*a,**k))
 def raum(name):
     R=[];d=lambda n,f,x,y,z=0,s=1,rot=0,auf=None:R.append((n,f if isinstance(f,list) else [f],x,y,z,s,rot,auf));vor=[]
@@ -109,7 +110,7 @@ def raum(name):
         vor=[(hutschachtel,(LILA,HONIG,.6),-3.15,-3.4,-.25,1.25),(einkaufstasche,(HONIG,),3.3,-3.4,-.2,1.25)]
     if name=='katzenkorb':
         zimmer('#e6eddc','#c3d3b0','t','#f4e3c4','dielen','#dcb583','#e9cb9e',(CREME,SALBEI,CREME,HONIG));fensterwand(0,3.45,1.05,.8,ROSA)
-        d('bank',L(bank,5.6,.85),0,3.1);[d(f'polster{i+1}',L(polster,c),x,3.0,.85,.9,0,'bank') for i,(x,c) in enumerate(((-1.85,ROSA),(0,BLAU),(1.85,HONIG)))];[d(f'polster{i+4}',L(polster,c),x,1.15,0,1.0) for i,(x,c) in enumerate(((-2.35,LILA),(0,SALBEI),(2.35,ROSA)))]
+        d('bank',L(bank,5.6,.85),0,3.1);[d(f'polster{i+1}',L(polster,c),x,3.0,.85,.9,0,'bank') for i,(x,c) in enumerate(((-1.85,ROSA),(0,BLAU),(1.85,HONIG)))];[d(f'polster{i+4}',L(polster,c),x,1.15,0,1.0) for i,(x,c) in enumerate(((-2.35,LILA),(0,SALBEI),(2.35,ROSA)))];[d(f'polster{i+7}',L(polster,c),x,y,0,1.0) for i,(x,y,c) in enumerate(((-7.3,1.45,HONIG),(-5.75,.75,SALBEI),(5.0,1.3,BLAU),(6.55,.5,HONIG),(8.05,1.0,LILA)))]
         d('kratzbaum',L(kratzbaum),-4.05,3.2,0,.95);d('bild',L(bild,'fisch'),-2.4,4.1,3.6,.9);d('regal',L(wandregal,1.9),3.0,4.1,3.0);d('glas',L(leckerliglas),2.6,3.9,3.05,.8,0,'regal');d('kanne',L(milchkanne),3.4,3.9,3.05,.8,0,'regal')
         d('korb',L(D.wollkorb),4.1,3.0,0,1.15);d('igel',L(igel),0,0,0);d('uhr',L(kuckucksuhr),4.35,4.1,3.7,.8);d('kuckuck',L(kuckuck),0,0,0);d('napf',L(napf,ROT),-4.0,1.5,0,.9);d('napf2',L(napf,BLAU,'milch'),-3.75,.75,0,.9);d('maus',L(spielmaus),3.95,1.6,0,1.0);d('ball',L(glockenball),3.75,.7,0,1.0);d('lampe',[L(haengelampe,HONIG),L(haengelampe,HONIG,True)],-3.55,2.5,4.15)
         vor=[(koerbchen,(),-3.2,-3.4,-.35,1.2),(D.wollkorb,(),3.2,-3.4,-.3,1.25)]
@@ -120,6 +121,16 @@ def raum(name):
         d('wagen',[L(eiswagen,True),L(eiswagen)],-.2,2.6,0,1.08);d('schild',L(riesenwaffel),-2.35,2.3,0,.95);d('schirm',L(sonnenschirm),3.05,1.9,0,.95);d('brunnen',L(brunnen),-3.95,1.5,0,.8);d('ballons',L(ballons),1.75,2.0,0,.95);d('blumen',L(H_.blumen,((-.25,.5,ROSA),(.0,.7,LILA),(.25,.45,HONIG))),-2.65,.95,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,CREME),(.0,.65,ROT),(.25,.42,BLAU))),4.35,1.1,0,.9)
         d('igel',L(igel),2.15,.75,0,.9);d('vogel',L(vogel),3.4,3.9,.85,.8,0,'zaun');d('pinguin',L(pinguin),0,0,0)
         vor=[(H_.pilz,(ROT,),-3.15,-3.4,-.2,1.7),(pflanze,('#8fb573','#c9857a'),3.25,-3.4,-.35,1.2)]
+    if name=='schule':
+        zimmer('#fdf0d2','#c9dcc0','k','#e9c3a5','dielen','#dcb583','#e9cb9e',(CREME,ROT,CREME,BLAU,CREME,HONIG));fensterwand(-5.6,3.2,1.05,1.0,SALBEI);group('w2');fensterwand(5.3,3.2,1.05,1.0,SALBEI)
+        d('tafel',L(ST.tafel),0,4.05,1.55,1.08);d('uhr',L(kuckucksuhr),2.75,4.1,3.9,.9);d('kuckuck',L(kuckuck),0,0,0);d('bild',L(bild,'sonne'),-2.75,4.1,3.7,.95);d('schulglocke',L(glocke),-3.9,3.5,4.05,.95)
+        d('lok',L(FL.lok),-2.3,3.35,0,1.25);d('wagon',L(FL.wagon),-1.1,3.35,0,1.15);d('wagon2',L(FL.wagon,HONIG),-.05,3.35,0,1.15)
+        d('schieber',L(ST.rechenschieber),2.35,3.3,0,1.0);d('herzbaum',L(ST.herzbaum),4.35,3.1,0,1.0)
+        d('theater',L(FL.theater),-4.35,3.1,0,1.0);d('regal',L(ET_.buecherregal),7.75,3.6,0,1.0) if hasattr(ET_,'buecherregal') else d('regal',L(FL.kiste),7.75,3.5,0,1.0)
+        d('pult',L(kommode,1.9,1.05,.85,CREME,HONIG,2,BLAU),-6.9,3.3);d('globus',L(globus),-7.4,3.2,1.2,1.0,0,'pult');d('stifte',L(ST.buntstifte),-6.35,3.2,1.2,.95,0,'pult')
+        d('bank1',L(ST.schulbank),-6.1,1.35,0,1.0);d('hocker',L(hocker,ROT),-7.45,1.1,0,.95);d('bank2',L(ST.schulbank),6.0,1.5,0,1.0);d('hocker2',L(hocker,BLAU),7.4,1.2,0,.95);d('heft',L(ST.stempelheft),5.95,1.4,.93,.62,0,'bank2')
+        d('ranzen',L(ST.ranzen),-3.75,1.35,0,.95);d('tuete',L(ST.schultuete),-4.8,.95,0,.9);d('eule',[L(eule,True),L(eule)],6.35,3.55,1.38,.8,0,'staender_');d('staender_',L(tischrund,.55,1.3,LILA),6.35,3.6);d('ball',L(glockenball),-2.7,.8,0,1.0);d('maus',L(maus),0,0,0)
+        vor=[(ST.ranzen,(),-3.1,-3.4,-.2,1.3),(ST.buntstifte,(),3.25,-3.4,-.2,2.0)]
     if name in('einhornwiese','fruehling'):
         import haus as H_,wiese_teile as WT;fr=name=='fruehling';H_.himmel('#b9dcea' if fr else '#a9d3e6','#fdeedd');teil('himmel');group('hh')
         for q in((-13,9,7.5,2.6,'#c9dca0'),(-5,10,7,3.0,'#b9d3a0'),(5,10,8,2.7,'#d6dfa6'),(14,9,7.5,2.8,'#b9d3a0'),(0,8.5,9,1.7,'#dbe6ae')) if fr else((-14,9,8,3.1,'#a9c78e'),(-5,10,8,2.5,'#b9d3a0'),(5,10,7,3.2,'#a9c78e'),(14,9,8,2.5,'#c3d9a8'),(1,8.5,9,1.7,'#c3d9a8')):H_.huegel(*q)
@@ -140,7 +151,7 @@ def raum(name):
     if name=='eis':
         teil('wand');teil('boden');d('theke',L(theke),0,0,.0001);d('markise',L(markise,12,1.2,26),0,-2.2,4.45,1)
         for s in EIS:d('kugel_'+s,L(kugel,s),0,0,0);d('wanne_'+s,L(eiswanne,s),0,0,0)
-        for n,f in dict(waffel=L(waffel),becher=L(eisbecher),sosse_rot=L(sosse,ROT),sosse_schoko=L(sosse,'#7a4a30'),streusel=L(streusel),kirsche=L(kirsche),flasche_rot=L(flasche,ROT),flasche_schoko=L(flasche,'#8a5a3c'),dose=L(streudose),kunde_hase=L(hase),kunde_igel=L(igel),kunde_pinguin=L(pinguin),kunde_eule=L(eule)).items():d(n,f,0,0,0)
+        for n,f in dict(waffel=L(waffel),becher=L(eisbecher),sosse_rot=L(sosse,ROT),sosse_schoko=L(sosse,'#7a4a30'),streusel=L(streusel),kirsche=L(kirsche),flasche_rot=L(flasche,ROT),flasche_schoko=L(flasche,'#8a5a3c'),dose=L(streudose),sosse_karamell=L(sosse,'#d9944a'),sosse_blau=L(sosse,'#7fb4dc'),flasche_karamell=L(flasche,'#d9944a'),flasche_blau=L(flasche,'#7fb4dc'),gummi=L(gummi),dose_gummi=L(gummidose),kunde_hase=L(hase),kunde_igel=L(igel),kunde_pinguin=L(pinguin),kunde_eule=L(eule)).items():d(n,f,0,0,0)
     if name=='back':
         teil('wand');teil('boden');D_=dict(schneebesen=L(schneebesen),mehl=L(mehl),ei=L(ei),butter=L(butter),milch=L(milchkanne),torte=L(torte),sahne=L(sahne),erdbeere=L(erdbeere),blaubeere=L(blaubeere),herz=L(tortenherz),stern=L(tortenstern),blume=L(zuckerblume),blume2=L(zuckerblume,ROSA),kerze=L(kerze),linse=L(linse),linse2=L(linse,SALBEI),keks=L(keks),kirsche=L(kirsche))
         for n,f in D_.items():d(n,f,0,0,0)

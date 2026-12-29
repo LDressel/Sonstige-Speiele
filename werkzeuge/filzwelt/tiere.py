@@ -7,7 +7,13 @@ KATZEN={'tiger':dict(fell='#d9975a',streifen='#b56a34',augen='#7fb25a',halsband=
  'woelkchen':dict(fell='#a9b4c4',streifen='#7f8da3',augen='#e0a94a',halsband='#f2c879',gross=1.0),
  'karamell':dict(fell='#f3e2c6',streifen='#8a6248',augen='#6fa9d8',halsband='#a9c3a0',gross=.96,art='siam'),
  'kruemel':dict(fell='#fbf3e8',streifen='#d9924f',augen='#8fb25a',halsband='#8f7fbb',gross=.95,art='flecken',zweit='#5a4a48'),
- 'watte':dict(fell='#f3bccb',streifen='#dba3cf',augen='#8f7fd0',halsband='#fff3d6',gross=.92)}
+ 'watte':dict(fell='#f3bccb',streifen='#dba3cf',augen='#8f7fd0',halsband='#fff3d6',gross=.92),
+ # Schulkatzen, gegen Scheine
+ 'zimtstern':dict(fell='#c98a5c',streifen='#7a4a34',augen='#f0c04c',halsband='#8fb8d4',gross=.97),
+ 'minka':dict(fell='#f7efe6',streifen='#4a4148',augen='#7fc48a',halsband='#c9b3e0',gross=.95,art='flecken',zweit='#4a4148'),
+ 'himmelblau':dict(fell='#a9cbe0',streifen='#7fa8c8',augen='#f0b84c',halsband='#fbdde2',gross=.94),
+ 'pistazie':dict(fell='#c3dcae',streifen='#93b87c',augen='#e8a63c',halsband='#e58a99',gross=.92),
+ 'sternchen':dict(fell='#c9b8e4',streifen='#8a73b8',augen='#7db4dc',halsband='#f2c14e',gross=.96,art='siam')}
 def katze(p):
     base,dark=p['fell'],p['streifen'];wh=lin('#fff6ec');art=p.get('art','gestreift')
     def muster(P,s):

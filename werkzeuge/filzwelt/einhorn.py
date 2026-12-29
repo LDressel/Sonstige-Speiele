@@ -56,6 +56,19 @@ def schmuck():
         teil(n);[s_([cap((0,-.40,1.12),(s*.2,-.42,1.2),.05,.1),cap((s*.2,-.42,1.2),(s*.2,-.42,1.05),.08,.07)],c,.03,.014) for s in(-1,1)];b_((0,-.46,1.12),.07,CREME,14);[r_(spl([(s*.02,-.42,1.08),(s*.08,-.45,.95),(s*.13,-.42,.84)],8),.035,c) for s in(-1,1)]
     for n,c,c2 in(('decke',ROSA,HONIG),('decke2','#6f66ab','#f6dd7a')):
         teil(n);V,F_,u,w=grid(80,50,lambda u,w:(.385*np.cos(u/2)*(1+.0*w),.02+.52*w,.80+.375*np.sin(u/2)-.10*np.abs(np.cos(u/2))**6),wrap=False);p=u/(2*np.pi)*6;q=w*4;mesh(V,F_,mix(mix(lin(c),lin(c2),((w<.09)|(w>.91))*1.),lin(CREME),(.24-np.hypot(p%1-.5,q%1-.5))*14*((w>.12)&(w<.88))),F(),solid=.02);[b_((s*.395,.02+.52*i/5,.70),.036,c2,10) for s in(-1,1) for i in range(6)]
+def schmuck2():
+    """Schmuck aus der Filzschule (gegen Scheine)"""
+    teil('krone');V,Fa,u,w=grid(140,24,lambda u,w:((.17+.05*w)*np.cos(u),-.30+(.17+.05*w)*np.sin(u),1.76+w*(.1+.15*np.abs(np.cos(u*2.5))**.8)));mesh(V,Fa,'#f0c552',GOLD(),solid=.028);[b_((.225*math.cos(a),-.30+.225*math.sin(a),2.03),.035,(ROT,BLAU,LILA)[i%3],10) for i,a in enumerate(np.arange(5)*1.2566)]
+    teil('blumenkette');a=np.linspace(0,2*np.pi,13)[:-1];r_(np.stack([.25*np.cos(np.append(a,0)),-.36+.16*np.sin(np.append(a,0)),1.16+.07*np.sin(np.append(a,0))],-1),.03,'#7fa863');[blume(.27*math.cos(q),-.39+.18*math.sin(q),1.16+.07*math.sin(q),.075,(CREME,LILA,HONIG)[i%3]) for i,q in enumerate(a)]
+    teil('gloeckchen');a=np.linspace(0,2*np.pi,40);r_(np.stack([.245*np.cos(a),-.34+.17*np.sin(a),1.18+.07*np.sin(a)],-1),.045,BLAU);l_([(.13,0),(.12,.05),(.09,.15),(.03,.21),(.01,.21)],'#f0c04c',(0,-.55,.9),solid=.01);b_((0,-.55,.89),.04,'#b98a2f',10)
+    teil('schal');r_(np.stack([.245*np.cos(a),-.34+.17*np.sin(a),1.17+.07*np.sin(a)],-1),.085,ROT);s_([cap((.12,-.52,1.1),(.17,-.55,.78),.08,.09)],lambda V:mix(np.tile(lin(ROT),(len(V),1)),lin(CREME),(np.sin(V[:,2]*48)-.2)*6),.02,.013)
+    for n,cs in(('decke3',(ROT,'#e8a05a','#f6d06a','#9cc08a','#8fb8d4','#b9a0d2')),):
+        teil(n);V,F_,u,w=grid(80,60,lambda u,w:(.385*np.cos(u/2)*(1+.0*w),.02+.52*w,.80+.375*np.sin(u/2)-.10*np.abs(np.cos(u/2))**6),wrap=False);mesh(V,F_,np.array([lin(c) for c in cs])[np.clip((w*6).astype(int),0,5)],F(),solid=.02);[b_((s*.395,.02+.52*i/5,.70),.036,CREME,10) for s in(-1,1) for i in range(6)]
+    teil('fluegel')
+    for s in(-1,1):
+        for i in range(5):t=i/4;s_([cap((s*.3,.28,1.08),(s*(.62+.34*(1-t)),.32+.03*i,1.72-.62*t),.05,.1-.012*i)],(CREME,'#fbdde2')[i%2],.02,.014)
+        b_((s*.3,.25,1.08),.09,HONIG,14)
+    teil('sattel');s_([ell((0,.24,1.19),(.27,.25,.07)),cap((-.15,.46,1.22),(.15,.46,1.22),.07,.07),cap((0,.02,1.2),(0,-.02,1.3),.06,.05)],'#c9857a',.05,.015);[s_([cap((s*.36,.24,1.05),(s*.41,.24,.8),.07,.09)],'#b56f66',.02,.014) for s in(-1,1)];[rad(s*.45,.2,.68,.06,.02,HONIG) for s in(-1,1)];herz(0,-.02,1.33,.07,HONIG,.4)
 GOLD_='#e8bd62'
 def kaefig():
     R=.95;W_=.62                                                                   # W_: halbe Türbreite als Winkel
@@ -104,8 +117,9 @@ if __name__=='__main__':
         for a in FORM:
             for n,f in(('schloss_',schloss),('schluessel_',schluessel)):teil(n+a);group('s',(0,0,0));fein(1);f(a);ebene(f'einhorn_d_{n}{a}',n+a,ref=(0,0,0))
         sys.exit()
-    drehung(ROT_);liste=[n for n in EINHOERNER if not os.path.exists(f'{ROH}/{n}_e_kopf_zu.png') or os.environ.get('TEILE')] if wer=='alle' else [] if wer=='schmuck' else [wer]
+    drehung(ROT_);liste=[n for n in EINHOERNER if not os.path.exists(f'{ROH}/{n}_e_kopf_zu.png') or os.environ.get('TEILE')] if wer=='alle' else [] if wer in('schmuck','schmuck2') else [wer]
     TEILE=('schweif','bein0','bein1','bein2','bein3','koerper','kopf_offen','kopf_zu')
+    if wer=='schmuck2':N2=('krone','blumenkette','gloeckchen','schal');R2=('decke3','fluegel','sattel');g=group('s',(0,0,0),ROT_,1);fein(1);schmuck2();G.cur=g;einhorn(*EINHOERNER['perle']);render('einhorn_s_',N2,loch=('kopf_offen',));render('einhorn_s_',R2,loch=('koerper',));render('einhorn_l_',N2+R2);liste=[]
     if wer=='schmuck':g=group('s',(0,0,0),ROT_,1);fein(1);schmuck();G.cur=g;einhorn(*EINHOERNER['perle']);render('einhorn_s_',('kranz','kranz2','schleife','schleife2'),loch=('kopf_offen',));render('einhorn_s_',('decke','decke2'),loch=('koerper',));render('einhorn_l_',('kranz','kranz2','schleife','schleife2','decke','decke2'));liste=[]
     nur=os.environ.get('TEILE','').split(',') if os.environ.get('TEILE') else TEILE
     for n in liste:

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 H=os.path.dirname(os.path.abspath(__file__));R=H+'/roh/';Z=H+'/../../filzwelt/bilder/';os.makedirs(Z,exist_ok=True);T={}
-RAEUME='kueche bad wohnzimmer esszimmer katzenzimmer dachboden ankleide'.split();ORTE='boutique katzenkorb eisstand einhornwiese fruehling'.split();EINHORN='rosalie minze flocke goldi zimt klee luna perle veilchen stella pfirsich regenbogen'.split();KATZEN='schnee mohrle woelkchen karamell kruemel watte'.split();POOL=ThreadPoolExecutor(5);JOBS=[]
+RAEUME='kueche bad wohnzimmer esszimmer katzenzimmer dachboden ankleide'.split();ORTE='boutique katzenkorb eisstand einhornwiese fruehling schule'.split();EINHORN='rosalie minze flocke goldi zimt klee luna perle veilchen stella pfirsich regenbogen'.split();KATZEN='schnee mohrle woelkchen karamell kruemel watte zimtstern minka himmelblau pistazie sternchen'.split();POOL=ThreadPoolExecutor(5);JOBS=[]
 def sichere(im,pfad,**k):JOBS.append(POOL.submit(lambda:(im.save(pfad,method=6,**k),print(os.path.basename(pfad),im.size,os.path.getsize(pfad)//1024,'KB'))))
 da=lambda n:os.path.exists(R+n+'.png')
 def lies(n):return Image.open(R+n+'.png').convert('RGBA'),json.load(open(R+n+'.json'))
@@ -56,18 +56,30 @@ def ganzes(k):
     return ('ganz_'+k,*kleiner(*zu(im,dict(T_[0][1],x=x,y=y)),.52))
 def lose(n,q,f=1):a,m=zu(*lies(q));a,m=kleiner(a,m,f);return (n,a,dict(m,x=-a.width/2/m['k'],y=-a.height/m['k']))
 for k in EINHORN:atlas(k,stuecke(namen(k+'_e_')),breite=1024)
-atlas('einhorn_dinge',stuecke(namen('einhorn_d_')+namen('einhorn_s_'))+[lose(n,n) for n in namen('einhorn_l_')]+[lose('einhorn_l_buerste','ankleide_d_haarbuerste')]+[ganzes(k) for k in EINHORN],84,2048)
+atlas('einhorn_dinge',stuecke(namen('einhorn_d_')+namen('einhorn_s_'))+[lose(n,{'einhorn_l_sattel':'wort_d_sattel','einhorn_l_fluegel':'wort_d_fluegel'}.get(n,n)) for n in namen('einhorn_l_')]+[lose('einhorn_l_buerste','ankleide_d_haarbuerste')]+[ganzes(k) for k in EINHORN],84,2048)
 wolle=zu(*lies('katzenzimmer_d_wolle'));wolle[1].update(x=-wolle[0].width/2/wolle[1]['k'],y=-wolle[0].height/wolle[1]['k']);atlas('katzen_klein',[ganz(k) for k in ['tiger']+KATZEN]+[('spiel_wolle',*wolle)],breite=1024)
-L=[('se_'+n[6:],*kleiner(a,m,.4)) for n,a,m in stuecke([n for n in namen('eis_d_') if n[6:].startswith(('kugel','sosse','waffel','becher','streusel','kirsche'))])]
-for n,q in dict(tasche='boutique_d_tasche',stab='dachboden_d_stab',besen='dachboden_d_besen',eis='eisstand_d_schild',wagen='eisstand_d_wagen_1',stall='einhornwiese_d_stall_1',ei='fruehling_d_ei_rosa_0',baden='bad_d_wanne',kuchen='esszimmer_d_kuchen_0',musik='wohnzimmer_d_platte',schlafen='dachboden_d_mond_1',schaum='bad_d_schaum',ente='bad_d_ente').items():a,m=zu(*lies(q));L.append(('symbol_'+n,*kleiner(a,m,min(1,(520 if n in('wagen','stall') else 240)/max(a.size)))))
-atlas('symbole',L,breite=1024);kl=namen('k_');neu=open('kleider.py').read();neu=neu[neu.index(" 'kleid_blumen'"):];zwei=[n for n in kl if f"'{'_'.join(n.split('_')[1:3])}':" in neu];atlas('kleidung',stuecke([n for n in kl if n not in zwei]));atlas('kleidung2',stuecke(zwei),breite=3000)
+L=[('se_'+n[6:],*kleiner(a,m,.4)) for n,a,m in stuecke([n for n in namen('eis_d_') if n[6:].startswith(('kugel','sosse','waffel','becher','streusel','kirsche','gummi'))])]
+for n,q in dict(tasche='boutique_d_tasche',stab='dachboden_d_stab',besen='dachboden_d_besen',eis='eisstand_d_schild',wagen='eisstand_d_wagen_1',stall='einhornwiese_d_stall_1',ei='fruehling_d_ei_rosa_0',baden='bad_d_wanne',kuchen='esszimmer_d_kuchen_0',musik='wohnzimmer_d_platte',schlafen='dachboden_d_mond_1',schaum='bad_d_schaum',ente='bad_d_ente',schule='wort_d_schulhaus').items():a,m=zu(*lies(q));L.append(('symbol_'+n,*kleiner(a,m,min(1,(520 if n in('wagen','stall') else 240)/max(a.size)))))
+atlas('symbole',L,breite=1024);kl=namen('k_');ALLE=open('kleider.py').read();teile=lambda q:[n for n in kl if f"'{'_'.join(n.split('_')[1:3])}':" in q];drei=teile(ALLE[ALLE.index('# ab hier Filzschule'):]);zwei=[n for n in teile(ALLE[ALLE.index(" 'kleid_blumen'"):]) if n not in drei];atlas('kleidung',stuecke([n for n in kl if n not in zwei+drei]));atlas('kleidung2',stuecke(zwei),breite=3000);atlas('kleidung3',stuecke(drei),breite=3000)
 for r in('back','sachen'):atlas(r+'_dinge',stuecke(namen(r+'_d_')))
 # eigenes Zimmer: Möbel verkleinert, Tapeten und Böden einzeln (nur die gewählten werden geladen), dazu runde Muster fürs Regal
 W_=[n[10:] for n in namen('eigenes_w_')];B_=[n[10:] for n in namen('eigenes_b_')];mu=[]
 for a_,L_ in(('w',W_),('b',B_)):
     for n in L_:
         q=f'eigenes_{a_}_{n}';flaeche(q,76,a_=='w');a,m=lies(q);k=m['k'];x,y,g=(1100,300,300) if a_=='w' else (1250,960,280);a=a.crop([round(v*k) for v in(x,y,x+g,y+g)]).resize((190,190),Image.LANCZOS);mu.append((f'eigenes_t_{a_}_{n}',a,dict(x=0,y=0,k=1.)))
-atlas('eigenes_dinge',[(n,*kleiner(a,m,.62)) for n,a,m in stuecke(namen('eigenes_d_'))]+mu,82,3000)
+import re
+NEUE={'thron','muschelsofa','pilzhocker','schulbank','tafel','wolkenlampe_0','wolkenlampe_1','sternlampe_0','sternlampe_1','pilzlampe_0','pilzlampe_1','wimpel','burg','puppenhaus','feentanne','schaukelpferd','theater','trommel','xylophon','karussell','rakete','staffelei','popcornmaschine','kaugummi','zuckerstand','dino','elefant','puppe','boot','auto','ufo','teppich_regenbogen','teppich_lila'}
+mo=namen('eigenes_d_');atlas('eigenes_dinge',[(n,*kleiner(a,m,.62)) for n,a,m in stuecke([n for n in mo if n[10:] not in NEUE])]+mu,82,3000);atlas('eigenes_neu',[(n,*kleiner(a,m,.62)) for n,a,m in stuecke([n for n in mo if n[10:] in NEUE])],82,3000)
+# Filzschule: Wortbilder (wo_<wort>, höchstens 300 px, Mitte bei 0,0), Buchstaben und Zahlen
+WORTE=dict(kasse='boutique_d_kasse',tasche='boutique_d_tasche',topf='kueche_d_topf',glocke='ankleide_d_glocke',bett='eigenes_d_bett',seife='bad_d_seife',schleife='einhorn_l_schleife',schrank='eigenes_d_schrank',igel='haus_d_igel',spiegel='bad_d_spiegel',ball='katzenkorb_d_ball',stall='einhornwiese_d_stall_1',zaun='haus_d_zaun',rakete='dachboden_d_rakete',eule='dachboden_d_eule_1',honig='back_d_honig',kuchen='esszimmer_d_kuchen_0',torte='back_d_torte',eis='eisstand_d_schild',regenbogen='haus_d_regenbogen',mond='zauber_d_mond',stern='zimmer_p_stern',herz='zimmer_p_herz',besen='dachboden_d_besen',kessel='dachboden_d_kessel',globus='wohnzimmer_d_globus',klavier='wohnzimmer_d_klavier',gitarre='wohnzimmer_d_gitarre',trommel='wohnzimmer_d_trommel',uhr='kueche_d_uhr',sofa='wohnzimmer_d_sofa',stuhl='eigenes_d_stuhl_rosa',lampe='eigenes_d_lampe_1',kerze='esszimmer_d_kerze_1',koffer='ankleide_d_koffer_0',geschenk='eigenes_d_geschenk',ente='bad_d_ente',pinguin='eisstand_d_pinguin',frosch='einhornwiese_d_frosch',huhn='fruehling_d_huhn',kueken='fruehling_d_kueken2',vogel='haus_d_vogel',fledermaus='dachboden_d_fledermaus',spinne='dachboden_d_spinne',drache='eigenes_d_drache',schneemann='eigenes_d_schneemann',schluessel='einhorn_d_schluessel_herz',kamera='ankleide_d_kamera',rutsche='eigenes_d_rutsche',teddy='eigenes_d_teddy',kissen='eigenes_d_kissen_rosa',fenster='eigenes_d_fenster',teppich='eigenes_d_teppich_bunt',ofen='back_d_ofen_0',eimer='sachen_d_eimerchen',zelt='eigenes_d_tipi',kiste='kinderzimmer_d_kiste',karussell='eisstand_d_karussell',schaukelpferd='wohnzimmer_d_schaukelpferd',maus='kueche_d_maus',haus='wort_d_schulhaus',hase='boutique_d_hase',vase='boutique_d_vase',tisch='kueche_d_tisch',fisch='wohnzimmer_d_fisch',kanne='esszimmer_d_teekanne',wanne='bad_d_wanne',tasse='kueche_d_tasse',sonne='haus_d_sonne',baum='haus_d_baum',lok='schule_d_lok',wagon='schule_d_wagon',schein='wort_d_schein',perle='wort_d_perle',perle2='wort_d_perle2',herz_a='wort_d_herz_a',herz_b='wort_d_herz_b',herz_c='wort_d_herz_c')
+wq=open(H+'/../../filzwelt/daten/woerter.js').read();wq=wq[wq.index('`')+1:];wq=wq[:wq.index('`')];alle_w=[z.split()[0] for z in re.split(r'[|\n]',wq) if z.strip()]
+def wo(n,a,m,g=300):f=min(1,g/max(a.size));a=a if f==1 else a.resize((max(1,round(a.width*f)),max(1,round(a.height*f))),Image.LANCZOS);return ('wo_'+n,a,dict(x=-a.width/2,y=-a.height/2,k=1.))
+def wortbild(n):
+    if n=='katze':return wo(n,*ganz('tiger')[1:])
+    if n=='einhorn':return wo(n,*ganzes('rosalie')[1:])
+    q=WORTE.get(n) or ('wort_d_' if da('wort_d_'+n) else 'sachen_d_')+n;return wo(n,*zu(*lies(q)),460 if n in('schein','lok','wagon') else 300)
+wl=[wortbild(n) for n in sorted(set(alle_w+['lok','wagon','schein','perle','perle2','herz_a','herz_b','herz_c']))];wl.sort(key=lambda t:-t[1].height)
+atlas('worte',wl[::2],82,2048);atlas('worte2',wl[1::2],82,2048);atlas('zeichen',[wo(n[7:],*zu(*lies(n)),230) for n in namen('wort_d_z_')],84,2048)
 # kleine Zimmerbilder für das offene Haus: Ausschnitt im Seitenverhältnis der Fenster
 hp=json.load(open(R+'haus_punkte.json'));L=[]
 for r in RAEUME+['kinderzimmer']:
@@ -89,4 +101,6 @@ a,_=zu(*lies('eigenes_d_farbeimer'));a.thumbnail((196,196),Image.LANCZOS);o=Imag
 P={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(R+'*_gelenke.json')+glob.glob(R+'*_punkte.json')}
 P['haus_punkte']['zimmer_eigenes']=json.load(open(R+'baumhaus_fenster.json'))
 for j in JOBS:j.result()
+for n in('schein','schulhaus'):
+    a,_=zu(*lies('wort_d_'+n));a.thumbnail((196,196),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_'+dict(schulhaus='schule').get(n,n)+'.webp',quality=88,method=6)
 json.dump({'bilder':T,'punkte':P},open(Z+'bilder.json','w'),separators=(',',':'));print('gesamt',sum(os.path.getsize(f) for f in glob.glob(Z+'*'))//1024,'KB')

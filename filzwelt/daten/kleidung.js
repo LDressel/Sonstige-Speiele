@@ -21,6 +21,15 @@ export const PREISE = {
   schuhe_turnblau: 5, schuhe_regen: 6, schuhe_stiefelrosa: 6, schuhe_rosa: 7, schuhe_mint: 7, schuhe_hase: 8, schuhe_gold: 10,
   haar_rot: 3, haar_lila: 3, hut_muetze: 4, hut_regen: 4, hut_ohren: 5, hut_baer: 5, hut_hase: 5, hut_baske: 6, hut_erdbeer: 7, hut_koch: 6, hut_pirat: 8, hut_kranz: 8, hut_einhorn: 10,
 };
+// Gibt es für Scheine aus der Filzschule. Preis in Scheinen.
+export const SCHULWARE = {
+  kleid_melone: 4, kleid_wolken: 4, kleid_kirsche: 4, kleid_konfetti: 5, kleid_fee: 6, kleid_lavendel: 5, kleid_sterne: 6,
+  oben_regenbogen: 3, oben_rosastern: 3, oben_mintkatze: 3, oben_regenjacke: 4, oben_punktjacke: 4,
+  unten_karo: 3, unten_sterne: 3, unten_latzherz: 4, unten_rocklila: 3, unten_rockmint: 3,
+  schuhe_baer: 3, schuhe_turnlila: 2, schuhe_silber: 3, schuhe_frosch: 3,
+  hut_schule: 3, hut_frosch: 3, hut_kaefer: 3, hut_biene: 3, hut_fuchs: 4, hut_drache: 4, hut_kapitaen: 4, hut_blumentopf: 3, haar_mint: 2,
+};
+for (const s in SCHULWARE) { const p = s.split('_')[0]; SORTIMENT[{ hut: 'kopf', haar: 'kopf' }[p] || p].unshift(s); PREISE[s] = SCHULWARE[s]; }
 export const PLAETZE = Object.keys(KLEIDUNG);
 export const VERDRAENGT = { kleid: ['oben', 'unten'], oben: ['kleid'], unten: ['kleid'], schuhe: [], kopf: [] };
 export const TEILE = ['rumpf', 'kleid', 'bund', 'hose_l', 'hose_r', 'aermel', 'schuh_l', 'schuh_r', 'hut'];

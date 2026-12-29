@@ -16,7 +16,9 @@ export const EINHOERNER = {
 };
 export const FORMEN_S = ['herz', 'stern', 'blume', 'flocke'];
 // Schmuck: Platz am Einhorn. Je Platz ein Stück.
-export const SCHMUCK = { kranz: 'kopf', kranz2: 'kopf', schleife: 'hals', schleife2: 'hals', decke: 'ruecken', decke2: 'ruecken' };
+export const SCHMUCK = { kranz: 'kopf', kranz2: 'kopf', schleife: 'hals', schleife2: 'hals', decke: 'ruecken', decke2: 'ruecken', krone: 'kopf', blumenkette: 'hals', gloeckchen: 'hals', schal: 'hals', decke3: 'ruecken', sattel: 'ruecken', fluegel: 'ruecken' };
+// Gibt es für Scheine aus der Filzschule
+export const SCHMUCKPREISE = { krone: 5, blumenkette: 3, gloeckchen: 2, schal: 2, decke3: 3, sattel: 4, fluegel: 6 };
 // Eierverstecke auf dem Ostermarkt: x, y (Boden), Tiefe; gras = hinter einem Grasbüschel, sonst hinter dem Ding, das dort steht
 export const VERSTECKE = [
   [-300, 925, 'gras'], [-130, 985, 'gras'], [70, 905, 'gras'], [290, 995, 'gras'], [460, 895, 'gras'], [1085, 965, 'gras'], [1270, 890, 'gras'], [1480, 985, 'gras'], [1740, 935, 'gras'], [1925, 990, 'gras'],

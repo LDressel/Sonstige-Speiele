@@ -54,8 +54,9 @@ const PUFFER = {}; let stimme = null, sprechNr = 0;
 export const sprachlog = [];                            // für Tests: was wurde wirklich abgespielt
 export function tonAn() { if (AC.state !== 'running') AC.resume().catch(() => {}); }
 document.addEventListener('visibilitychange', () => { document.hidden ? AC.suspend() : AC.resume().catch(() => {}); });
-const hole = id => PUFFER[id] ||= fetch(`ton/${id}.mp3`).then(r => { if (!r.ok) throw Error(id); return r.arrayBuffer(); }).then(b => new Promise((ja, nein) => AC.decodeAudioData(b, ja, nein)));
-export const ladeStimmen = async () => { const l = await (await fetch('ton/liste.json')).json(); await Promise.all(l.map(hole)); };
+const hole = id => PUFFER[id] ||= fetch(`ton/${id}.mp3`).then(r => { if (!r.ok) throw Error(id); return r.arrayBuffer(); }).then(b => new Promise((ja, nein) => AC.decodeAudioData(b, ja, nein))).catch(e => { delete PUFFER[id]; throw e; });
+export const ladeStimmen = async () => { const l = await (await fetch('ton/liste.json')).json(); await Promise.all(l.filter(id => !/^(wort|laut)_/.test(id)).map(id => hole(id).catch(() => {}))); };   // Wörter der Filzschule kommen erst, wenn sie gebraucht werden
+export const ladeStimme = ids => Promise.all(ids.map(id => hole(id).catch(() => {})));
 export const spricht = () => !!stimme;
 /** Spricht einen oder mehrere Sätze. leise=true: nur, wenn gerade niemand spricht. */
 export async function sage(ids, leise = false) {
@@ -63,7 +64,8 @@ export async function sage(ids, leise = false) {
   const nr = ++sprechNr; if (stimme) { const alt = stimme; stimme = null; alt.onended = null; alt.stop(); alt.fertig(); }   // unterbrochen: wer darauf wartet, macht trotzdem weiter
   for (const id of [].concat(ids)) {
     const buf = await hole(id).catch(() => null); if (!buf || nr !== sprechNr) return false;
-    await new Promise(fertig => { const q = AC.createBufferSource(); q.buffer = buf; q.connect(haupt); q.onended = q.fertig = fertig; q.start(); stimme = q; sprachlog.push(id); });
+    await new Promise(fertig => { const q = AC.createBufferSource(); q.buffer = buf; q.connect(haupt); const w = setTimeout(fertig, buf.duration * 1000 + 1500);   // Notausgang: Ist der Ton gestört, meldet sich das Ende nie
+      q.onended = q.fertig = () => { clearTimeout(w); fertig(); }; q.start(); stimme = q; sprachlog.push(id); });
     if (nr !== sprechNr) return false; stimme = null;
   }
   return true;
@@ -145,7 +147,7 @@ export const klang = {
 
 /* ---------- Speichern ---------- */
 const PLATZ = 'filzwelt', VERSION = 1;
-export const stand = { v: VERSION, muenzen: 0, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, frei: [], entdeckt: {}, bund: {}, schmuck: {}, funde: 1, eigenes: { w: 'creme', b: 'hell', m: [] } };
+export const stand = { v: VERSION, muenzen: 0, scheine: 0, schule: { stufe: {}, stempel: {}, gut: {}, zuletzt: [], runden: 0 }, schluessel: 0, licht: false, helena: null, gesehen: {}, ort: 'kinderzimmer', kleidung: {}, zauber: 0, geheim: {}, besitz: [], katzen: [], orte: {}, wuensche: [], eis: 0, torten: 0, torte: null, zimmer: {}, wo: {}, eigen: {}, frei: [], entdeckt: {}, bund: {}, schmuck: {}, funde: 1, eigenes: { w: 'creme', b: 'hell', m: [] } };
 try { const g = JSON.parse(localStorage.getItem(PLATZ)); if (g && g.v === VERSION) Object.assign(stand, g); } catch (e) { /* ohne Speicher spielen */ }
 let gesperrt = false;
 export function neustart() { gesperrt = true; try { for (const k of Object.keys(localStorage)) if (k === PLATZ || k.startsWith(PLATZ + '_bild_')) localStorage.removeItem(k); } catch (e) { /* egal */ } location.reload(); }

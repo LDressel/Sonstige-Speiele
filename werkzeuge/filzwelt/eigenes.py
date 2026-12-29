@@ -5,6 +5,7 @@ import raeume as R
 from raeume import *
 YB=2.6;YWD=4.1;LILA_=LILA
 from eigenes_teile import *
+import schule_teile as ST,wortbilder as WB,wiese_teile as WT
 import zimmer as Z                                                # zuletzt, sonst überschreibt eine Zahl namens H das Haus
 import haus as H
 def fenster_():
@@ -26,9 +27,15 @@ M={
  'drache':([drache],'b'),'fisch':([L(fisch)],'b'),'fisch2':([L(fisch,ROSA)],'b'),
  'teppich_bunt':([L(rundteppich,(BLAU,CREME,HONIG,CREME,ROSA,CREME))],'t'),'teppich_rosa':([L(rundteppich,(CREME,ROSA,CREME,ROSA))],'t'),'teppich_blau':([L(rundteppich,(BLAU,CREME,BLAU))],'t'),'teppich_salbei':([L(rundteppich,(SALBEI,CREME,SALBEI,HONIG))],'t'),'teppich_herz':([L(rundteppich,(CREME,ROT,ROSA),True)],'t'),
  'farbeimer':([farbeimer],'b'),
+ # ab hier Filzschule: gegen Scheine (Atlas eigenes_neu)
+ 'thron':([ST.thron],'b',.95),'muschelsofa':([ST.muschelsofa],'b'),'pilzhocker':([ST.pilzhocker],'b'),'schulbank':([ST.schulbank],'b'),'tafel':([ST.tafel],'w',.8),
+ 'wolkenlampe':([ST.wolkenlampe,L(ST.wolkenlampe,True)],'d',.9),'sternlampe':([ST.sternlampe,L(ST.sternlampe,True)],'d',.85),'pilzlampe':([ST.pilzlampe,L(ST.pilzlampe,True)],'b',1.0),'wimpel':([ST.wimpel],'w'),
+ 'burg':([ST.burg],'b',.95),'puppenhaus':([ST.puppenhaus],'b',.9),'feentanne':([ST.feentanne],'b',1.0),'schaukelpferd':([FL.schaukelpferd],'b',.95),'theater':([FL.theater],'b',.95),'trommel':([FL.trommel],'b',1.0),'xylophon':([FL.xylophon],'b',.9),'karussell':([FL.karussell],'b',.8),'rakete':([FL.rakete],'b',1.0),'staffelei':([L(FL.staffelei,2)],'b',.95),'popcornmaschine':([FL.popcornmaschine],'b',.95),'kaugummi':([FL.kaugummi],'b',1.0),'zuckerstand':([FL.zuckerstand],'b',.85),
+ 'dino':([WB.dino],'b',.95),'elefant':([WB.elefant],'b',.8),'puppe':([WB.puppe],'b',.8),'boot':([WB.boot],'b',.8),'auto':([WB.auto],'b',.85),'ufo':([WB.ufo],'d',.9),
+ 'teppich_regenbogen':([L(rundteppich,(ROT,'#e8a05a','#f6d06a','#9cc08a','#8fb8d4','#b9a0d2'))],'t'),'teppich_lila':([L(rundteppich,(LILA,CREME,LILA,ROSA),True)],'t'),
 }
 # ---- Tapeten und Böden ----
-W=dict(creme=('#fbf0dc','#fbf0dc','','#efe0c6'),herzen=('#fae3e4','#eeb0ba','h','#fbeee4'),streifen=('#e3eef0','#b6d0da','s','#fbf0dc'),punkte=('#e4eddb','#b3cba2','d','#fbf0dc'),sterne=('#c5b8de','#f2d98c','t','#a89ac6'),blumen=('#fdf1da','#eda7a7','b','#cfdcc6'),wolken=('#bcdcea','#ffffff','w','#eef4f3'),sonne=('#fbe3a4','#f2b968','k','#fbf0dc'))
+W=dict(creme=('#fbf0dc','#fbf0dc','','#efe0c6'),herzen=('#fae3e4','#eeb0ba','h','#fbeee4'),streifen=('#e3eef0','#b6d0da','s','#fbf0dc'),punkte=('#e4eddb','#b3cba2','d','#fbf0dc'),sterne=('#c5b8de','#f2d98c','t','#a89ac6'),blumen=('#fdf1da','#eda7a7','b','#cfdcc6'),wolken=('#bcdcea','#ffffff','w','#eef4f3'),sonne=('#fbe3a4','#f2b968','k','#fbf0dc'),mint=('#cfe6da','#f6e2a0','t','#fbf0dc'),beere=('#dccbf0','#fff6ea','h','#fbf0dc'))
 BO=dict(hell=('dielen','#e8cda4','#dfbd8f'),dunkel=('dielen','#b17f54','#c08d5f'),rosa=('fliesen','#fbefe2','#e8a9ae'),blau=('fliesen','#fbf3ea','#a9c6d6'),lila=('dielen','#cbbbe0','#d9cdea'),wiese=('wiese','#a9c78e','#93b877'))
 _f=R.farbe
 def farbe2(a,b,art):

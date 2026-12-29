@@ -12,7 +12,7 @@ C.use_auto_tile=True;C.tile_size=1024;C.sample_clamp_indirect=4;C.use_adaptive_s
 try:
     p=bpy.context.preferences.addons['cycles'].preferences;p.compute_device_type='METAL';p.get_devices()
     for d in p.devices:d.use=d.type=='METAL'
-    if any(d.use for d in p.devices):C.device='GPU'
+    if any(d.use for d in p.devices) and not os.environ.get('CPU'):C.device='GPU'   # CPU=1: Grafikkarte frei lassen
 except Exception as e:print('ohne GPU',e)
 S.view_settings.view_transform='Khronos PBR Neutral';S.view_settings.exposure=.3
 S.render.film_transparent=True;S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA'

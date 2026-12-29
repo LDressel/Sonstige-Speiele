@@ -36,3 +36,4 @@ Die Filzwelt nutzt eine andere, natürlichere Frauenstimme (Qwen3-TTS, Apache 2.
 Einrichten und Aufruf stehen oben in `erzeuge_ki.py`. **Für die Filzwelt nicht `erzeuge.py` benutzen**, das würde die alte Stimme zurückholen.
 Klangvorlage: `stimme_filzwelt.wav`. Falsch gesprochene Wörter dort bei `AUSSPRACHE` eintragen.
 Einen Satz neu sprechen: `python werkzeuge/sprache/erzeuge_ki.py filzwelt hallo`
+Anlaute der Filzschule: danach `python werkzeuge/sprache/laute.py filzwelt`. Das macht aus den fertigen Wortaufnahmen `laut_a.mp3` bis `laut_z.mp3`.

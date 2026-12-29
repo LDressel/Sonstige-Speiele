@@ -10,7 +10,9 @@ img{pointer-events:none;-webkit-user-drag:none}
 .schild::after,.knopf::after{content:"";position:absolute;inset:calc(7*var(--e));border:calc(3*var(--e)) dashed var(--naht);border-radius:inherit;pointer-events:none}
 .schild img{width:calc(66*var(--e));height:calc(66*var(--e))}
 .schild b{font-size:calc(50*var(--e));line-height:1;font-weight:800;color:var(--braun)}
-#muenzen{left:max(calc(40*var(--e)),env(safe-area-inset-left))}
+#geld{position:absolute;display:flex;gap:calc(18*var(--e));top:max(calc(34*var(--e)),env(safe-area-inset-top));left:max(calc(40*var(--e)),env(safe-area-inset-left))}
+#geld .schild{position:relative;top:0}
+#scheine img{width:calc(88*var(--e));height:calc(88*var(--e))}
 #schluessel{right:max(calc(40*var(--e)),env(safe-area-inset-right))}
 #leiste{position:absolute;left:0;right:0;bottom:max(calc(26*var(--e)),env(safe-area-inset-bottom));display:flex;justify-content:center;gap:calc(26*var(--e))}
 .knopf{position:relative;width:calc(136*var(--e));height:calc(136*var(--e));padding:0;border:0;border-radius:50%;background:var(--papier);box-shadow:0 calc(6*var(--e)) calc(16*var(--e)) rgba(94,56,40,.3);pointer-events:auto;touch-action:none;display:grid;place-items:center}

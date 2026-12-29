@@ -3,10 +3,11 @@ import { ctx, male, lage, gibt, geladen, ladeBilder, PUNKTE, klang, sage, stand,
 import { Feder } from './figuren.js';
 import { streue, klemme, zufall } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
-import { MOEBEL, ALS, REGAL } from '../daten/moebel.js';
+import { maleSchild } from './kaufen.js';
+import { MOEBEL, ALS, REGAL, SCHEINPREIS } from '../daten/moebel.js';
 
 export const P0 = 'eigenes_d_', HOECHSTENS = 45; let lfd = 0;
-const bildVon = (n, z = 0) => gibt(P0 + n) ? P0 + n : P0 + n + '_' + z;
+const hab = n => !SCHEINPREIS[n] || stand.besitz.includes('m_' + n), bildVon = (n, z = 0) => gibt(P0 + n) ? P0 + n : P0 + n + '_' + z;
 /** Ein aufgestelltes Möbelstück e = { n, x, y, d, g } als Ding für raum.js. */
 export function baueMoebel(e, raum, nach) {
   const T = MOEBEL[e.n], P = PUNKTE.eigenes_punkte, ort = T.ort || 'boden', y0 = ort === 'boden' ? P.boden[1] : 700, basis = ALS[e.n] || e.n; let n = basis; while (nach[n]) n = basis + '#' + ++lfd;
@@ -32,7 +33,7 @@ export function baueEinrichten(welt, zu) {
   const inhalt = () => REGAL[fach][2], seiten = () => Math.ceil(inhalt().length / SEITE), seite = () => inhalt().slice(blatt * SEITE, blatt * SEITE + SEITE);
   const kasten = o => { const k = raum().sachen.k(o), [x, y] = raum().sachen.fuss(o), l = o.l, lx = o.spiegel ? -l.x - l.w : l.x; return [x + lx * k, y + l.y * k, l.w * k, l.h * k]; };
   const griffe = () => { if (!wahl || zug) return []; const [x, y, w] = kasten(wahl), m = klemme(x + w / 2 - welt.kamera, 330, 1330), oben = klemme(y - 66, 190, 860); return [['dreh', m - 118], ['gross', m], ['weg', m + 118]].map(([k, x]) => ({ k, x, y: oben, r: 50 })); };
-  const orte = () => [...griffe(), ...REGAL.map((f, i) => ({ k: 'f' + i, fach: i, x: links(), y: 196 + i * 103, r: 49 })), ...seite().map((n, i) => ({ k: n, stueck: n, x: 262 + i * 152, y: 1098, r: 72 })), ...(seiten() > 1 ? [{ k: 'blatt', x: 262 + 7 * 152 - 18, y: 1098, r: 52 }] : []), { k: 'fertig', x: rechts() - 14, y: 1098, r: 70 }];
+  const orte = () => [...griffe(), ...REGAL.map((f, i) => ({ k: 'f' + i, fach: i, x: links(), y: 190 + i * 94, r: 45 })), ...seite().map((n, i) => ({ k: n, stueck: n, x: 262 + i * 152, y: 1098, r: 72 })), ...(seiten() > 1 ? [{ k: 'blatt', x: 262 + 7 * 152 - 18, y: 1098, r: 52 }] : []), { k: 'fertig', x: rechts() - 14, y: 1098, r: 70 }];
   const flaeche = n => n[1] === '_' && (n[0] === 'w' || n[0] === 'b');
   function bild(n, gross) { if (flaeche(n)) { const b = 'eigenes_t_' + n, l = lage(b), s = gross / l.w; ctx.save(); ctx.beginPath(); ctx.arc(0, 0, gross / 2 - 3, 0, 7); ctx.clip(); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h / 2); male(b); ctx.restore(); return; } const b = gibt(P0 + n) ? P0 + n : bildVon(n), l = lage(b), s = gross * .8 / Math.max(l.w, l.h); ctx.save(); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h / 2); male(b); ctx.restore(); }
   async function streiche(n) {
@@ -62,7 +63,7 @@ export function baueEinrichten(welt, zu) {
       ctx.save(); ctx.translate(0, tief); papier(L + 14, 1008, sicht.breite - 28, 230, 60); ctx.restore();
       for (const o of orte()) {
         const s = feder(o.k).w, an = o.fach === fach || (o.stueck && flaeche(o.stueck) && stand.eigenes[o.stueck[0]] === o.stueck.slice(2)); ctx.save(); ctx.translate(o.x, o.y + (o.stueck || o.k === 'blatt' || o.k === 'fertig' ? tief : 0)); ctx.scale(s, s); kreis(0, 0, o.r, { an });
-        if (o.fach !== undefined) bild(REGAL[o.fach][1], 86); else if (o.stueck) { if (!(zug?.n === o.stueck && zug.o)) bild(o.stueck, 128); }
+        if (o.fach !== undefined) { bild(REGAL[o.fach][1], 80); if (REGAL[o.fach][0] === 'schatz') ctx.drawImage(welt.schein, 6, 6, 46, 46); } else if (o.stueck) { if (!(zug?.n === o.stueck && zug.o)) bild(o.stueck, 128); if (!hab(o.stueck)) maleSchild(welt, 0, -o.r + 4, SCHEINPREIS[o.stueck], .82, true); }
         else if (o.k === 'fertig') { const e = lage('zimmer_p_herz'), q = 80 / e.w * (1 + Math.sin(zeit * 3) * .05); ctx.scale(q, q); ctx.translate(-e.x - e.w / 2, -e.y - e.h / 2); male('zimmer_p_herz'); }
         else zeichen(o.k); ctx.restore();
       } ctx.restore();
@@ -71,6 +72,7 @@ export function baueEinrichten(welt, zu) {
       const o = orte().find(o => Math.hypot(x - o.x, y - o.y) < o.r + 7); if (o) {
         feder(o.k).v = -5; if (o.fach !== undefined) { fach = o.fach; blatt = 0; wahl = null; klang.punkt(o.fach); const s = 'eig_' + REGAL[fach][0]; if (!gesagt[s]) { gesagt[s] = 1; sage(s); } return s; }
         if (o.k === 'blatt') { blatt = (blatt + 1) % seiten(); klang.papier(); return 'blatt'; } if (o.k === 'fertig') { klang.fanfare(); this.schliesse(); for (const p of raum().leute()) { p.froh = 3; p.huepf(480); } streue('herz', 800, 500, 22, { v: 420 }); sage('eig_fertig_' + (1 + Math.floor(Math.random() * 2))); return 'fertig'; }
+        if (o.stueck && !hab(o.stueck)) { const n = o.stueck; welt.kaufe({ preis: SCHEINPREIS[n], schein: true, satz: [], bild() { ctx.translate(0, -80); bild(n, 420); }, kauf() { stand.besitz.push('m_' + n); speichere(); sage('gekauft'); } }); return 'kauf_' + n; }
         if (o.stueck) { klang.huepf(.8); zug = { n: o.stueck, x0: x, y0: y, neu: true }; return 'nimm_' + o.stueck; }
         if (o.k === 'dreh') { wahl.spiegel = !wahl.spiegel; wahl.moebel.d = wahl.spiegel ? -1 : 1; wahl.f.v = 3; klang.wusch(); } else if (o.k === 'gross') { const g = wahl.moebel.g || 1; wahl.moebel.g = wahl.gross = g > 1.1 ? .75 : g < .9 ? 1 : 1.3; wahl.f.v = 4; klang.huepf(wahl.gross); const w = wahl; platziere(w, w.neu.x, w.neu.y); } else if (o.k === 'weg') { weg(wahl); return 'weg'; }
         sichere(raum()); return o.k;

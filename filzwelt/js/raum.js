@@ -39,7 +39,7 @@ export function baueRaum(name, welt, zusatz = null) {
     schwarm.push({ b, x: px, y: py, m, hoch: geheim ? 0 : hoch, t: 0, dauer: geheim ? 4.2 : b === 'kuckuck' ? 1.6 : 1.15, geheim, dir: Math.random() < .5 ? -1 : 1, o, grund: o.y, stauch: new Feder(0, 220, 8) });
   }
   function tipp(o, x = o.ort[0], y = o.ort[1]) {
-    const d = o.d; if (d.art === 'still' && !d.klang) return false; if (d.braucht && !stand.orte[name]) { o.f.v = 1.6; welt.tor(name); return true; } if (d.album) { o.f.v = 1.6; welt.album.zeige(); return true; } if (d.huhn && ostern?.huhn()) { o.f.v = 2; o.vh = 380; return true; } einhorn.ruf(o.n); if (sachen.geraete.tipp(o)) return true; if (spielzeug.tipp(o, x, y)) return true;
+    const d = o.d; if (d.art === 'still' && !d.klang) return false; if (d.braucht && !stand.orte[name]) { o.f.v = 1.6; welt.tor(name); return true; } if (d.schmuck) { o.f.v = 1.6; welt.schatz(); return true; } if (d.album) { o.f.v = 1.6; welt.album.zeige(); return true; } if (d.huhn && ostern?.huhn()) { o.f.v = 2; o.vh = 380; return true; } einhorn.ruf(o.n); if (sachen.geraete.tipp(o)) return true; if (spielzeug.tipp(o, x, y)) return true;
     if (d.art === 'tor') { o.f.v = 1.6; klang.klopf(); welt.tor(name); return true; }
     const alt = o.z; o.tipps++; if (o.d.fuer) { nach[o.d.fuer].tipps++; }
     if (d.art === 'schalter') { o.z = (o.z + 1) % o.zahl; o.f.v = d.haengt ? .9 : .8; }
@@ -101,7 +101,7 @@ export function baueRaum(name, welt, zusatz = null) {
     maleHinten() { male(mein ? 'eigenes_w_' + stand.eigenes.w : (R.pre || name) + '_wand'); zus?.maleHinten(); einhorn.maleHinten(); },
     maleDinge(vorDinge, foto) {                                                       // vorDinge: Figuren mit [y, objekt], werden nach Tiefe einsortiert
       male(mein ? 'eigenes_b_' + stand.eigenes.b : (R.pre || name) + '_boden'); zus?.maleFest(); const f = foto ? [] : [...vorDinge, ...katzen.map(k => [k.tiefe ?? k.y, k]), ...(zus?.figuren() || []), ...(foto ? [] : einhorn.figuren()), ...(ostern?.figuren() || [])]; if (drache && !foto) f.push([drache.tiefe, { male: maleDrache }]); const alle = [...dinge.filter(o => !o.halter && !o.amFinger).map((o, i) => [sachen.tiefe(o), { male: () => this.maleDing(o) }]), ...f]; alle.sort((a, b) => a[0] - b[0]).forEach(q => q[1].male());
-      if (R.verkauf) for (const k of katzen) if (k.fest) maleSchild(welt, k.x, k.y + 34, KATZEN[k.wer].preis, .82);
+      if (R.verkauf) for (const k of katzen) if (k.fest) maleSchild(welt, k.x, k.y + 34, KATZEN[k.wer].preis, .82, KATZEN[k.wer].schein);
     },
     maleVorneDinge() { leben.male(); ostern?.maleVorn(); for (const o of dinge) if (o.amFinger) this.maleDing(o); spielzeug.maleVorne(); },
     maleDing(o) {

@@ -85,8 +85,9 @@ def main(spiel, nur=()):
         open(ziel, 'wb').write(beste[3]); stand[name] = key; json.dump(stand, open(sd, 'w'), indent=0, sort_keys=True)
         print(('✓' if beste[4] > .97 and beste[0] > .87 else '? bitte anhören:'), name, f'{beste[2]:.1f}s {beste[5]}Hz {beste[0]:.2f}', '|', beste[1], flush=True)
     for f in os.listdir(tonord):
-        if f.endswith('.mp3') and f[:-4] not in alle: os.remove(os.path.join(tonord, f)); stand.pop(f[:-4], None)
-    json.dump(stand, open(sd, 'w'), indent=0, sort_keys=True); json.dump(sorted(alle), open(os.path.join(tonord, 'liste.json'), 'w'))
+        if f.endswith('.mp3') and f[:-4] not in alle and not f.startswith('laut_'):   # Anlaute macht laute.py
+            os.remove(os.path.join(tonord, f)); stand.pop(f[:-4], None)
+    json.dump(stand, open(sd, 'w'), indent=0, sort_keys=True); json.dump(sorted([*alle, *(f[:-4] for f in os.listdir(tonord) if f.startswith('laut_'))]), open(os.path.join(tonord, 'liste.json'), 'w'))
 
 
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2:])

@@ -13,10 +13,11 @@ def hemd(f,arm,herz=False):
     teil('rumpf');lathe([(.11,1.28),(.185,1.24),(.205,1.1),(.21,.8)],f,CLOTH(),U=120,W=160,solid=.008)
     if herz:V,F,_=sdf([cap((q*.032,-.215,1.09),(0,-.215,1.0),.04,.006) for q in(-1,1)],.01,.006);mesh(V,F,ROT,CLOTH())
     teil('aermel');[puff((x*.215,0,1.16),.105,arm) for x in(-1,1)]
+def fv(b,V):return b(np.arctan2(V[:,1],V[:,0]-np.sign(V[:,0])*.14*(V[:,2]<.72))+np.pi,V[:,2]*1.0) if callable(b) else b
 def hose(b,saum,lang=.47,latz=False):
-    teil('bund');V,F,_=sdf([ell((0,0,.80),(.232,.21,.19))],.05,.009);mesh(V,F,b,CLOTH())
+    teil('bund');V,F,_=sdf([ell((0,0,.80),(.232,.21,.19))],.05,.009);mesh(V,F,fv(b,V),CLOTH())
     for x,n in((-1,'l'),(1,'r')):
-        teil('hose_'+n);V,F,_=sdf([ell((x*.10,0,.78),(.15,.19,.13)),cap((x*.145,0,.74),(x*.16,0,lang),.15,.142 if lang>.4 else .118)],.05,.009);V=V.copy();V[:,2]=np.maximum(V[:,2],lang-.03);mesh(V,F,b,CLOTH());r=.155 if lang>.4 else .13
+        teil('hose_'+n);V,F,_=sdf([ell((x*.10,0,.78),(.15,.19,.13)),cap((x*.145,0,.74),(x*.16,0,lang),.15,.142 if lang>.4 else .118)],.05,.009);V=V.copy();V[:,2]=np.maximum(V[:,2],lang-.03);mesh(V,F,fv(b,V),CLOTH());r=.155 if lang>.4 else .13
         lathe([(r-.005,lang-.04),(r+.005,lang-.02),(r+.005,lang+.02),(r-.005,lang+.04)],saum,CLOTH(),(x*.16,0,0),W=12,solid=.008)
     teil('bund')
     if latz:
@@ -140,6 +141,38 @@ def kopfputz(art):
         for i in range(7):a=i*2*np.pi/7;V,F,_=sdf([cap((.05*math.cos(a),.05*math.sin(a),.50),(.25*math.cos(a),.25*math.sin(a),.40),.05,.02)],.01,.008);mesh(V,F,'#8fb573',FELT())
         V,F,_=sdf([cap((0,0,.5),(.03,0,.62),.03,.024)],.01,.008);mesh(V,F,'#7a9b60',FELT())
     G.cur=alt
+def schulhut(art):
+    """Kopfbedeckungen aus der Filzschule (gegen Scheine)"""
+    teil('hut');e=bpy.data.objects.new('kipp',None);bpy.context.collection.objects.link(e);e.parent=G.cur;alt=G.cur;e.location=(0,.05,HZ+.27);e.rotation_euler=(-.2,0,0);G.cur=e
+    def kappe(c,h=.45,r=.505):lathe([(r-.005,-.07),(r,.05),(r*.86,.26),(r*.42,.41),(.01,h)],c,FELT(),U=160,W=60,solid=.012);lathe([(r+.012,-.08),(r+.012,-.01)],c if isinstance(c,str) else CREME,FELT(),solid=.02)
+    def auge_(x,y,z,r=.05):ball((x,y,z),r,'#120c10',GLASS(),16)
+    if art=='schule':
+        lathe([(.485,-.05),(.49,.1),(.42,.2)],'#5d6f95',CLOTH(),U=120,solid=.014);box((0,0,.27),(1.02,1.02,.07),'#5d6f95',FELT(),.03,(0,0,.785));ball((0,0,.33),(.07,.07,.04),HONIG,FELT(),12);tube(spl([(0,0,.34),(.3,-.28,.32),(.5,-.38,.22),(.52,-.4,.02)],24),.017,HONIG,FELT());V,F,_=sdf([cap((.52,-.4,.02),(.53,-.41,-.14),.03,.06)],.01,.01);mesh(V,F,HONIG,FELT())
+    if art=='frosch':
+        kappe('#8fbf7a')
+        for x in(-1,1):ball((x*.23,-.2,.42),(.15,.14,.15),'#8fbf7a',FELT(),22);ball((x*.23,-.30,.44),(.09,.06,.09),'#ffffff',FELT(),16);auge_(x*.23,-.355,.44,.045)
+        a=np.linspace(-1,1,20);tube(np.stack([a*.2,-.5+.06*a**2,.1+.05*a**2],-1),.014,'#5d8a4c',FELT(),8);[ball((x*.3,-.42,.13),(.05,.03,.04),ROSA,FELT(),10) for x in(-1,1)]
+    if art=='kaefer':
+        kappe(lambda u,w:mix(np.tile(lin(ROT),(len(u),1)),lin('#4a4148'),(.24-np.hypot((u/(2*np.pi)*7+.5*(np.floor(w*3)%2))%1-.5,((w*3)%1-.5)*.75))*30*(w<.92)))
+        for x in(-1,1):tube(spl([(x*.1,0,.42),(x*.16,-.04,.6),(x*.27,-.06,.7)],12),.016,'#4a4148',FELT(),8);ball((x*.27,-.06,.72),.05,'#4a4148',FELT(),12)
+    if art=='biene':
+        kappe(lambda u,w:mix(np.tile(lin('#f4cd5c'),(len(u),1)),lin('#5a4640'),(np.sin(w*22)-.1)*8))
+        for x in(-1,1):tube(spl([(x*.1,0,.42),(x*.15,-.04,.6),(x*.24,-.06,.72)],12),.016,'#5a4640',FELT(),8);ball((x*.24,-.06,.74),.05,HONIG,FELT(),12)
+    if art=='fuchs':
+        kappe('#e79a5a')
+        for x in(-1,1):V,F,_=sdf([cap((x*.27,-.03,.3),(x*.34,-.02,.58),.13,.02)],.02,.011);mesh(V,F,'#e79a5a',FELT());V,F,_=sdf([cap((x*.27,-.13,.31),(x*.33,-.06,.5),.07,.012)],.01,.009);mesh(V,F,CREME,FELT())
+        auge_(-.15,-.475,.14,.03);auge_(.15,-.475,.14,.03);ball((0,-.53,.05),(.05,.035,.035),'#4a4148',FELT(),12)
+    if art=='drache':
+        kappe('#a48fd0')
+        for i,(y,z) in enumerate(((-.36,.24),(-.18,.39),(.04,.44),(.25,.36))):V,F,_=sdf([cap((0,y,z),(0,y+.03,z+.18),.09,.012)],.01,.011);mesh(V,F,HONIG,FELT())
+        for x in(-1,1):V,F,_=sdf([cap((x*.3,-.08,.3),(x*.38,-.05,.5),.07,.02)],.01,.01);mesh(V,F,CREME,FELT());ball((x*.17,-.46,.14),(.06,.04,.06),'#ffffff',FELT(),12);auge_(x*.17,-.495,.14,.032)
+    if art=='kapitaen':
+        lathe([(.49,-.04),(.49,.08)],'#5f7fa4',CLOTH(),U=120,W=10,solid=.016);lathe([(.49,.07),(.6,.2),(.5,.3),(.01,.33)],'#fffaf2',CLOTH(),U=140,W=50,solid=.014);V,F,_=sdf([ell((0,-.47,-.04),(.32,.17,.03))],.02,.012);mesh(V,F,'#4a5a78',FELT())
+        tube([(0,-.57,.08),(0,-.575,.14),(0,-.6,.23)],.014,HONIG,GOLD(),8);tube(spl([(-.07,-.57,.12),(0,-.575,.07),(.07,-.57,.12)],10),.014,HONIG,GOLD(),8);tube([(-.04,-.59,.19),(0,-.595,.19),(.04,-.59,.19)],.011,HONIG,GOLD(),8)
+    if art=='blumentopf':
+        lathe([(.5,-.08),(.5,.0),(.44,.02),(.38,.3),(.01,.32)],'#c9857a',FELT(),U=130,W=60,solid=.014)
+        for x,y,h,c in((-.17,-.05,.62,ROSA),(.02,-.1,.76,HONIG),(.19,-.02,.6,LILA)):tube(spl([(x*.5,y,.3),(x,y,h-.05)] if 0 else [(x*.5,y,.3),(x*.8,y,.45),(x,y,h)],10),.02,'#7fa863',FELT(),8);[ball((x+.085*math.cos(a),y-.03,h+.085*math.sin(a)),(.06,.035,.06),c,FELT(),10) for a in np.arange(5)*1.2566];ball((x,y-.06,h),.04,'#f2c14e',FELT(),10)
+    G.cur=alt
 STUECKE={
  'kleid_punkte':lambda:kleid(dots('#efa3ae','#fff4e6'),CREME,'#efa3ae'),'kleid_karo':lambda:kleid(karo,CREME,'#8fb092'),'kleid_sonne':lambda:kleid(dots('#7fa6bf','#f6cf6a',14,9,.26),CREME,'#7fa6bf'),'kleid_bunt':lambda:kleid(bunt,CREME,LILA),
  'kleid_prinzessin':lambda:kleid(dots('#cdb6e6','#ffe08a',26,17,.17),HONIG,'#dccbf0'),'kleid_herz':lambda:kleid(dots('#fff3e2',ROT,16,11,.25),ROT,'#fff3e2'),'kleid_nacht':lambda:kleid(dots('#6478a6','#f8d97e',18,13,.17),CREME,'#6478a6'),
@@ -157,7 +190,14 @@ STUECKE={
  'unten_rockrot':lambda:rock('#d9697c',CREME,HONIG),'unten_rockblau':lambda:rock('#8fb8d4',CREME,ROSA),'unten_rockgelb':lambda:rock('#f2d06a',CREME,'#8fb573'),
  'schuhe_turn':lambda:turnschuh('#fffaf2',ROT),'schuhe_turnblau':lambda:turnschuh('#7f9fc0','#fffaf2'),'schuhe_gold':lambda:ballerina('#f0c552',ROT),'schuhe_mint':lambda:ballerina('#9fd0c0',CREME),'schuhe_hase':lambda:hase('#fff4ea'),'schuhe_stiefelrosa':lambda:schuh('#efa3ae','stiefel'),
  'hut_hase':lambda:kopfputz('hase'),'hut_baer':lambda:kopfputz('baer'),'hut_einhorn':lambda:kopfputz('einhorn'),'hut_schirm':lambda:kopfputz('schirm'),'hut_koch':lambda:kopfputz('koch'),'hut_pirat':lambda:kopfputz('pirat'),'hut_regen':lambda:kopfputz('regen'),'hut_baske':lambda:kopfputz('baske'),'hut_erdbeer':lambda:kopfputz('erdbeer'),
- 'haar_lila':lambda:haar('schleife',LILA),'haar_gelb':lambda:haar('schleife',HONIG)}
+ 'haar_lila':lambda:haar('schleife',LILA),'haar_gelb':lambda:haar('schleife',HONIG),
+ # ab hier Filzschule: gegen Scheine (Atlas kleidung3)
+ 'kleid_melone':lambda:kleid(lambda u,w:np.where((w>.86)[:,None],lin('#8fb573'),dots('#e8808f','#5a4148',15,10,.13)(u,w)),'#8fb573','#e8808f'),'kleid_wolken':lambda:kleid(dots('#9fcbe0','#ffffff',9,6,.33),CREME,'#9fcbe0'),'kleid_kirsche':lambda:kleid(dots('#fff6ea','#d9697c',20,13,.2),'#7fa863','#fff6ea'),
+ 'kleid_konfetti':lambda:stufen(['#a9c6d6','#f3b1bf','#f2d06a'],CREME,'#a9c6d6'),'kleid_fee':lambda:lang(saum('#f3c6e0','#c9b3e0'),HONIG,'#f7dcec'),'kleid_lavendel':lambda:lang(blueten('#c9b3e0','#fff4e6',HONIG,15,11),CREME,'#d9c8ec'),'kleid_sterne':lambda:lang(dots('#5d6f9f','#f8d97e',22,16,.17),HONIG,'#7f90bf'),
+ 'oben_regenbogen':lambda:hemd(lambda u,w:np.array([lin(c) for c in('#e58a99','#eda55c','#f2d06a','#9cc99a','#8fb8d4','#c9b3e0')])[np.clip((w*12).astype(int)%6,0,5)],'#e58a99'),'oben_rosastern':lambda:hemdbild('#f3b1bf','#fbdde2','stern'),'oben_mintkatze':lambda:hemdbild('#9fd0c0','#d3ebe2','katze'),'oben_regenjacke':lambda:jacke('#f2d06a','#f2d06a','#fffaf2'),'oben_punktjacke':lambda:jacke(dots('#c9b3e0','#fffaf2',16,9,.24),'#c9b3e0',HONIG),
+ 'unten_karo':lambda:hose(karos('#a9c6d6','#7f9fc0',CREME,6,38),CREME,.24),'unten_sterne':lambda:hose(dots('#5d6f9f','#f8d97e',7,9,.2),HONIG,.24),'unten_latzherz':lambda:hose('#b79ad6','#f3b1bf',.24,latz=True),'unten_rocklila':lambda:rock('#a48fd0',HONIG,CREME),'unten_rockmint':lambda:rock('#9fd0c0','#fffaf2',ROT),
+ 'schuhe_baer':lambda:hase('#b98456'),'schuhe_turnlila':lambda:turnschuh('#c9b3e0','#f2d06a'),'schuhe_silber':lambda:ballerina('#c9d3dc','#8fb8d4'),'schuhe_frosch':lambda:schuh('#8fbf7a','stiefel'),
+ 'hut_schule':lambda:schulhut('schule'),'hut_frosch':lambda:schulhut('frosch'),'hut_kaefer':lambda:schulhut('kaefer'),'hut_biene':lambda:schulhut('biene'),'hut_fuchs':lambda:schulhut('fuchs'),'hut_drache':lambda:schulhut('drache'),'hut_kapitaen':lambda:schulhut('kapitaen'),'hut_blumentopf':lambda:schulhut('blumentopf'),'haar_mint':lambda:haar('schleife','#7fc4b0')}
 if __name__=='__main__':
     for sicht in('vorn','seite'):
         for n,f in STUECKE.items():

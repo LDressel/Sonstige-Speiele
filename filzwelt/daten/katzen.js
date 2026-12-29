@@ -2,6 +2,9 @@
 export const KATZEN = {
   schnee: { preis: 10, platz: 'polster4' }, mohrle: { preis: 12, platz: 'polster1' }, woelkchen: { preis: 14, platz: 'polster2' },
   karamell: { preis: 16, platz: 'polster3' }, kruemel: { preis: 18, platz: 'polster5' }, watte: { preis: 20, platz: 'polster6' },
+  // Schulkatzen: gibt es für Scheine aus der Filzschule
+  pistazie: { preis: 8, schein: 1, platz: 'polster7' }, himmelblau: { preis: 9, schein: 1, platz: 'polster8' }, zimtstern: { preis: 10, schein: 1, platz: 'polster9' },
+  minka: { preis: 11, schein: 1, platz: 'polster10' }, sternchen: { preis: 12, schein: 1, platz: 'polster11' },
 };
 // Wo gekaufte Katzen im Haus gern sitzen
 export const KATZENPLAETZE = [[270, 905], [430, 990], [1200, 992], [1345, 905], [1405, 990], [760, 880]];

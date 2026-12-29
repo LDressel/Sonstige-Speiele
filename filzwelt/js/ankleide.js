@@ -2,8 +2,8 @@
 import { ctx, male, lage, gibt, klang, sage, stand, speichere, sicht, B, H } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, klemme, mitFeder } from './effekte.js';
-import { malePreis, maleSchild, maleKnopf, sagFehlt } from './kaufen.js';
-import { KLEIDUNG, SORTIMENT, PREISE, PLAETZE, TEILE } from '../daten/kleidung.js';
+import { geld, malePreis, maleSchild, maleKnopf, sagFehlt } from './kaufen.js';
+import { KLEIDUNG, SORTIMENT, PREISE, SCHULWARE, PLAETZE, TEILE } from '../daten/kleidung.js';
 
 const BUEHNE = [800, 1000];
 export function kreis(x, y, r, { an = false, hell = 1 } = {}) {                         // wie die runden Knöpfe unten: Filzpapier mit Naht
@@ -35,7 +35,7 @@ export function baueAnziehen(welt, zu, laden = false) {
     const o = PLAETZE.map((p, i) => ({ k: 'p_' + p, platz: p, x: links(), y: 250 + i * 152, r: 68 })), alle = liste(platz), st = alle.slice(seite() * SEITE, seite() * SEITE + SEITE), zwei = alle.length > 4, drei = alle.length > 8;
     if (seiten() > 1) o.push({ k: 'blatt', blatt: 1, x: rechts() - 81, y: 948, r: 62 });
     if (drei) st.forEach((s, i) => o.push({ k: s, stueck: s, x: rechts() - (2 - i % 3) * 162, y: 290 + (i / 3 | 0) * 168, r: 76 })); else st.forEach((s, i) => o.push({ k: s, stueck: s, x: rechts() - (zwei ? (1 - i % 2) * 186 : 0) - (zwei ? 0 : 20), y: (zwei ? 330 + (i >> 1) * 196 : 270 + i * 190), r: zwei ? 88 : 90 }));
-    ['lewin', 'helena', 'lotte'].forEach((w, i) => o.push({ k: 'w_' + w, wer: w, x: 640 + i * 160, y: 104, r: 66 })); if (wahl && !mein(wahl)) { o.push({ k: 'kaufen', x: 415, y: 868, r: 80 }); if (hilfe) { o.push({ k: 'zauber', x: stand.orte.eisstand ? 335 : 415, y: 500, r: 60 }); if (stand.orte.eisstand) o.push({ k: 'eis', x: 495, y: 500, r: 60 }); } } o.push({ k: 'fertig', fertig: 1, x: 1070, y: 935, r: 70 }); return o;
+    ['lewin', 'helena', 'lotte'].forEach((w, i) => o.push({ k: 'w_' + w, wer: w, x: 640 + i * 160, y: 104, r: 66 })); if (wahl && !mein(wahl)) { o.push({ k: 'kaufen', x: 415, y: 868, r: 80 }); if (hilfe && SCHULWARE[wahl]) o.push({ k: 'schule', x: 415, y: 500, r: 66 }); else if (hilfe) { o.push({ k: 'zauber', x: stand.orte.eisstand ? 335 : 415, y: 500, r: 60 }); if (stand.orte.eisstand) o.push({ k: 'eis', x: 495, y: 500, r: 60 }); } } o.push({ k: 'fertig', fertig: 1, x: 1070, y: 935, r: 70 }); return o;
   };
   const puppe = () => welt.puppen.find(p => p.wer === wer);
   return {
@@ -48,13 +48,13 @@ export function baueAnziehen(welt, zu, laden = false) {
     male() {
       ctx.save(); ctx.globalAlpha = auf; ctx.fillStyle = 'rgba(255,240,230,.5)'; ctx.fillRect(-400, 0, B + 800, H);
       const p = puppe(); schatten(800, 1000, 190, .3); p.male(); const k = p.kleidung;
-      if (wahl && !mein(wahl)) { papier(238, 575, 354, 400, 46); const n = PREISE[wahl]; malePreis(welt, 415, 690 - (Math.ceil(n / 5) - 1) * 32, n, 56); }
+      if (wahl && !mein(wahl)) { papier(238, 575, 354, 400, 46); const n = PREISE[wahl]; malePreis(welt, 415, 690 - (Math.ceil(n / 5) - 1) * 32, n, SCHULWARE[wahl] ? 50 : 56, !!SCHULWARE[wahl]); }
       for (const o of orte()) {
         const s = feder(o.k).w, an = o.platz ? o.platz === platz : o.stueck ? k[platz] === o.stueck : o.wer === wer; ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s, s); kreis(0, 0, o.r, { an });
         if (o.platz) maleStueck({ kleid: 'kleid_punkte', oben: 'oben_ringel', unten: 'unten_latz', schuhe: 'schuhe_rot', kopf: 'hut_stroh' }[o.platz], 0, 0, 94);
         if (o.stueck && zugs?.o.k !== o.k) maleStueck(o.stueck, 0, laden ? -8 : 0, liste(platz).length > 8 ? 108 : 126);
-        if (o.stueck && laden) { if (mein(o.stueck)) { ctx.save(); ctx.translate(62, 58); const e = lage('zimmer_p_herz'), q = 46 / e.w; ctx.scale(q, q); ctx.translate(-e.x - e.w / 2, -e.y - e.h / 2); male('zimmer_p_herz'); ctx.restore(); } else maleSchild(welt, 0, o.r - 4, PREISE[o.stueck], .9); }
-        if (['kaufen', 'zauber', 'eis'].includes(o.k)) maleKnopf(o.k);
+        if (o.stueck && laden) { if (mein(o.stueck)) { ctx.save(); ctx.translate(62, 58); const e = lage('zimmer_p_herz'), q = 46 / e.w; ctx.scale(q, q); ctx.translate(-e.x - e.w / 2, -e.y - e.h / 2); male('zimmer_p_herz'); ctx.restore(); } else maleSchild(welt, 0, o.r - 4, PREISE[o.stueck], .9, !!SCHULWARE[o.stueck]); }
+        if (['kaufen', 'zauber', 'eis', 'schule'].includes(o.k)) maleKnopf(o.k);
         if (o.blatt) { ctx.strokeStyle = '#d9697c'; ctx.lineWidth = 15; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-9, -22 ); ctx.lineTo(13, 0); ctx.lineTo(-9, 22); ctx.stroke(); }
         if (o.wer) maleKopf(o.wer, 0, 0, o.r - 11);
         if (o.fertig) { const e = lage('zimmer_p_herz'), q = 80 / e.w * (1 + Math.sin(zeit * 3) * .05); ctx.scale(q, q); ctx.translate(-e.x - e.w / 2, -e.y - e.h / 2); male('zimmer_p_herz'); }
@@ -66,16 +66,16 @@ export function baueAnziehen(welt, zu, laden = false) {
       const o = orte().find(o => Math.hypot(x - o.x, y - o.y) < o.r + 6); if (!o) { if (puppe().trifft(x, y)) { puppe().winke(1.6); puppe().huepf(); klang.kichern(); streue('herz', 800, 560, 6); return 'puppe'; } return null; }
       feder(o.k).v = -3.5; if (o.platz) { platz = o.platz; klang.knopf(); } if (o.wer) { if (o.wer !== wer) { wer = o.wer; this.stelle(); klang.wusch(); if (wer !== 'helena') sage(wer + '_winkt', true); } puppe().winke(1.4); }
       if (o.blatt) { blatt[platz] = (seite() + 1) % seiten(); klang.wusch(); orte().forEach(q => { if (q.stueck) feder(q.k).v = 2.5; }); }
-      if (o.wer || o.platz) wahl = null; if (o.k === 'kaufen') this.kaufe(); if (o.k === 'zauber' || o.k === 'eis') { this.schliesse(); welt.oeffne(o.k); } if (o.fertig) this.schliesse(); if (o.stueck) zugs = { o, x, y, x0: x, y0: y }; return o.k;
+      if (o.wer || o.platz) wahl = null; if (o.k === 'kaufen') this.kaufe(); if (o.k === 'zauber' || o.k === 'eis' || o.k === 'schule') { this.schliesse(); welt.oeffne(o.k); } if (o.fertig) this.schliesse(); if (o.stueck) zugs = { o, x, y, x0: x, y0: y }; return o.k;
     },
     kaufe() {
-      const n = PREISE[wahl], p = puppe(), s = wahl; if (stand.muenzen < n) { hilfe = true; return sagFehlt(n); }
-      stand.besitz.push(s); welt.zahle(n); p.probe = null; if (p.kleidung[platz] !== s) p.zieheAn(platz, s); wahl = null; hilfe = false; p.froh = 3; p.huepf(480); klang.fanfare(); streue('stern', 800, 700, 18, { v: 360 }); streue('herz', 800, 700, 10, { v: 260 }); sage('gekauft'); welt.getan('kleid', s, wer);
+      const n = PREISE[wahl], p = puppe(), s = wahl; const sch = !!SCHULWARE[s]; if (geld(sch) < n) { hilfe = true; return sagFehlt(n, sch); }
+      stand.besitz.push(s); welt.zahle(n, sch); p.probe = null; if (p.kleidung[platz] !== s) p.zieheAn(platz, s); wahl = null; hilfe = false; p.froh = 3; p.huepf(480); klang.fanfare(); streue('stern', 800, 700, 18, { v: 360 }); streue('herz', 800, 700, 10, { v: 260 }); sage('gekauft'); welt.getan('kleid', s, wer);
     },
     zieh(x, y) { if (zugs) { zugs.x = x; zugs.y = y; } },
     los(x, y) {
       if (!zugs) return; const { o, x0, y0 } = zugs; zugs = null; const kurz = Math.hypot(x - x0, y - y0) < 40, p = puppe(); if (!kurz && Math.abs(x - 800) > 260) { feder(o.k).v = 3; klang.huepf(.7); return; }
-      const war = p.kleidung[platz] === o.stueck; if (war && !kurz) return; if (laden) p.probe ||= { ...p.kleidung }; const an = p.zieheAn(platz, o.stueck); klang.stoff(); if (laden) { hilfe = false; if (!an) { wahl = null; } else if (mein(o.stueck)) { p.probe = null; if (p.kleidung[platz] !== o.stueck) p.zieheAn(platz, o.stueck); wahl = null; } else { wahl = o.stueck; lob = 9; sage('kostet_' + PREISE[wahl]); } } if (an && (!laden || !wahl)) welt.getan('kleid', o.stueck, wer); if (an) { klang.glitzer(); p.froh = 1.6; p.huepf(330); const m = p.mass; streue('stern', 800, 1000 - { kopf: 440, schuhe: 40, unten: 150, oben: 230, kleid: 200 }[platz] * m, 9, { v: 240 }); if (lob <= 0) { lob = 7; sage('schick_' + (1 + gesagt++ % 3), true); } }
+      const war = p.kleidung[platz] === o.stueck; if (war && !kurz) return; if (laden) p.probe ||= { ...p.kleidung }; const an = p.zieheAn(platz, o.stueck); klang.stoff(); if (laden) { hilfe = false; if (!an) { wahl = null; } else if (mein(o.stueck)) { p.probe = null; if (p.kleidung[platz] !== o.stueck) p.zieheAn(platz, o.stueck); wahl = null; } else { wahl = o.stueck; lob = 9; sage((SCHULWARE[wahl] ? 'skostet_' : 'kostet_') + PREISE[wahl]); } } if (an && (!laden || !wahl)) welt.getan('kleid', o.stueck, wer); if (an) { klang.glitzer(); p.froh = 1.6; p.huepf(330); const m = p.mass; streue('stern', 800, 1000 - { kopf: 440, schuhe: 40, unten: 150, oben: 230, kleid: 200 }[platz] * m, 9, { v: 240 }); if (lob <= 0) { lob = 7; sage('schick_' + (1 + gesagt++ % 3), true); } }
     },
     hinweis(nr) { const l = orte(), z = nr % 2 ? l.find(o => o.platz && o.platz !== platz) : l.find(o => o.stueck); return { ort: [z.x, z.y], satz: nr % 2 ? 'anziehen_mehr' : laden ? 'laden' : 'anziehen' }; },
   };

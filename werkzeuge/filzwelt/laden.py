@@ -1,6 +1,7 @@
 """Gegenstände für Boutique, Katzenkorb und Eisstand. Gebaut wie in dinge.py am Nullpunkt, aufgestellt in raeume.py."""
 from dinge import *
-EIS=dict(erdbeer='#f0a3b3',vanille='#fbe6ac',schoko='#8a5a3c',minze='#a5d8bd',beere='#a895d6',himmel='#97c8e8')
+EIS=dict(erdbeer='#f0a3b3',vanille='#fbe6ac',schoko='#8a5a3c',minze='#a5d8bd',beere='#a895d6',himmel='#97c8e8',
+    melone='#f08a86',zitrone='#f6e27a',waldmeister='#9ccf7a',lavendel='#d3b8ea',cookie='#e9d2ac',regenbogen='#f6b7c6')   # untere Reihe: gegen Scheine
 BUNT=('#e58a99','#f2c14e','#8fb8d4','#9cc08a','#c9b3e0','#fff3e2')
 # ---------- Boutique
 def kleidchen(c,d=CREME,x=0,z=0):
@@ -37,17 +38,24 @@ def waffelmuster(u,w):return mix(lin('#e6b06a'),lin('#c58742'),np.maximum(np.sin
 def waffel():l_([(.02,0),(.33,1.02)],waffelmuster,(0,0,0),150,90);l_([(.33,.98),(.39,1.0),(.4,1.1),(.33,1.12),(.01,1.05)],waffelmuster,(0,0,0),150,30)
 def eisbecher():l_([(.01,0),(.24,0),(.27,.04),(.39,.62),(.43,.66),(.4,.7),(.01,.6)],lambda u,w:mix(np.tile(lin(CREME),(len(u),1)),lin(ROSA),np.sin(u*9)*4),U=150)
 def kugel(s):
-    c=EIS[s];r=np.random.default_rng(4);s_([ell((0,0,0),(.37,.35,.33))]+[ell((.31*math.cos(a),.29*math.sin(a),-.21+.02*math.sin(a*3)),(.12,.12,.09)) for a in np.arange(9)*2*math.pi/9],c,.06,.02)
-    if s in('minze','erdbeer','vanille'):
-        for i in range(16):d=nrm(r.normal(size=3)*[1,.5,1]+[0,-.9,.25]);b_(d*[.37,.35,.33],.022 if s!='vanille' else .013,{'minze':'#6b4430','erdbeer':'#c8566b','vanille':'#b98a4a'}[s],8)
+    if s=='regenbogen':EIS_C=lambda V:np.array([lin(q) for q in('#f0a3b3','#f6c98a','#f6e27a','#a5d8bd','#97c8e8','#c9b3e0')])[np.clip(((V[:,2]+.33+.12*np.sin(V[:,0]*5))/.66*6).astype(int),0,5)]
+    else:EIS_C=EIS[s]
+    c=EIS_C;r=np.random.default_rng(4);s_([ell((0,0,0),(.37,.35,.33))]+[ell((.31*math.cos(a),.29*math.sin(a),-.21+.02*math.sin(a*3)),(.12,.12,.09)) for a in np.arange(9)*2*math.pi/9],c,.06,.02)
+    if s in('minze','erdbeer','vanille','melone','cookie','zitrone','lavendel'):
+        for i in range(16):d=nrm(r.normal(size=3)*[1,.5,1]+[0,-.9,.25]);b_(d*[.37,.35,.33],.022 if s!='vanille' else .013,{'minze':'#6b4430','erdbeer':'#c8566b','vanille':'#b98a4a','melone':'#5a4148','cookie':'#7a4a30','zitrone':'#fffaf0','lavendel':'#8a6fb0'}[s],8)
 def sosse(c):s_([ell((0,0,.13),(.345,.325,.22))]+[cap((.33*math.cos(a),.31*math.sin(a),.08),(.375*math.cos(a),.355*math.sin(a),z),.065,.05) for a,z in zip(np.arange(11)*2*math.pi/11+.2,(-.1,.02,-.16,-.02,-.12,.03,-.14,-.2,0,-.18,-.04))],c,.05,.02)
 def streusel():
     r=np.random.default_rng(7);on=G.on;G.on=False
     for i in range(46):d=nrm(np.abs(r.normal(size=3))*[1,.6,.8]*[r.choice([-1,1]),-1,1]+[0,-.5,.45]);p=d*[.385,.365,.35];t=np.cross(d,r.normal(size=3));t=nrm(t)*.045;tube([p-t,p,p+t],.016,BUNT[i%5],F(),8)
     G.on=on
+def gummi():
+    r=np.random.default_rng(9)
+    for i in range(15):d=nrm(np.abs(r.normal(size=3))*[1,.6,.8]*[(-1)**i,-1,1]+[0,-.5,.45]);p=d*[.385,.37,.355];(herz(p[0],p[1],p[2],.06,BUNT[i%5],.5) if i%2 else b_(p,.05,BUNT[(i+2)%5],12))
+def gummidose():
+    l_([(.01,0),(.24,0),(.27,.06),(.27,.44),(.01,.44)],BLAU);l_([(.28,.42),(.29,.48),(.25,.58),(.01,.61)],HONIG);[herz(.27*math.sin(a),-.275*math.cos(a),z,.07,BUNT[i%5],.3) for i,(a,z) in enumerate(((-.7,.14),(-.1,.28),(.55,.13),(-.65,.36),(.6,.36),(-.05,.1)))]
 def kirsche():b_((0,0,.1),.13,ROT,18);r_(spl([(0,0,.2),(.03,0,.34),(.12,0,.44)],8),.014,'#7fa863')
 def eiswanne(s):
-    l_([(.01,0),(.4,0),(.48,.3),(.52,.33),(.47,.35),(.42,.27),(.01,.22)],'#dfe7ea',U=100);c=EIS[s];s_([ell((0,0,.3),(.43,.42,.15)),ell((-.12,-.05,.42),(.25,.24,.13)),ell((.16,.05,.4),(.2,.22,.1))],c,.07,.02)
+    l_([(.01,0),(.4,0),(.48,.3),(.52,.33),(.47,.35),(.42,.27),(.01,.22)],'#dfe7ea',U=100);c=EIS[s] if s!='regenbogen' else (lambda V:np.array([lin(q) for q in('#f0a3b3','#f6c98a','#f6e27a','#a5d8bd','#97c8e8','#c9b3e0')])[np.clip(((V[:,0]+.45)/.9*6).astype(int),0,5)]);s_([ell((0,0,.3),(.43,.42,.15)),ell((-.12,-.05,.42),(.25,.24,.13)),ell((.16,.05,.4),(.2,.22,.1))],c,.07,.02)
 def flasche(c):l_([(.01,0),(.2,0),(.23,.05),(.23,.5),(.17,.6),(.01,.6)],c);l_([(.18,.58),(.19,.66),(.1,.7),(.035,.96),(.01,.97)],CREME);herz(0,-.24,.3,.1,CREME,.1)
 def streudose():
     l_([(.01,0),(.24,0),(.26,.05),(.26,.46),(.01,.46)],CREME);l_([(.27,.44),(.28,.5),(.24,.6),(.01,.63)],ROT);r=np.random.default_rng(2)
