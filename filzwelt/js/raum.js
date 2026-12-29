@@ -15,6 +15,7 @@ import { baueMoebel, ablagen, setzeHin } from './einrichten.js';
 import { MOEBEL } from '../daten/moebel.js';
 import { macheEinhorn } from './einhorn.js';
 import { macheOstern } from './ostern.js';
+import { macheJahreszeit, istJahr } from './jahreszeit.js';
 
 export const BODEN = { x: [XL, XR], y: [860, 1005] };
 /** zusatz(welt, raum): eigene Teile eines Zimmers, siehe kinderzimmer.js */
@@ -126,7 +127,7 @@ export function baueRaum(name, welt, zusatz = null) {
     tipp(x, y) {
       if (leben.tipp(x, y)) return 'falter'; { const b = spielzeug.blase(x, y); if (b) { spielzeug.platze?.(b); return 'blase'; } }
       { const z = zus?.tippVorn(x, y); if (z) return z; }
-      { const z = ostern?.tipp(x, y); if (z) return z; }
+      { const z = ostern?.tipp(x, y) || ostern?.tippKanne?.(x, y); if (z) return z; }
       for (const p of alle()) if (p.an) { const [a, b] = p.kopf; if (Math.abs(x - a) < 105 * p.mass && Math.abs(y - b) < 105 * p.mass) { p.froh = 2; p.huepf(260); klang.kichern(); streue('herz', a, b - 60, 6); return p.wer; } }
       { const o = oben(x, y); if (drache && Math.abs(x - drache.x) < 90 && y > drache.y - 220 && y < drache.y) { drache.f.v = 4; drache.t = Math.min(drache.t, 2); klang.kichern(); streue('herz', drache.x, drache.y - 160, 6); return 'drache'; } if (o && (o.neu && !(o.moebel && !o.zug) || o.d.art === 'tor')) { if (o.frei) { if (sachen.antippen(o)) return o.n; o.f.v = 2; o.vh = 430; klang.huepf(.7); streue('herz', ...o.ort, 4); return o.n; } if (tipp(o, x, y)) return o.n; } }
       for (const k of [...katzen].sort((a, b) => (b.tiefe ?? b.y) - (a.tiefe ?? a.y))) if (k.trifft(x, y)) { if (k.fest) { k.streicheln(); klang.miau(); welt.katzeKaufen(k); return 'kaufkatze'; } k.tipp(); return 'katze'; }
@@ -138,7 +139,7 @@ export function baueRaum(name, welt, zusatz = null) {
     },
     /** Ziehen beginnen, falls dort etwas Bewegliches liegt. */
     greif(x, y) {
-      if (spielzeug.blase(x, y) || zus?.meins(x, y)) return null;
+      if (spielzeug.blase(x, y) || zus?.meins(x, y)) return null; { const g = ostern?.greif?.(x, y); if (g) return g; }
       for (const p of alle()) if (p.hand) { const m = p.mass; if (Math.hypot(x - (p.x + 150 * m), y - (p.y - 215 * m)) < 85 * m) return sachen.greif(p.hand, x, y); }
       for (const p of alle()) if (p.an) { const [a, b] = p.kopf; if (Math.abs(x - a) < 105 * p.mass && Math.abs(y - b) < 105 * p.mass) return stellen.greif(p, x, y); }
       const o = oben(x, y), vor = [...alle(), ...katzen].filter(p => p.trifft(x, y) && (!o || (p.tiefe ?? p.y) > sachen.tiefe(o))).sort((a, b) => (b.tiefe ?? b.y) - (a.tiefe ?? a.y))[0]; if (vor) return vor instanceof Heimkatze ? greifKatze(vor, raum, welt, x, y) : vor.fest ? null : stellen.greif(vor, x, y); { const e = einhorn.greif(x, y); if (e && !(o?.neu && o.neu.tiefe > 860)) return e; } if (o?.d.braucht && !stand.orte[name]) return null; return o ? sachen.greif(o, x, y) : null;
@@ -146,11 +147,11 @@ export function baueRaum(name, welt, zusatz = null) {
     hinweis(nr) { { const h = einhorn.hinweis(nr) || (nr % 2 === 0 && ostern?.hinweis(nr >> 1)); if (h) return h; } if (mein) { const o = dinge.filter(o => o.moebel && MOEBEL[o.moebel.n].stelle && !o.halter); if (nr % 2 && o.length) return { ort: o[nr % o.length].ort, satz: 'h_eigenes_setzen' }; return { ort: [1496, 346], satz: 'h_eigenes_knopf', knopf: 1 }; } const l = Object.entries(R.hinweise), neu = l.filter(([k]) => !stand.gesehen[name + '_' + k]), [k, ziel] = (neu.length ? neu : l)[nr % (neu.length || l.length)]; if (zus && nr % 2 === 0) return zus.hinweis(nr >> 1); stand.gesehen[name + '_' + k] = 1; return { ort: nach[ziel].ort, satz: `h_${name}_${k}` }; },
   };
   function oben(x, y) {                                                          // vorderstes zuerst, kleine Dinge vor großen
-    let best = null, wert = 9e9; for (let i = dinge.length - 1; i >= 0; i--) { const o = dinge[i]; if (o.halter || (o.d.art === 'still' && !o.d.klang)) continue; if (o.d.unter && nach[o.d.unter].h <= 0) continue; if (!o.trifft(x, y)) continue; const k = o.l, q = sachen.k(o) ** 2, [lx, ly] = lok(o, x, y), w = k.w * k.h * q * (o.neu ? .5 : o.d.album ? .1 : 1) * (1 + (lx < k.x || lx > k.x + k.w || ly < k.y || ly > k.y + k.h ? 3 : 0)); if (w < wert) { wert = w; best = o; } }
+    let best = null, wert = 9e9; for (let i = dinge.length - 1; i >= 0; i--) { const o = dinge[i]; if (o.halter || (o.d.art === 'still' && !o.d.klang)) continue; if (o.d.unter && nach[o.d.unter].h <= 0) continue; if (!o.trifft(x, y)) continue; const k = o.l, q = sachen.k(o) ** 2, [lx, ly] = lok(o, x, y), w = k.w * k.h * q * (o.neu ? .5 : o.d.album || o.d.art === 'rad' ? .1 : 1) * (1 + (lx < k.x || lx > k.x + k.w || ly < k.y || ly > k.y + k.h ? 3 : 0)); if (w < wert) { wert = w; best = o; } }
     return best;
   }
   function maleDrache() { const l = lage('eigenes_d_drache'), e = Math.min(1, drache.t / .4, (5 - drache.t) / .4), s = 190 / l.h; ctx.save(); ctx.translate(drache.x, drache.y + (1 - e) * 150 - Math.abs(Math.sin(drache.t * 5)) * 9); ctx.rotate(Math.sin(drache.t * 4) * .06); ctx.scale(s * (1 + drache.f.w * .3), s * (1 - drache.f.w * .3) * e); ctx.translate(-l.x - l.w / 2, -l.y - l.h); male('eigenes_d_drache'); ctx.restore(); }
-  const einhorn = macheEinhorn(raum, welt), ostern = name === 'fruehling' ? macheOstern(raum, welt) : null, spielzeug = macheSpielzeug(raum, welt); dinge.forEach(ausstatten); if (zusatz) { zus = zusatz(welt, raum); if (R.start && stand.helena) raum.start = stand.helena; } sachen = macheSachen(raum, welt); stellen = macheStellen(raum, welt); raum.belege?.(); const leben = macheLeben(raum, welt, stellen); welt.helena.hand && ausstatten(welt.helena.hand);
+  const einhorn = macheEinhorn(raum, welt), ostern = name === 'fruehling' ? macheOstern(raum, welt) : istJahr(name) ? macheJahreszeit(raum, welt) : null, spielzeug = macheSpielzeug(raum, welt); dinge.forEach(ausstatten); if (zusatz) { zus = zusatz(welt, raum); if (R.start && stand.helena) raum.start = stand.helena; } sachen = macheSachen(raum, welt); stellen = macheStellen(raum, welt); raum.belege?.(); const leben = macheLeben(raum, welt, stellen); welt.helena.hand && ausstatten(welt.helena.hand);
   function gruss(gast) { if (sachen.benutze(gast)) return gast.wer; gast.winke(); gast.huepf(); klang.kichern(); streue('herz', gast.x, gast.kopf[1] - 100, 6, { v: 200, hoch: 110, g: 120, dauer: 1.5 }); sage(gast.wer + '_winkt', true); return gast.wer; }
   function maleSchwarm(s) {
     const p = s.t / s.dauer; let dy = 0, dx = 0, k = 1;

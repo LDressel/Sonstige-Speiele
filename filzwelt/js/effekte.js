@@ -3,7 +3,7 @@ import { ctx, male, lage, klang, sage, stand, speichere, sicht, B } from './kern
 export const zufall = (a, b) => a + Math.random() * (b - a), klemme = (x, a, b) => Math.max(a, Math.min(b, x));
 export const glatt = t => t * t * (3 - 2 * t);
 const teilchen = [];
-const NAME = { herz: 'zimmer_p_herz', stern: 'zimmer_p_stern', punkt: 'zimmer_p_punkt' }, bild = art => NAME[art] || 'zauber_d_p_' + art;
+const NAME = { herz: 'zimmer_p_herz', stern: 'zimmer_p_stern', punkt: 'zimmer_p_punkt' }, bild = art => NAME[art] || (art.includes('_d_') ? art : 'zauber_d_p_' + art);
 export function streue(art, x, y, n = 6, { v = 170, hoch = 120, g = 260, gross = .8, dauer = 1.1 } = {}) {
   for (let i = 0; i < n; i++) { const a = zufall(0, 6.28), k = zufall(.4, 1) * v; teilchen.push({ art, x, y, vx: Math.cos(a) * k, vy: Math.sin(a) * k - hoch, g, w: zufall(-.6, .6), vw: zufall(-3, 3), s: zufall(.6, 1) * gross, t: 0, d: dauer * zufall(.8, 1.2) }); }
 }

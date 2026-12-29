@@ -117,6 +117,27 @@ export const RAEUME = {
       stand: { art: 'wackel', klang: 'ring', gib: ['schokolade'], sagt: 'osterstand' }, osterbaum: { art: 'wackel', klang: 'kristall', p: 'stern' }, orgel: { art: 'wackel', klang: 'tanz', tanz: 3.4, strom: ['note', .5, .1, 3.2] }, korb: { art: 'wackel', klang: 'papier', p: 'punkt', geheim: ['hase', .5, .55, 3, 'kichern'], schnitt: .55 }, huhn: { art: 'huepf', klang: 'gackern', p: 'punkt', huhn: 1 },
       ballons: { art: 'huepf', klang: 'ballon', p: 'herz' }, tulpen: { art: 'wackel', klang: 'blume', p: 'herz' }, karre: { art: 'wackel', klang: 'quietsch', p: 'punkt' }, blumen: { art: 'wackel', klang: 'blume', p: 'punkt' }, blumen2: { art: 'wackel', klang: 'blume', p: 'herz' }, kueken: { art: 'huepf', klang: 'piep', p: 'herz' }, kueken2: { art: 'huepf', klang: 'piep', p: 'herz' },
     } },
+  sommer: {
+    start: [800, 975], hinweise: { muehle: 'fluegel', stand: 'stand', huegel: 'huegel' },
+    dinge: {
+      sonne: { art: 'dreh', klang: 'glitzer', p: 'stern' }, wolke: { art: 'huepf', klang: 'wasser', strom: ['tropfen', .5, .9, 2] }, wolke2: { art: 'huepf', klang: 'wasser', strom: ['tropfen', .5, .9, 2] }, baum: { art: 'wackel', klang: 'fluester', p: 'punkt' }, zaun: { art: 'wackel', klang: 'klimper', p: 'punkt' }, reihe: { art: 'wackel', klang: 'blume', p: 'stern' }, reihe2: { art: 'wackel', klang: 'blume', p: 'stern' }, reihe3: { art: 'wackel', klang: 'blume', p: 'stern' },
+      scheuche: { art: 'wackel', klang: 'kichern', p: 'herz', huhn: 1 }, stand: { art: 'wackel', klang: 'ring', gib: ['orange', 'erdbeere', 'banane'], sagt: 'obststand' }, bienen: { art: 'wackel', klang: 'fluester', p: 'stern', wirf: ['biene3', .5, .5, 120] }, schirm: { art: 'wackel', klang: 'wusch', p: 'stern' }, muehle: { art: 'wackel', klang: 'klopf', p: 'punkt' }, fluegel: { art: 'rad', klang: 'wusch' },
+      teich: { art: 'wackel', klang: 'platsch', strom: ['tropfen', .5, .3, 1.4] }, frosch: { art: 'huepf', hoch: 1, klang: 'quak', p: 'herz' }, huegel: { art: 'wackel', klang: 'plumps', p: 'punkt', geheim: ['maulwurf', .5, .5, 3, 'kichern'], schnitt: .5 }, heu: { art: 'wackel', klang: 'stoff', p: 'punkt' }, biene: { art: 'flug', immer: 1, klang: 'vogel', p: 'stern' }, biene2: { art: 'flug', immer: 1, klang: 'vogel', p: 'stern' }, blumen: { art: 'wackel', klang: 'blume', p: 'herz' },
+    } },
+  herbst: {
+    start: [800, 975], hinweise: { drachen: 'drachen', laterne: 'laterne', stamm: 'stamm' },
+    dinge: {
+      sonne: { art: 'dreh', klang: 'glitzer', p: 'stern' }, wolke: { art: 'huepf', klang: 'wasser', strom: ['tropfen', .5, .9, 2] }, wolke2: { art: 'huepf', klang: 'wasser', strom: ['tropfen', .5, .9, 2] }, baum: { art: 'wackel', klang: 'stoff', p: 'herbst_d_blatt_orange' }, baum2: { art: 'wackel', klang: 'stoff', p: 'herbst_d_blatt_rot' }, baum3: { art: 'wackel', klang: 'stoff', p: 'herbst_d_blatt_gelb' }, zaun: { art: 'wackel', klang: 'klimper', p: 'punkt' }, zaun2: { art: 'wackel', klang: 'klimper', p: 'stern' },
+      drachen: { art: 'huepf', hoch: 1, klang: 'wusch', p: 'stern' }, vogelhaus: { art: 'wackel', klang: 'klopf', p: 'punkt' }, vogel: { art: 'huepf', klang: 'vogel', p: 'herz' }, holz: { art: 'wackel', klang: 'klopf', p: 'punkt' }, karre: { art: 'wackel', klang: 'quietsch', p: 'punkt' }, stamm: { art: 'wackel', klang: 'klopf', p: 'punkt', geheim: ['fuchs', .5, .1, 3, 'kichern'] },
+      stumpf: { art: 'still' }, hoernchen: { art: 'huepf', klang: 'quietsch', p: 'herz', huhn: 1 }, korb: { art: 'wackel', klang: 'papier', gib: ['apfel', 'birne'], sagt: 'apfelkorb' }, laterne: { art: 'schalter', klang: ['klick', 'glitzer'], p: 'stern' }, kuerbisse: { art: 'huepf', klang: 'plumps', p: 'punkt' }, kastanien: { art: 'wackel', klang: 'klopf', gib: ['nuss'], sagt: 'kastanien' }, pilz: { art: 'huepf', klang: 'huepf', p: 'punkt' }, pilz2: { art: 'huepf', klang: 'huepf', p: 'punkt' },
+    } },
+  winter: {
+    start: [800, 975], hinweise: { baum: 'baum', karussell: 'karussell', iglu: 'iglu' },
+    dinge: {
+      mond: { art: 'wackel', klang: 'glitzer', p: 'stern' }, wolke: { art: 'huepf', klang: 'glitzer', p: 'winter_d_flocke' }, wolke2: { art: 'huepf', klang: 'glitzer', p: 'winter_d_flocke' }, tanne: { art: 'wackel', klang: 'stoff', p: 'winter_d_flocke' }, tanne2: { art: 'wackel', klang: 'stoff', p: 'winter_d_flocke' }, tanne3: { art: 'wackel', klang: 'stoff', p: 'winter_d_flocke' },
+      baum: { art: 'schalter', klang: ['klick', 'glitzer'], p: 'stern', sagt: 'weihnachtsbaum' }, haus: { art: 'wackel', klang: 'feuer', p: 'herz', strom: ['dampf', .72, .06, 2.6] }, stand: { art: 'wackel', klang: 'ring', gib: ['keks', 'apfel', 'schokolade'], sagt: 'winterstand' }, glocken: { art: 'wackel', klang: 'ring', p: 'note' }, karussell: { art: 'karussell', sagt: 'karussell' }, schneemann: { art: 'wackel', klang: 'kichern', p: 'herz', huhn: 1 },
+      schlitten: { art: 'wackel', klang: 'papier', p: 'stern' }, iglu: { art: 'wackel', klang: 'klopf', p: 'winter_d_flocke', geheim: ['pinguin', .45, .1, 3, 'quietsch'] }, laterne: { art: 'schalter', klang: ['klick', 'klick'], p: 'stern' }, stangen: { art: 'wackel', klang: 'klimper', p: 'herz' }, voegelchen: { art: 'huepf', klang: 'vogel', p: 'herz' },
+    } },
   eisstand: {
     start: [560, 965], hinweise: { wagen: 'wagen', ballon: 'ballons', brunnen: 'brunnen' },
     dinge: {

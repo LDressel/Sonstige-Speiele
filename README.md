@@ -175,6 +175,7 @@ Es wird in Abschnitten gebaut und wächst noch.
 - **Die Welt lebt:** Besuch kommt vorbei, alle tanzen mit, Katzen jagen Bällen nach, wer aus der Wanne kommt, tropft.
 - **Ostermarkt** (Sonnenblume unten, kostenlos): versteckte Eier antippen. Darin sind Münzen und Schlüssel, spätestens in jedem dritten Ei ist ein passender Schlüssel. Sind alle gefunden, versteckt das Huhn neue.
 - **Zwölf Einhörner befreien:** In jedem Zimmer und an vier Orten draußen und in den Läden steht oder hängt ein Käfig unter einem Tuch. Tuch wegziehen, passenden Schlüssel (Herz, Stern, Blume, Schneeflocke) ins Schloss ziehen und drehen.
+- **Jahreszeitenrad** (Sonnenblume unten): Rad drehen, in die Mitte tippen. Der Ostermarkt ist frei, Sommer, Herbst und Winter kosten je 15 Münzen. Blumen gießen, Laub wegwischen, Eis knacken: Spätestens jeder dritte Fund enthält einen Schlüssel.
 - **Einhornwiese** (Einhorn unten): füttern, reiten, über die Hürde springen. Mit dem Stall (20 Münzen) auch bürsten und schmücken. Sind alle zwölf frei, gibt es ein Regenbogenfest.
 - **Sammelalbum:** Einhorn-Knopf auf der Wiese noch einmal antippen. Fehlende Einhörner sind Schatten, Antippen zeigt das Versteck.
 - **Filzschule** (Schulhaus unten): Reimtheater, Silbenbahn, Tafel mit Anlauten, Rechenperlen, Herzbaum mit den verliebten Zahlen und Lese-Ecke am Bücherregal (Wörter in Großbuchstaben mit Bildern verbinden, Buchstaben ordnen). 32 Lernspiele mit 172 Wörtern, in drei Schwierigkeiten, die sich von selbst anpassen. Lesen muss man nur in der Lese-Ecke, die Eule wiederholt jede Aufgabe.

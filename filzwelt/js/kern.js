@@ -19,14 +19,16 @@ export const zuBuehne = e => [(e.clientX - sicht.ox) / sicht.s, (e.clientY - sic
 /* ---------- Bilder ---------- */
 const BILD = {}; export let PUNKTE = {};
 let TAFEL = null;
+/** JSON laden und bei schlechtem Netz bis zu fünfmal wiederholen. */
+async function ladeJson(u) { for (let v = 0; ; v++) try { const r = await fetch(u); if (!r.ok) throw Error(u); return await r.json(); } catch (e) { if (v > 3) throw e; await new Promise(f => setTimeout(f, 500 * (v + 1))); } }
 export async function ladeBilder(atlanten) {
-  if (!TAFEL) { const j = await (await fetch('bilder/bilder.json')).json(); TAFEL = j.bilder; PUNKTE = j.punkte; }
+  if (!TAFEL) { const j = await ladeJson('bilder/bilder.json'); TAFEL = j.bilder; PUNKTE = j.punkte; }
   await Promise.all(atlanten.map(async a => {
     if (BILD[a]) return;
     const url = `bilder/${a}.webp`;
-    for (let v = 0; ; v++) {                                                         // Funkloch: noch zweimal versuchen
+    for (let v = 0; ; v++) {                                                         // Funkloch: noch viermal versuchen
       try { const r = await fetch(url); if (!r.ok) throw Error(url); BILD[a] = await createImageBitmap(await r.blob()); return; }
-      catch (e) { try { const im = new Image(); await new Promise((ja, nein) => { im.onload = ja; im.onerror = () => nein(Error(url)); im.src = url; }); BILD[a] = im; return; } catch (e2) { if (v > 1) throw e2; await new Promise(f => setTimeout(f, 500 * (v + 1))); } }
+      catch (e) { try { const im = new Image(); await new Promise((ja, nein) => { im.onload = ja; im.onerror = () => nein(Error(url)); im.src = url; }); BILD[a] = im; return; } catch (e2) { if (v > 3) throw e2; await new Promise(f => setTimeout(f, 500 * (v + 1))); } }
     }
   }));
 }
@@ -55,7 +57,7 @@ export const sprachlog = [];                            // für Tests: was wurde
 export function tonAn() { if (AC.state !== 'running') AC.resume().catch(() => {}); }
 document.addEventListener('visibilitychange', () => { document.hidden ? AC.suspend() : AC.resume().catch(() => {}); });
 const hole = id => PUFFER[id] ||= fetch(`ton/${id}.mp3`).then(r => { if (!r.ok) throw Error(id); return r.arrayBuffer(); }).then(b => new Promise((ja, nein) => AC.decodeAudioData(b, ja, nein))).catch(e => { delete PUFFER[id]; throw e; });
-export const ladeStimmen = async () => { const l = await (await fetch('ton/liste.json')).json(); await Promise.all(l.filter(id => !/^(wort|laut)_/.test(id)).map(id => hole(id).catch(() => {}))); };   // Wörter der Filzschule kommen erst, wenn sie gebraucht werden
+export const ladeStimmen = async () => { const l = (await ladeJson('ton/liste.json')).filter(id => !/^(wort|laut)_/.test(id)); await Promise.all(Array.from({ length: 12 }, async () => { while (l.length) await hole(l.shift()).catch(() => {}); })); };   // Wörter der Filzschule kommen erst, wenn sie gebraucht werden
 export const ladeStimme = ids => Promise.all(ids.map(id => hole(id).catch(() => {})));
 export const spricht = () => !!stimme;
 /** Spricht einen oder mehrere Sätze. leise=true: nur, wenn gerade niemand spricht. */

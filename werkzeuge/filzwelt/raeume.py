@@ -52,7 +52,7 @@ def balken():
     for s in(-1,1):x_((s*8.0,YW-.3,4.75),(4.6,.4,.3),HOLZ,.05,(0,s*.62,0));x_((s*9.25,YW-.12,5.0),(4.5,.1,2.2),'#a8596a',.05,(0,s*.62,0))
     x_((0,YW-.2,1.02),(21,.3,.16),HOLZ,.04)
 # Was hüpft, fliegt oder weggezogen wird, wirft keinen eingebrannten Schatten (den malt das Spiel). Hängendes wirft ihn etwas kleiner.
-LOS={'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'einhornwiese':('frosch',),'fruehling':('kueken','kueken2','ballons'),'schule':('ranzen','tuete','ball'),'eis':(),'back':(),'sachen':()}
+LOS={'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'einhornwiese':('frosch',),'fruehling':('kueken','kueken2','ballons'),'sommer':('wolke','wolke2','sonne','frosch','biene','biene2','fluegel'),'herbst':('wolke','wolke2','sonne','vogel','hoernchen'),'winter':('wolke','wolke2','mond','voegelchen'),'schule':('ranzen','tuete','ball'),'eis':(),'back':(),'sachen':()}
 HAENGT=('pinata','rundspiegel','spiegel2','lampe2','bild','bild2','spiegel','handtuch','glocke','schulglocke')
 L=lambda f,*a,**k:(lambda:f(*a,**k))
 def raum(name):
@@ -148,6 +148,8 @@ def raum(name):
             d('album',L(WT.album),2.75,2.7,0,1.0);d('trog',L(WT.trog),4.5,2.9,0,.95);d('schmuckstand',L(WT.schmuckstand),-2.75,2.6,0,.95);d('buersten',L(WT.buersten),-4.35,2.3,0,.9);d('heu',L(WT.heu),6.2,2.9,0,1.0);d('beet',L(WT.beet),7.5,1.7,0,.95);d('teich',L(WT.teich),-6.9,1.9,0,1.05);d('frosch',L(WT.frosch),-5.65,1.3,0,.95);d('seepferd',L(WT.seepferd),0,0,0);d('huerde',L(WT.huerde),5.4,1.0,0,.95)
             d('blumen',L(H_.blumen,((-.25,.5,ROSA),(.0,.7,LILA),(.25,.45,HONIG))),-3.3,1.0,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,CREME),(.0,.65,ROT),(.25,.42,BLAU))),3.6,1.2,0,.9);d('pilz',L(H_.pilz,LILA),-7.9,3.3,0,1.1)
             vor=[(H_.pilz,(ROT,),-3.15,-3.4,-.2,1.7),(H_.blumen,(((-.25,.5,ROSA),(.0,.7,CREME),(.25,.45,LILA)),),3.2,-3.4,-.3,1.8)]
+    if name in('sommer','herbst','winter'):
+        import haus as H_,jahr_teile as JT;vor=JT.baue(name,d,H_)
     if name=='eis':
         teil('wand');teil('boden');d('theke',L(theke),0,0,.0001);d('markise',L(markise,12,1.2,26),0,-2.2,4.45,1)
         for s in EIS:d('kugel_'+s,L(kugel,s),0,0,0);d('wanne_'+s,L(eiswanne,s),0,0,0)

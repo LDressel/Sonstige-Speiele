@@ -9,6 +9,8 @@ import { baueAnziehen, kreis } from './ankleide.js';
 import { baueKauf } from './kaufen.js';
 import { baueKaefig } from './kaefig.js';
 import { baueAlbum } from './album.js';
+import { baueJahr } from './jahr.js';
+import { istJahr } from './jahreszeit.js';
 import { kaefigIn, schluesselZahl } from './einhorn.js';
 import { baueLernen } from './lernen.js';
 import { baueSchatz } from './schatz.js';
@@ -39,12 +41,12 @@ const welt = {
   gibSchmuck(n) { const o = szene.dinge?.find(o => o.n === 'schmuckstand'); if (!o) return; const x = klemme(o.ort[0] + 190, XL, XR), d = szene.sachen.neuesDing(n, x, o.ort[1]); szene.sachen.lege(d, x, 975); d.h = 190; d.vh = 430; klang.glitzer(); sage('schmuckstand'); },
   katzeKaufen(k) { kauf.zeige({ preis: preisVon(k.wer), schein: fuerSchein(k.wer), satz: ['n_' + k.wer], bild(z) { const l = lage('ganz_' + k.wer), s = 330 / l.h; ctx.rotate(Math.sin(z * 1.6) * .025); ctx.translate(0, 35); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h); male('ganz_' + k.wer); }, kauf() { stand.katzen.push(k.wer); welt.katzenOrt[k.wer] = 'katzenzimmer'; speichere(); const l = szene.katzen, i = l.indexOf(k); if (i >= 0) l.splice(i, 1); sage(['n_' + k.wer, 'katze_zuhause']); } }); },
   get album() { return album; }, get kaefig() { return kaefig; }, schluesselNeu: () => { $('#schluessel b').textContent = schluesselZahl(); wackle($('#schluessel')); },
-  tor(n) { if (stand.orte[n] && !ORTE[n].spiel) { szene.einhorn?.parade(); return; } if (stand.orte[n]) { oeffne(ORTE[n].spiel); return; } kauf.zeige({ preis: ORTE[n].preis, satz: ['n_' + n], bild() { maleMittig(ORTE[n].bild, 0, -150, 420); }, kauf() { stand.orte[n] = 1; speichere(); schloesser(); sage(n + '_auf'); } }); },
+  tor(n) { if (stand.orte[n] && !ORTE[n].spiel) { szene.einhorn?.parade(); return; } if (stand.orte[n]) { oeffne(ORTE[n].spiel); return; } kauf.zeige({ preis: ORTE[n].preis, satz: ['n_' + n], bild() { maleMittig(ORTE[n].bild, 0, -150, 420); }, kauf() { stand.orte[n] = 1; speichere(); schloesser(); sage(n + '_auf'); if (istJahr(n)) setTimeout(() => oeffne(n), 2300); } }); },
   tippHelena() { helena.winke(); helena.huepf(); klang.kichern(); streue('herz', helena.x, helena.kopf[1] - 110 * helena.mass, 6, { v: 230, hoch: 110, g: 120, dauer: 1.5 }); sage('helena_winkt', true); return 'helena'; },
 };
 const baue = n => n === 'haus' ? baueHaus(welt) : n === 'zauber' ? baueZauber(welt) : n === 'eis' ? baueEis(welt) : n === 'backen' ? baueBacken(welt) : n === 'kinderzimmer' ? baueRaum(n, welt, baueKinderzimmer) : baueRaum(n, welt);
 const istZimmer = n => !EIGEN.includes(n);
-let lernen, schatz, laden, kauf, wuensche, einrichten, kaefig, album; const lagen = () => [einrichten, anziehen, laden, lernen, schatz, kauf, kaefig, album, wuensche.freude], obere = () => lagen().reverse().find(l => l.an);
+let lernen, schatz, laden, kauf, wuensche, einrichten, kaefig, album, jahr; const lagen = () => [einrichten, anziehen, laden, lernen, schatz, jahr, kauf, kaefig, album, wuensche.freude], obere = () => lagen().reverse().find(l => l.an);
 const warte = s => new Promise(f => setTimeout(f, s * 1000));
 
 /** Szene wechseln. Aus dem Haus wird ins Zimmer hineingezoomt, zurück wieder heraus. */
@@ -54,7 +56,7 @@ async function oeffne(n) {
   if (n === 'anziehen') { if (!anziehen.an) { anziehen.zeige(); knoepfe(false); } return; }
   if (wechsel) return; wechsel = true; ruhe = 0; const von = szene?.name; merkeHerkunft();
   try {
-    if (anziehen.an) anziehen.schliesse(); if (laden.an) laden.schliesse(); einrichten.schliesse(); lernen.schliesse(); schatz.schliesse(); kauf.schliesse(); kaefig.schliesse(); album.schliesse(); wuensche.freude.schliesse(); if (n === 'haus') verteile(welt.katzenOrt);
+    if (anziehen.an) anziehen.schliesse(); if (laden.an) laden.schliesse(); einrichten.schliesse(); lernen.schliesse(); schatz.schliesse(); kauf.schliesse(); kaefig.schliesse(); album.schliesse(); jahr.schliesse(); wuensche.freude.schliesse(); if (n === 'haus') verteile(welt.katzenOrt);
     const da = ladeBilder(atlanten(n)); let gezoomt = null;
     if (von === 'haus' && IMHAUS.includes(n)) gezoomt = new Promise(f => szene.fahre(n, true, f));
     else if (von) blendeZiel = 1;
@@ -121,7 +123,7 @@ let zuletzt = 0;
 function lauf(t) {
   requestAnimationFrame(lauf);                                                       // zuerst: ein einzelner Fehler hält das Spiel nicht an
   const dt = Math.min(.034, (t - zuletzt) / 1000 || 0); zuletzt = t; zeit += dt; blende += klemme(blendeZiel - blende, -dt * 4, dt * 5);
-  helena.tick(dt); szene.tick(dt); anziehen.tick(dt); laden.tick(dt); einrichten.tick(dt); lernen.tick(dt); schatz.tick(dt); kauf.tick(dt); kaefig.tick(dt); album.tick(dt); wuensche.tick(dt, gestartet && !wechsel && !obere()); hinweis(dt); zeichne(dt);
+  helena.tick(dt); szene.tick(dt); anziehen.tick(dt); laden.tick(dt); einrichten.tick(dt); lernen.tick(dt); schatz.tick(dt); kauf.tick(dt); kaefig.tick(dt); album.tick(dt); jahr.tick(dt); wuensche.tick(dt, gestartet && !wechsel && !obere()); hinweis(dt); zeichne(dt);
 }
 
 /* ---------- Hinweise, wenn 8 Sekunden nichts passiert ---------- */
@@ -167,7 +169,7 @@ const wackle = k => { k.classList.remove('wackel'); void k.offsetWidth; k.classL
 function knoepfe(imHaus) { knopf[0]?.classList.toggle('an', imHaus); }
 for (const [i, b] of ['house', 'dress', 'cat', 'cone', 'unicorn', 'sunflower', 'schule'].entries()) {
   const k = document.createElement('button'); k.className = 'knopf'; k.innerHTML = `<img src="bilder/knopf_${b}.webp" alt="">`; knopf.push(k);
-  k.addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel) return; ruhe = 0; wackle(k); klang.knopf(); if (i) { const z = ['', 'boutique', 'katzenkorb', 'eisstand', 'einhornwiese', 'fruehling', 'schule'][i]; if (szene.name !== z) oeffne(z); else if (i === 4) { if (!album.an) album.zeige(); } else sage('raum_' + z); } else if (szene.name !== 'haus') oeffne('haus'); else sage('haus_kurz'); }); $('#leiste').append(k);
+  k.addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel) return; ruhe = 0; wackle(k); klang.knopf(); if (i) { const z = ['', 'boutique', 'katzenkorb', 'eisstand', 'einhornwiese', 'fruehling', 'schule'][i]; if (i === 5) { if (jahr.an) { jahr.schliesse(); return; } if (anziehen.an) anziehen.schliesse(); if (laden.an) laden.schliesse(); einrichten.schliesse(); kauf.schliesse(); kaefig.schliesse(); album.schliesse(); jahr.zeige(); } else if (szene.name !== z) oeffne(z); else if (i === 4) { if (!album.an) album.zeige(); } else sage('raum_' + z); } else if (szene.name !== 'haus') oeffne('haus'); else sage('haus_kurz'); }); $('#leiste').append(k);
 }
 const schloesser = () => { for (const [n, i] of [['eisstand', 3], ['einhornwiese', 4]]) { let s = knopf[i].querySelector('i'); if (!stand.orte[n] && !s) { s = document.createElement('i'); s.innerHTML = `<img src="bilder/knopf_coin.webp" alt="">${ORTE[n].preis}`; knopf[i].append(s); knopf[i].classList.add('zu'); } if (stand.orte[n] && s) { s.remove(); knopf[i].classList.remove('zu'); } } }; schloesser();
 $('#einrichten').addEventListener('pointerdown', () => { tonAn(); if (!gestartet || wechsel || obere() || szene.name !== 'eigenes') return; ruhe = 0; stand.gesehen.einrichten = 1; wackle($('#einrichten')); einrichten.zeige(); });
@@ -192,9 +194,9 @@ los.addEventListener('click', () => {
   await Promise.all([ladeBilder(['helena', 'kleidung', 'kleidung2', 'zimmer_klein', ...ATLAS[ort]]), new Promise(f => { muenzbild = new Image(); muenzbild.onload = muenzbild.onerror = f; muenzbild.src = 'bilder/knopf_coin.webp'; }), new Promise(f => { scheinbild = new Image(); scheinbild.onload = scheinbild.onerror = f; scheinbild.src = 'bilder/knopf_schein.webp'; }), ladeBilder(['lewin', 'lotte'])]);
   await ladeEigene(); const p = PUNKTE.zimmer_punkte; for (const w of ['helena', 'lewin', 'lotte']) welt.puppen.push(new Puppe(w, 800, 930, p.horizont[1], p.fuss[1])); helena = welt.puppen[0]; helena.schritt = klang.schritt;
   anziehen = baueAnziehen(welt, () => knoepfe(false));
-  laden = baueAnziehen(welt, () => {}, true); lernen = baueLernen(welt); schatz = baueSchatz(welt); kauf = baueKauf(welt); kaefig = baueKaefig(welt); album = baueAlbum(welt); einrichten = baueEinrichten(welt, auf => { $('#leiste').hidden = auf; welt.richtetEin = auf; ruhe = 0; }); wuensche = baueWuensche(welt); verteile(welt.katzenOrt);
+  laden = baueAnziehen(welt, () => {}, true); lernen = baueLernen(welt); schatz = baueSchatz(welt); kauf = baueKauf(welt); kaefig = baueKaefig(welt); album = baueAlbum(welt); jahr = baueJahr(welt); einrichten = baueEinrichten(welt, auf => { $('#leiste').hidden = auf; welt.richtetEin = auf; ruhe = 0; }); wuensche = baueWuensche(welt); verteile(welt.katzenOrt);
   await ladeBilder([...atlanten(ort), 'symbole', 'katzen_klein', 'sachen_dinge', 'einhorn_dinge']); setze(ort); requestAnimationFrame(lauf); FW.bereit = Math.round(performance.now());
   await Promise.all([ladeStimmen().catch(() => {}), ladeBilder(IMMER)]); los.disabled = false;
   if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-self.FW = { get helena() { return helena; }, get szene() { return szene; }, get anziehen() { return anziehen; }, get laden() { return laden; }, get einrichten() { return einrichten; }, get kauf() { return kauf; }, get kaefig() { return kaefig; }, get album() { return album; }, get lernen() { return lernen; }, get schatz() { return schatz; }, welt, stand, sprachlog, getippt, pruefe, oeffne, get kamera() { return kamera; }, get wechsel() { return wechsel; }, get finger() { return finger; } };   // zum Prüfen
+self.FW = { get helena() { return helena; }, get szene() { return szene; }, get anziehen() { return anziehen; }, get laden() { return laden; }, get einrichten() { return einrichten; }, get kauf() { return kauf; }, get kaefig() { return kaefig; }, get album() { return album; }, get jahr() { return jahr; }, get lernen() { return lernen; }, get schatz() { return schatz; }, welt, stand, sprachlog, getippt, pruefe, oeffne, get kamera() { return kamera; }, get wechsel() { return wechsel; }, get finger() { return finger; } };   // zum Prüfen
