@@ -20,11 +20,13 @@ teddy Ted-dy T -|kissen Kis-sen K -|fenster Fens-ter F -|teppich Tep-pich T -|of
 export const WOERTER = {};
 for (const z of ROH.trim().split(/[\n|]/)) { const [n, sil, a, r] = z.split(' '); if (sil === '-') continue; const wort = sil.replaceAll('-', ''); WOERTER[n] = { n, wort, s: sil.split('-').length, a: a === '-' ? '' : a, r: r === '-' ? '' : r, leicht: /^[AEIOUÄÖÜ]/.test(wort) || /^.[aeiouäöüy]/.test(wort) }; }
 // Aufnahme klingt noch nicht deutlich: diese Wörter kommen erst wieder vor, wenn sie neu gesprochen sind. Dann hier streichen.
-const PAUSE = ['kuh', 'turm', 'wurm', 'kamm', 'korb', 'eule', 'birne', 'uhr', 'eimer'];
+const PAUSE = ['korb', 'eule'];
 for (const n of PAUSE) delete WOERTER[n];
 for (const w of Object.values(WOERTER)) if (w.r && !Object.values(WOERTER).some(v => v !== w && v.r === w.r)) w.r = '';   // reimt sich gerade auf nichts
+// Einzeln gesprochen undeutlich, deshalb mit Artikel aufgenommen („Ein Turm“). Nicht zum Silbenschwingen und nicht für Anlaute.
+export const MIT_ARTIKEL = ['turm', 'kamm', 'birne'];
 export const REIME = {}; for (const w of Object.values(WOERTER)) if (w.r) (REIME[w.r] ||= []).push(w.n);
-export const ANLAUTE = {}; for (const w of Object.values(WOERTER)) if (w.a) (ANLAUTE[w.a] ||= []).push(w.n);
+export const ANLAUTE = {}; for (const w of Object.values(WOERTER)) if (w.a && !MIT_ARTIKEL.includes(w.n)) (ANLAUTE[w.a] ||= []).push(w.n);
 // Vogel, Vase, Clown: Laut und Buchstabe passen nicht zusammen. Fürs Hören richtig, aber nicht für Buchstabenspiele.
 export const NUR_HOEREN = ['vogel', 'vase', 'clown'];
 // Zu jedem Buchstaben ein festes Bild, wie in der Anlauttabelle. Ton: laut_<buchstabe klein>
