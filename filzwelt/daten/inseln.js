@@ -2,7 +2,7 @@
 export const INSELN = [
   { n: 'palmeninsel', szene: 'palmeninsel', preis: 10, x: 330, y: 745 },
   { n: 'kroneninsel', szene: 'kroneninsel', preis: 15, x: 805, y: 655 },
-  { n: 'cafeinsel', preis: 20, x: 1285, y: 745 },
+  { n: 'cafeinsel', szene: 'cafeinsel', preis: 20, x: 1285, y: 745 },
 ];
 export const BELOHNUNG = { hoechstens: 3 };                 // Münzen je Runde in jedem Inselspiel
 export const BOOT = { start: [800, 965], x: [250, 1420], y: [715, 975] };

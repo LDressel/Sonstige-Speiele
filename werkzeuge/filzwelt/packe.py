@@ -53,6 +53,7 @@ def inseln():
     am_haus=('meer_d_steg',);atlas('meer_dinge',stuecke([n for n in namen('meer_d_') if n not in am_haus]));atlas('boot_dinge',stuecke(namen('boot_d_')+list(am_haus)),84,1024)
     for r in('strand','camp'):flaeche(r+'_sand',76);atlas(r+'_dinge',stuecke([n for n in namen(r+'_d_') if n!='camp_d_schild_strand' or r=='camp']),84,2048)
     flaeche('krone_sand',76);flaeche('bambus_innen',78);[atlas(r+'_dinge',stuecke(namen(r+'_d_')),84,2048) for r in('krone','ball')];atlas('kleidung4',stuecke([n for n in namen('k_') if inselk(n)]),84,3000)
+    flaeche('cafe_sand',76);flaeche('koch_innen',78,True,'#f3dcbc');flaeche('koch_tisch',55);atlas('cafe_dinge',stuecke(namen('cafe_d_')));KG=('_eisen','_deckel','_schuessel','_pfanne','_ofen','_kelle','_besen','_nudel','_teigkugel','_brett');koch=namen('koch_d_');atlas('koch_geraete',stuecke([n for n in koch if any('koch_d'+g in n for g in KG)]),78);atlas('koch_essen',stuecke([n for n in koch if not any('koch_d'+g in n for g in KG)]),80)
     atlas('geld_dinge',stuecke([n for n in namen('geld_d_') if '_note' not in n])+[geldschein('geld_d_note5',5,ganz('tiger'),1),geldschein('geld_d_note10',10,ganzes('rosalie'),1)],84,2048)
 if sys.argv[1:]==['inseln']:                                                     # nur die Inselbilder neu packen
     J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);inseln();[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));sys.exit()

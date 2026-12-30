@@ -14,6 +14,8 @@ import { baueMeer } from './meer.js';
 import { baueStrand } from './strand.js';
 import { baueCamp } from './camp.js';
 import { baueKroneninsel, baueBambus } from './kroneninsel.js';
+import { baueCafeinsel } from './cafeinsel.js';
+import { baueKochen } from './kochen.js';
 import { baueBall } from './ball.js';
 import { baueBeutel, gleicheAus } from './beutel.js';
 import { istJahr } from './jahreszeit.js';
@@ -36,9 +38,10 @@ const IMMER = ['helena', 'lewin', 'lotte', 'kleidung', 'kleidung2', 'kleidung3',
 const ATLAS = { haus: [], zauber: ['zauber_himmel', 'zauber_wiese', 'zauber_dinge', 'zauber_klein'],
   eis: ['eisstand_wand', 'eisstand_boden', 'eis_dinge', 'eis_d_theke', 'eis_d_markise', 'zauber_klein'], backen: ['kueche_haus', 'back_dinge', 'eis_dinge', 'eis_d_theke', 'zauber_klein'] };
 const INSELSTUECK = new Set(Object.values(INSELWARE).flat());
-const EIGEN = ['haus', 'zauber', 'eis', 'backen', 'meer', 'palmeninsel', 'camp', 'kroneninsel', 'bambus', 'ball'];
+const EIGEN = ['haus', 'zauber', 'eis', 'backen', 'meer', 'palmeninsel', 'camp', 'kroneninsel', 'bambus', 'ball', 'cafeinsel', 'kochen'];
 ATLAS.meer = ['meer_himmel', ...[0, 1, 2, 3, 4, 5, 6].map(i => 'meer_w' + i), 'meer_dinge', 'geld_dinge', 'zauber_klein'];
 ATLAS.palmeninsel = [...ATLAS.meer.slice(0, 8), 'strand_sand', 'strand_dinge', 'zauber_klein']; ATLAS.camp = [...ATLAS.meer.slice(0, 9), 'camp_sand', 'camp_dinge', 'strand_dinge', 'zauber_klein'];
+ATLAS.cafeinsel = [...ATLAS.meer.slice(0, 9), 'cafe_sand', 'cafe_dinge', 'krone_dinge', 'strand_dinge', 'zauber_klein']; ATLAS.kochen = ['koch_innen', 'koch_tisch', 'koch_geraete', 'koch_essen', 'cafe_dinge', 'krone_dinge', 'zauber_klein'];
 ATLAS.kroneninsel = [...ATLAS.meer.slice(0, 9), 'krone_sand', 'krone_dinge', 'strand_dinge', 'zauber_klein']; ATLAS.bambus = ['bambus_innen', 'krone_dinge', 'zauber_klein']; ATLAS.ball = [...ATLAS.meer.slice(0, 8), 'camp_sand', 'ball_dinge', 'krone_dinge', 'zauber_klein'];
 const atlanten = n => [...ATLAS[n], ...(n === 'einhornwiese' ? stand.frei : [kaefigIn(n)].filter(Boolean)), ...(n === 'eigenes' ? ['eigenes_w_' + stand.eigenes.w, 'eigenes_b_' + stand.eigenes.b] : []), ...stand.katzen.filter(k => welt.katzenOrt[k] === n), ...(n === 'katzenkorb' ? Object.keys(KATZEN).filter(k => !stand.katzen.includes(k)) : []), ...(helena?.hand?.herkunft || [])];
 for (const r in RAEUME) ATLAS[r] = [r + '_wand', r + '_boden', r + '_vorne', r + '_dinge', 'zauber_klein', ...(RAEUME[r].katze ? ['tiger'] : [])];
@@ -55,7 +58,7 @@ const welt = {
   tor(n) { if (stand.orte[n] && !ORTE[n].spiel) { szene.einhorn?.parade(); return; } if (stand.orte[n]) { oeffne(ORTE[n].spiel); return; } kauf.zeige({ preis: ORTE[n].preis, satz: ['n_' + n], bild() { maleMittig(ORTE[n].bild, 0, -150, 420); }, kauf() { stand.orte[n] = 1; speichere(); schloesser(); sage(n + '_auf'); if (istJahr(n)) setTimeout(() => oeffne(n), 2300); } }); },
   tippHelena() { helena.winke(); helena.huepf(); klang.kichern(); streue('herz', helena.x, helena.kopf[1] - 110 * helena.mass, 6, { v: 230, hoch: 110, g: 120, dauer: 1.5 }); sage('helena_winkt', true); return 'helena'; },
 };
-const baue = n => n === 'haus' ? baueHaus(welt) : n === 'zauber' ? baueZauber(welt) : n === 'eis' ? baueEis(welt) : n === 'backen' ? baueBacken(welt) : n === 'meer' ? baueMeer(welt) : n === 'palmeninsel' ? baueStrand(welt) : n === 'camp' ? baueCamp(welt) : n === 'kroneninsel' ? baueKroneninsel(welt) : n === 'bambus' ? baueBambus(welt) : n === 'ball' ? baueBall(welt) : n === 'kinderzimmer' ? baueRaum(n, welt, baueKinderzimmer) : baueRaum(n, welt);
+const baue = n => n === 'haus' ? baueHaus(welt) : n === 'zauber' ? baueZauber(welt) : n === 'eis' ? baueEis(welt) : n === 'backen' ? baueBacken(welt) : n === 'meer' ? baueMeer(welt) : n === 'palmeninsel' ? baueStrand(welt) : n === 'camp' ? baueCamp(welt) : n === 'kroneninsel' ? baueKroneninsel(welt) : n === 'bambus' ? baueBambus(welt) : n === 'ball' ? baueBall(welt) : n === 'cafeinsel' ? baueCafeinsel(welt) : n === 'kochen' ? baueKochen(welt) : n === 'kinderzimmer' ? baueRaum(n, welt, baueKinderzimmer) : baueRaum(n, welt);
 const istZimmer = n => !EIGEN.includes(n);
 let lernen, schatz, laden, bambus, kauf, wuensche, einrichten, kaefig, album, jahr, beutel; const lagen = () => [einrichten, anziehen, laden, bambus, lernen, schatz, jahr, kauf, beutel, kaefig, album, wuensche.freude], obere = () => lagen().reverse().find(l => l.an);
 const warte = s => new Promise(f => setTimeout(f, s * 1000));
