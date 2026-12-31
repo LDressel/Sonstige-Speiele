@@ -30,7 +30,7 @@ export function macheLeben(raum, welt, stellen) {
 
   /** Besuch: Im Haus kommt jemand vorbei, wenn Helena allein ist. Draußen und im Laden gehen alle mit. */
   function kommt() {
-    const da = welt.puppen.filter(p => p !== helena && !raum.gaeste.includes(p) && (draussen || darfWeg(p.wer))); if (!da.length || raum.name === 'katzenkorb' || (!draussen && raum.gaeste.length)) return; const p = wahl(da), links = helena.x > 760;
+    const da = welt.puppen.filter(p => p !== helena && !raum.gaeste.includes(p) && (draussen || darfWeg(p.wer))); if (!da.length || raum.name === 'katzenkorb' || raum.name === 'schlosshalle' || (!draussen && raum.gaeste.length)) return; const p = wahl(da), links = helena.x > 760;
     Object.assign(p, { x: helena.x + (links ? -1150 : 1150), y: 915, ziel: null, an: null, platz: null, getragen: null, hand: null, tut: null, hoehe: 0, sicht: 'seite' }); raum.gaeste.push(p); if (!draussen) setzeWo(p.wer, raum.name); z.get(p).plan = 9; if (draussen) besuch = 5; p.schritt = () => {};
     const [x, y] = raum.rein ? raum.rein(helena.x + (links ? -1 : 1) * zufall(260, 420), 925) : [klemme(helena.x + (links ? -1 : 1) * zufall(260, 420), XL, XR), 925]; p.geh(x, y, () => { p.winke(1.8); helena.froh = 2; klang.kichern(); });
   }

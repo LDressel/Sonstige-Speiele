@@ -1,5 +1,6 @@
 // Wer ist gerade in welchem Zimmer? Gespeichert in stand.wo: { wer: { o: Zimmer, x, y, n: Stelle } }
 import { stand, speichere, XL, XR } from './kern.js';
+import { istSchlosszimmer } from './heim.js';
 const HEIM = { lewin: 'wohnzimmer', lotte: 'kueche' };
 export const IMHAUS = ['kinderzimmer', 'kueche', 'bad', 'wohnzimmer', 'esszimmer', 'katzenzimmer', 'dachboden', 'ankleide', 'eigenes'];
 const zuletzt = {};                                                              // vom Kind gesetzt: bleibt dann eine Weile dort
@@ -8,8 +9,9 @@ export function setzeWo(w, o, mehr = {}, vomKind = false) { stand.wo[w] = { o, .
 export const darfWeg = w => !zuletzt[w] || performance.now() - zuletzt[w] > 180000;
 /** Figuren, die in einem Zimmer wohnen, an ihren Platz stellen. */
 export function gaesteIn(name, welt, erster) {
-  const l = welt.puppen.filter(p => p.wer !== 'helena' && woIst(p.wer) === name), frei = [erster, [430, 905], [1180, 905], [880, 885]].filter(Boolean);
-  for (const p of l) { const g = stand.wo[p.wer] || {}, [x, y] = g.x ? [g.x, g.y] : frei.shift(); if (g.x) frei.sort((a, b) => Math.abs(b[0] - g.x) - Math.abs(a[0] - g.x)); Object.assign(p, { x, y, ziel: null, sicht: 'vorn', dreh: 1, an: null, platz: null, getragen: null, hoehe: 0 }); }
+  const mit = istSchlosszimmer(name);                                            // Ins Schloss kommen beide mit, ihr Platz im Haus bleibt gemerkt
+  const l = welt.puppen.filter(p => p.wer !== 'helena' && (mit || woIst(p.wer) === name)), frei = mit ? [[330, 905], [1290, 905]] : [erster, [430, 905], [1180, 905], [880, 885]].filter(Boolean);
+  for (const p of l) { const g = !mit && stand.wo[p.wer] || {}, [x, y] = g.x ? [g.x, g.y] : frei.shift(); if (g.x) frei.sort((a, b) => Math.abs(b[0] - g.x) - Math.abs(a[0] - g.x)); Object.assign(p, { x, y, ziel: null, sicht: 'vorn', dreh: 1, an: null, platz: null, getragen: null, hoehe: 0 }); }
   return l;
 }
 /** Beim Verlassen merken, wo alle stehen oder sitzen. */

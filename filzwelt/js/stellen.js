@@ -1,4 +1,5 @@
 // Figuren hochheben und an Möbel oder andere Stellen setzen
+import { istHeim } from './heim.js';
 import { klang, sage, stand, XL, XR } from './kern.js';
 import { streue, steige, klemme, zufall } from './effekte.js';
 import { STELLEN } from '../daten/stellen.js';
@@ -7,7 +8,7 @@ import { verzaubere } from './geraete.js';
 const TASTEN = ['taste', 'xylo', 'kristall'];
 /** raum: { name, nach, hz, fy, sachen?, freude } */
 export function macheStellen(raum, welt) {
-  const S = raum.name === 'eigenes' ? {} : STELLEN[raum.name] || {}, mz = t => (t - raum.hz) / (raum.fy - raum.hz), leute = () => [welt.helena, ...raum.gaeste];
+  const S = istHeim(raum.name) ? {} : STELLEN[raum.name] || {}, mz = t => (t - raum.hz) / (raum.fy - raum.hz), leute = () => [welt.helena, ...raum.gaeste];
   const kasten = n => { const s = S[n]; if (s.kasten) return s.kasten; const o = raum.nach[n]; if (!o || o.halter) return null; const k = raum.sachen ? raum.sachen.k(o) : 1, [a, b] = raum.sachen ? raum.sachen.fuss(o) : o.anker; return [a + (o.spiegel ? -o.l.x - o.l.w + o.anker[0] : o.l.x - o.anker[0]) * k, b + (o.l.y - o.anker[1]) * k, o.l.w * k, o.l.h * k]; };
   const tiefe = n => S[n].ort ? S[n].ort[2] : raum.sachen ? raum.sachen.tiefe(raum.nach[n]) : raum.nach[n].y;
   /** Setzt eine Figur an eine Stelle. */

@@ -43,11 +43,11 @@ export function baueKroneninsel(welt) {
       if (Math.abs(x - BOOT[0]) < 140 && y > BOOT[1] - 230 && y < BOOT[1] + 20) { feder('boot').v = 4; klang.tuut(); welt.oeffne('meer'); return 'boot'; }
       { const [a, b] = DINGE.huette; if (Math.abs(x - a) < 290 && y > b - 415 && y < b + 30) { feder('huette').v = 4; klang.tuer(false); welt.oeffne('bambus'); return 'huette'; } }
       { const [a, b, g] = DINGE.platz; if (((x - a) / (285 * g)) ** 2 + ((y - b) / (112 * g)) ** 2 < 1) { feder('platz').v = 4; klang.fanfare(); welt.oeffne('ball'); return 'platz'; } }
-      { const [a, b] = DINGE.schloss; if (Math.abs(x - a) < 395 && y > b - 530 && y < b + 10) { feder('schloss').v = 4; klang.tuer(false); klang.glitzer(); streue('stern', x, y, 8); sage('krone_schloss'); return 'schloss'; } }
+      { const [a, b] = DINGE.schloss; if (Math.abs(x - a) < 395 && y > b - 530 && y < b + 10) { feder('schloss').v = 4; klang.tuer(false); klang.glitzer(); streue('stern', x, y, 8); welt.oeffne('schlosshalle'); return 'schloss'; } }
       if (y > 760) { geh(leute[1], x, y); streue('punkt', x, y, 3, { gross: .5 }); return 'sand'; } klang.glitzer(); streue('punkt', x, y, 4); return 'himmel';
     },
     zieh() {}, los() {},
-    hinweis(nr) { const o = PAKETE.find(([w]) => !gab[w]); if (o) return { ort: [o[2], o[3] - 70], satz: 'krone_geschenk' }; const l = [[[DINGE.platz[0], DINGE.platz[1]], 'h_ball'], [[DINGE.huette[0], DINGE.huette[1] - 180], 'h_bambus'], [[BOOT[0], BOOT[1] - 70], 'h_strandboot']], [ort, satz] = l[nr % 3]; return { ort, satz }; },
+    hinweis(nr) { const o = PAKETE.find(([w]) => !gab[w]); if (o) return { ort: [o[2], o[3] - 70], satz: 'krone_geschenk' }; const l = [[[DINGE.platz[0], DINGE.platz[1]], 'h_ball'], [[DINGE.schloss[0], DINGE.schloss[1] - 130], 'h_schloss'], [[DINGE.huette[0], DINGE.huette[1] - 180], 'h_bambus'], [[BOOT[0], BOOT[1] - 70], 'h_strandboot']], [ort, satz] = l[nr % 4]; return { ort, satz }; },
   };
   return sz;
 }

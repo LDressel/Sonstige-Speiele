@@ -52,7 +52,7 @@ def balken():
     for s in(-1,1):x_((s*8.0,YW-.3,4.75),(4.6,.4,.3),HOLZ,.05,(0,s*.62,0));x_((s*9.25,YW-.12,5.0),(4.5,.1,2.2),'#a8596a',.05,(0,s*.62,0))
     x_((0,YW-.2,1.02),(21,.3,.16),HOLZ,.04)
 # Was hüpft, fliegt oder weggezogen wird, wirft keinen eingebrannten Schatten (den malt das Spiel). Hängendes wirft ihn etwas kleiner.
-LOS={'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'einhornwiese':('frosch',),'fruehling':('kueken','kueken2','ballons'),'sommer':('wolke','wolke2','sonne','frosch','biene','biene2','fluegel'),'herbst':('wolke','wolke2','sonne','vogel','hoernchen'),'winter':('wolke','wolke2','mond','voegelchen'),'schule':('ranzen','tuete','ball'),'eis':(),'back':(),'sachen':()}
+LOS={'schlosshalle':('leuchter',),'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'einhornwiese':('frosch',),'fruehling':('kueken','kueken2','ballons'),'sommer':('wolke','wolke2','sonne','frosch','biene','biene2','fluegel'),'herbst':('wolke','wolke2','sonne','vogel','hoernchen'),'winter':('wolke','wolke2','mond','voegelchen'),'schule':('ranzen','tuete','ball'),'eis':(),'back':(),'sachen':()}
 HAENGT=('pinata','rundspiegel','spiegel2','lampe2','bild','bild2','spiegel','handtuch','glocke','schulglocke')
 L=lambda f,*a,**k:(lambda:f(*a,**k))
 def raum(name):
@@ -171,6 +171,7 @@ def raum(name):
             for t in('platte','creme','boden','guss'):d(f'{a}_{t}',L(torte2,a,t),0,0,0)
         for t in('creme','boden','guss'):d(f'keil_{t}',L(keil2,t),0,0,0)
         for t in(2,3,4,5):d(f'teig_{t}',L(teigweiss,t),0,0,0)
+    if name=='schlosshalle':import insel_schloss as SL;return R,SL.halle(d)
     if 'sys' and os.environ.get('BW')=='2800':FL.plus(name,d)
     return R,vor
 def wollkorb():

@@ -27,9 +27,9 @@ def gras_heilen(a):
     from scipy import ndimage as nd
     v=np.array(a).astype(float);d=(v[...,:3].max(-1)<60)&(v[...,3]>200);w=nd.gaussian_filter(nd.binary_dilation(nd.binary_opening(d,iterations=2),iterations=14).astype(float),5)[...,None]
     h=130;u=np.concatenate([v[h:],v[-h:]]);v[...,:3]=v[...,:3]*(1-w)+u[...,:3]*w;return Image.fromarray(v.round().astype('uint8'))
-def flaeche(n,q=78,deckend=False,grund='#b08a60'):
+def flaeche(n,q=78,deckend=False,grund='#b08a60',als=None):
     if not da(n):return print('FEHLT',n)
-    a,m=lies(n);a,m=zu(gras_heilen(a) if n in('einhornwiese_boden','fruehling_boden','sommer_boden','herbst_boden','winter_boden') else a,m);a=Image.alpha_composite(Image.new('RGBA',a.size,grund),a).convert('RGB') if deckend else a;sichere(a,Z+n+'.webp',quality=q,alpha_quality=88);eintrag(n,n,0,0,a,m)
+    a,m=lies(n);a,m=zu(gras_heilen(a) if n in('einhornwiese_boden','fruehling_boden','sommer_boden','herbst_boden','winter_boden') else a,m);a=Image.alpha_composite(Image.new('RGBA',a.size,grund),a).convert('RGB') if deckend else a;als=als or n;sichere(a,Z+als+'.webp',quality=q,alpha_quality=88);eintrag(als,als,0,0,a,m)
 namen=lambda p:sorted(os.path.basename(f)[:-4] for f in glob.glob(R+p+'*.png'));stuecke=lambda L:[(n,*zu(*lies(n))) for n in L]
 def ganz(k):
     T_=[lies(f'{k}_{t}') for t in('schwanz','koerper','kopf_offen')];q=T_[0][1]['k'];x=min(m['x'] for _,m in T_);y=min(m['y'] for _,m in T_);im=Image.new('RGBA',(max(round((m['x']-x)*q)+a.width for a,m in T_),max(round((m['y']-y)*q)+a.height for a,m in T_)))
@@ -55,9 +55,19 @@ def inseln():
     flaeche('krone_sand',76);flaeche('bambus_innen',78);[atlas(r+'_dinge',stuecke(namen(r+'_d_')),84,2048) for r in('krone','ball')];atlas('kleidung4',stuecke([n for n in namen('k_') if inselk(n)]),84,3000)
     flaeche('cafe_sand',76);flaeche('koch_innen',78,True,'#f3dcbc');flaeche('koch_tisch',55);atlas('cafe_dinge',stuecke(namen('cafe_d_')));KG=('_eisen','_deckel','_schuessel','_pfanne','_ofen','_kelle','_besen','_nudel','_teigkugel','_brett');koch=namen('koch_d_');atlas('koch_geraete',stuecke([n for n in koch if any('koch_d'+g in n for g in KG)]),78);atlas('koch_essen',stuecke([n for n in koch if not any('koch_d'+g in n for g in KG)]),80)
     atlas('geld_dinge',stuecke([n for n in namen('geld_d_') if '_note' not in n])+[geldschein('geld_d_note5',5,ganz('tiger'),1),geldschein('geld_d_note10',10,ganzes('rosalie'),1)],84,2048)
+SCHLOSSKATZEN='kroenchen graf roeschen bernstein saphir koralle mondschein rubina samtpfote smaragd'.split()
+def knopf(n,als):
+    a,_=zu(*lies(n));a.thumbnail((190,190),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_'+als+'.webp',quality=88,method=6)
+def schloss():
+    """Schloss von innen: Halle, Zimmer (heißen im Spiel eigenes_w_/b_/d_, wie im Baumhaus), Katzen."""
+    [flaeche('schlosshalle_'+n,76,n=='wand') for n in('wand','boden','vorne')];atlas('schlosshalle_dinge',stuecke(namen('schlosshalle_d_')),82);mu=[]
+    for n in namen('schloss_w_')+namen('schloss_b_'):
+        art=n[8];flaeche(n,76,art=='w',als='eigenes_'+n[8:]);a,m=lies(n);k=m['k'];x,y,g=(1100,300,300) if art=='w' else (1250,960,280);mu.append(('eigenes_t_'+n[8:],a.crop([round(v*k) for v in(x,y,x+g,y+g)]).resize((190,190),Image.LANCZOS),dict(x=0,y=0,k=1.)))
+    atlas('schloss_dinge',[('eigenes_'+n[8:],a,m) for n,a,m in stuecke(namen('schloss_d_'))]+mu,82,2048);[atlas(k,stuecke(namen(k+'_')),breite=1024) for k in SCHLOSSKATZEN];atlas('katzen_schloss',[ganz(k) for k in SCHLOSSKATZEN],breite=1024)
+    knopf('krone_d_schloss','schloss');knopf('strand_d_palme3','palme')
 if sys.argv[1:]==['inseln']:                                                     # nur die Inselbilder neu packen
-    J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);inseln();[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));sys.exit()
-inseln()
+    J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);inseln();schloss();J['punkte'].update({n:json.load(open(R+n+'.json')) for n in['schlosshalle_punkte']+[k+'_gelenke' for k in SCHLOSSKATZEN]});[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));sys.exit()
+inseln();schloss()
 for n in('wand','boden','mitte','vorne'):flaeche('zimmer_'+n,80,n=='wand')
 for r in RAEUME+ORTE:
     for n in('wand','boden','vorne'):flaeche(f'{r}_{n}',78,n=='wand')

@@ -3,15 +3,18 @@ import { ctx, male, klang, stand, XL, XR } from './kern.js';
 import { Katze, Feder, schatten } from './figuren.js';
 import { streue, steige, zufall, klemme } from './effekte.js';
 import { KATZEN, KATZENPLAETZE, KATZENZIMMER } from '../daten/katzen.js';
+import { SCHLOSSZIMMER, HOECHSTENS_KATZEN } from '../daten/schloss.js';
 
+/** Schlosszimmer mit den wenigsten Katzen, damit sich alle zehn gut verteilen. */
+export function schlossplatz(ort) { const zahl = z => Object.values(ort).filter(o => o === z).length, l = Object.keys(SCHLOSSZIMMER).sort(() => Math.random() - .5).sort((a, b) => zahl(a) - zahl(b)); return l.find(z => zahl(z) < HOECHSTENS_KATZEN) || l[0]; }
 /** Welche Katze ist gerade in welchem Zimmer? Wird bei jedem Besuch im Haus neu verteilt, höchstens zwei je Zimmer. */
 export function verteile(ort) {
   const voll = {}; for (const k in ort) delete ort[k];
   for (const k of stand.katzen) { if (stand.wo[k]) { ort[k] = stand.wo[k].o; voll[ort[k]] = (voll[ort[k]] || 0) + 1; } }
-  for (const k of stand.katzen) { if (ort[k]) continue; let z; do z = KATZENZIMMER[Math.floor(Math.random() * KATZENZIMMER.length)]; while ((voll[z] || 0) >= 2); voll[z] = (voll[z] || 0) + 1; ort[k] = z; }
+  for (const k of stand.katzen) { if (ort[k]) continue; if (KATZEN[k]?.ort) { ort[k] = schlossplatz(ort); continue; } let z; do z = KATZENZIMMER[Math.floor(Math.random() * KATZENZIMMER.length)]; while ((voll[z] || 0) >= 2); voll[z] = (voll[z] || 0) + 1; ort[k] = z; }
 }
 /** Freie Plätze, nicht dort, wo schon jemand steht. */
-export function plaetze(n, besetzt) { const l = KATZENPLAETZE.filter(([x, y]) => besetzt.every(([a, b]) => Math.abs(a - x) > 165 || Math.abs(b - y) > 95)).sort(() => Math.random() - .5); return l.slice(0, n); }
+export function plaetze(n, besetzt, orte = KATZENPLAETZE) { const l = orte.filter(([x, y]) => besetzt.every(([a, b]) => Math.abs(a - x) > 165 || Math.abs(b - y) > 95)).sort(() => Math.random() - .5); return l.slice(0, n); }
 
 export class Heimkatze extends Katze {
   constructor(...a) { super(...a); this.laune = zufall(3, 9); this.schlaf = Math.random() < .35 ? zufall(12, 24) : 0; this.wolle = null; this.stups = 0; this.auf = null; this.getragen = null; this.faellt = false; this.vh = 0; }

@@ -1,6 +1,7 @@
 // Alles, was Helena in ihr eigenes Zimmer stellen kann. Bilder: werkzeuge/filzwelt/eigenes.py (eigenes_d_<name>)
 // ort: boden (Standard) | wand | decke | teppich    d: Verhalten beim Antippen wie in raeume.js    stelle: was Figuren daran tun (wie stellen.js)
 // platte: Höhe der Ablage als Anteil am Bild (kleine Dinge lassen sich daraufstellen)    zug: klein genug zum Herumtragen
+import { SCHLOSSMOEBEL } from './schloss.js';
 const sitz = (x, y, klang = 'plumps') => ({ pose: 'sitz', x, y, klang, teil: 'herz', satz: 's_sofa' });
 const licht = { art: 'schalter', klang: ['klick', 'klick'], p: 'punkt', licht: 1 }, bild = (p = 'herz') => ({ ort: 'wand', d: { art: 'wackel', klang: 'klopf', p } }), wackel = (klang, p = 'stern', mehr = {}) => ({ art: 'wackel', klang, p, ...mehr });
 const sofa = { d: wackel('plumps', 'herz'), stelle: { ...sitz(.68, .62), vor: 30 } }, bett = y => ({ d: wackel('schnurren', 'stern'), stelle: { pose: 'liegt', x: .62, y, klang: 'schnurren', teil: 'stern', satz: 's_bett', frei: 1 } });
@@ -29,6 +30,7 @@ Object.assign(MOEBEL, {
   staffelei: { d: wackel('papier', 'stern'), stelle: steh(1.05, 'vor', 'stoff', 1.6, 'stern', 's_malen') }, popcornmaschine: { d: { ...wackel('popp', 'punkt'), gib: ['popcorn'] }, stelle: nimmt('popcorn', -.1) }, kaugummi: { d: { ...wackel('klick', 'punkt'), gib: ['bonbon', 'bonbon2'] }, stelle: nimmt('bonbon', -.25) }, zuckerstand: { d: { ...wackel('wusch', 'herz'), gib: ['zuckerwatte'] }, stelle: nimmt('zuckerwatte', -.05) },
   dino: kuschel, elefant: kuschel, puppe: kuschel, boot: { zug: { tut: 'schuetteln', gr: 150 }, d: { art: 'huepf', klang: 'platsch', p: 'tropfen' } }, auto: { zug: { tut: 'schuetteln', gr: 150 }, d: { art: 'huepf', klang: 'tuut', p: 'stern' } }, ufo: { ort: 'decke', d: wackel('zauber', 'stern') }, teppich_regenbogen: teppich, teppich_lila: teppich,
 });
+Object.assign(MOEBEL, SCHLOSSMOEBEL);                                               // Möbel fürs Schloss, siehe schloss.js
 /** Bild ohne Farbzusatz, damit Kombinationen (Vase, Kissen, Ball …) auch hier klappen. */
 export const ALS = { sofa_rosa: 'sofa', sofa_blau: 'sofa', sofa_salbei: 'sofa', kissen_honig: 'kissen', kissen_rosa: 'kissen2', plattenspieler: 'platte', koerbchen: 'korb' };
 export const TAPETEN = ['creme', 'herzen', 'streifen', 'punkte', 'sterne', 'blumen', 'wolken', 'sonne'], BOEDEN = ['hell', 'dunkel', 'rosa', 'blau', 'lila', 'wiese'];

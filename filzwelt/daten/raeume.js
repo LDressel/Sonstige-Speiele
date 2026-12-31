@@ -5,7 +5,9 @@
 // geheim: [Bild, x, y, ab wie vielen Tipps, Klang]  seltene Überraschung, beim ersten Mal gibt es eine Münze
 // gib: springt beim Antippen heraus | tasten: Zahl der Tasten nebeneinander | puste: Seifenblasen | platzt: Tipps bis zum Bonbonregen | foto | schau: Puppen im Theater | ei | futter | sagt: Satz beim ersten Mal
 // art auch: wippe | schaukel | rad | karussell | rakete (js/spielzeug.js)
+import { SCHLOSSHALLE } from './schloss.js';
 export const RAEUME = {
+  schlosshalle: SCHLOSSHALLE,
   kinderzimmer: {
     pre: 'zimmer', gast: ['lewin', 1180, 930], katze: [1085, 905], start: [740, 930], boden: { x: [-390, 1990], y: [815, 1000], hindernis: { bisX: 500, abY: 925 } },   // links stehen Bett und Tisch, dort nur weiter vorne
     hinweise: { rutsche: 'rutsche', staffelei: 'staffelei', bausteine: 'kiste', trommel: 'trommel' },

@@ -4,7 +4,8 @@ import { Feder } from './figuren.js';
 import { streue, klemme, zufall } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
 import { maleSchild } from './kaufen.js';
-import { MOEBEL, ALS, REGAL, SCHEINPREIS } from '../daten/moebel.js';
+import { MOEBEL, ALS, SCHEINPREIS } from '../daten/moebel.js';
+import { heim, istHeim, istSchlosszimmer, regalIn } from './heim.js';
 
 export const P0 = 'eigenes_d_', HOECHSTENS = 45; let lfd = 0;
 const hab = n => !SCHEINPREIS[n] || stand.besitz.includes('m_' + n), bildVon = (n, z = 0) => gibt(P0 + n) ? P0 + n : P0 + n + '_' + z;
@@ -12,7 +13,7 @@ const hab = n => !SCHEINPREIS[n] || stand.besitz.includes('m_' + n), bildVon = (
 export function baueMoebel(e, raum, nach) {
   const T = MOEBEL[e.n], P = PUNKTE.eigenes_punkte, ort = T.ort || 'boden', y0 = ort === 'boden' ? P.boden[1] : 700, basis = ALS[e.n] || e.n; let n = basis; while (nach[n]) n = basis + '#' + ++lfd;
   let zahl = 0; while (gibt(P0 + e.n + '_' + zahl)) zahl++; const bild = z => bildVon(e.n, z || 0);
-  const o = { n, moebel: e, ort_: ort, id: 'eigenes/' + n, d: { ...T.d, flach: ort !== 'boden' }, zug: T.zug || null, l: lage(bild(0)), bild, zahl: Math.max(1, zahl), z: 0, y: y0, m0: (y0 - raum.hz) / (raum.fy - raum.hz), gross: e.g || 1, spiegel: e.d === -1, tipps: 0, f: new Feder(0, 190, 7), h: 0, vh: 0, strom: 0, weg: null, zugW: 0, zugZiel: 0, anker: [0, 0], fuss: [0, 0], inhalt: null, neu: null };
+  const o = { n, moebel: e, heim: raum.name, ort_: ort, id: raum.name + '/' + n, d: { ...T.d, flach: ort !== 'boden' }, zug: T.zug || null, l: lage(bild(0)), bild, zahl: Math.max(1, zahl), z: 0, y: y0, m0: (y0 - raum.hz) / (raum.fy - raum.hz), gross: e.g || 1, spiegel: e.d === -1, tipps: 0, f: new Feder(0, 190, 7), h: 0, vh: 0, strom: 0, weg: null, zugW: 0, zugZiel: 0, anker: [0, 0], fuss: [0, 0], inhalt: null, neu: null };
   setzeHin(o); return o;
 }
 /** Tiefe: Wand ganz hinten, dann Teppiche, sonst nach der Höhe auf dem Boden. */
@@ -20,24 +21,24 @@ export function setzeHin(o) { const e = o.moebel; o.neu = { x: e.x, y: e.y, tief
 const hat = o => MOEBEL[o.moebel.n].platte;
 /** Ablagen auf Tischen, Kommoden und Regalbrettern. */
 export const ablagen = (raum, ausser) => raum.dinge.filter(o => o.moebel && o !== ausser && !o.amFinger && hat(o) !== undefined).map(o => { const [x, y] = [o.neu.x, o.neu.y], k = raum.sachen.k(o); return { o, x0: x + o.l.x * k + 15, x1: x + (o.l.x + o.l.w) * k - 15, y: y + (o.l.y + o.l.h * hat(o)) * k, tiefe: o.neu.tiefe }; });
-export function sichere(raum) { stand.eigenes.m = raum.dinge.filter(o => o.moebel).map(o => o.moebel); for (const p of raum.leute()) if (p.hand?.moebel && !stand.eigenes.m.includes(p.hand.moebel)) stand.eigenes.m.push(p.hand.moebel); speichere(); }
-export function merke(o, raum) { if (!o.neu) return; const e = o.moebel; e.x = Math.round(o.neu.x); e.y = Math.round(o.neu.y); if (o.ort_ === 'boden' && Math.abs(o.neu.tiefe - o.neu.y) > 1) e.t = o.neu.tiefe; else delete e.t; if (raum.name === 'eigenes') sichere(raum); }
+export function sichere(raum) { const h = heim(raum.name), meins = o => o?.moebel && o.heim === raum.name; h.m = raum.dinge.filter(meins).map(o => o.moebel); for (const p of raum.leute()) if (meins(p.hand) && !h.m.includes(p.hand.moebel)) h.m.push(p.hand.moebel); speichere(); }
+export function merke(o, raum) { if (!o.neu) return; const e = o.moebel; e.x = Math.round(o.neu.x); e.y = Math.round(o.neu.y); if (o.ort_ === 'boden' && Math.abs(o.neu.tiefe - o.neu.y) > 1) e.t = o.neu.tiefe; else delete e.t; if (raum.name === o.heim) sichere(raum); }
 /** Kleines Bild des Zimmers fürs Baumhaus in der Hausansicht. */
 export function fotografiere(raum) {
   const w = 480, h = 360, s = w / B, c = aufLeinwand(w, h, () => { ctx.scale(s, s); raum.maleHinten(); raum.maleDinge([], true); }); stand.eigen.zimmer = { l: [B, H] }; behalteBild('zimmer', c, B, H); speichere();
 }
 
 export function baueEinrichten(welt, zu) {
-  let auf = 0, zeit = 0, fach = 2, blatt = 0, wahl = null, zug = null, gesagt = {}; const druck = {}, feder = k => druck[k] ||= new Feder(1, 260, 14), raum = () => welt.szene;
+  let auf = 0, zeit = 0, fach = 2, blatt = 0, wahl = null, zug = null, gesagt = {}; const druck = {}, feder = k => druck[k] ||= new Feder(1, 260, 14), raum = () => welt.szene, regal = () => regalIn(raum()?.name);
   const links = () => Math.max(84, (B - sicht.breite) / 2 + 84), rechts = () => Math.min(1516, (B + sicht.breite) / 2 - 84), SEITE = 7;
-  const inhalt = () => REGAL[fach][2], seiten = () => Math.ceil(inhalt().length / SEITE), seite = () => inhalt().slice(blatt * SEITE, blatt * SEITE + SEITE);
+  const inhalt = () => regal()[Math.min(fach, regal().length - 1)][2], seiten = () => Math.ceil(inhalt().length / SEITE), seite = () => inhalt().slice(blatt * SEITE, blatt * SEITE + SEITE);
   const kasten = o => { const k = raum().sachen.k(o), [x, y] = raum().sachen.fuss(o), l = o.l, lx = o.spiegel ? -l.x - l.w : l.x; return [x + lx * k, y + l.y * k, l.w * k, l.h * k]; };
   const griffe = () => { if (!wahl || zug) return []; const [x, y, w] = kasten(wahl), m = klemme(x + w / 2 - welt.kamera, 330, 1330), oben = klemme(y - 66, 190, 860); return [['dreh', m - 118], ['gross', m], ['weg', m + 118]].map(([k, x]) => ({ k, x, y: oben, r: 50 })); };
-  const orte = () => [...griffe(), ...REGAL.map((f, i) => ({ k: 'f' + i, fach: i, x: links(), y: 190 + i * 94, r: 45 })), ...seite().map((n, i) => ({ k: n, stueck: n, x: 262 + i * 152, y: 1098, r: 72 })), ...(seiten() > 1 ? [{ k: 'blatt', x: 262 + 7 * 152 - 18, y: 1098, r: 52 }] : []), { k: 'fertig', x: rechts() - 14, y: 1098, r: 70 }];
+  const orte = () => [...griffe(), ...regal().map((f, i) => ({ k: 'f' + i, fach: i, x: links(), y: 190 + i * 94, r: 45 })), ...seite().map((n, i) => ({ k: n, stueck: n, x: 262 + i * 152, y: 1098, r: 72 })), ...(seiten() > 1 ? [{ k: 'blatt', x: 262 + 7 * 152 - 18, y: 1098, r: 52 }] : []), { k: 'fertig', x: rechts() - 14, y: 1098, r: 70 }];
   const flaeche = n => n[1] === '_' && (n[0] === 'w' || n[0] === 'b');
   function bild(n, gross) { if (flaeche(n)) { const b = 'eigenes_t_' + n, l = lage(b), s = gross / l.w; ctx.save(); ctx.beginPath(); ctx.arc(0, 0, gross / 2 - 3, 0, 7); ctx.clip(); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h / 2); male(b); ctx.restore(); return; } const b = gibt(P0 + n) ? P0 + n : bildVon(n), l = lage(b), s = gross * .8 / Math.max(l.w, l.h); ctx.save(); ctx.scale(s, s); ctx.translate(-l.x - l.w / 2, -l.y - l.h / 2); male(b); ctx.restore(); }
   async function streiche(n) {
-    const art = n[0], id = 'eigenes_' + n; klang.stoff(); if (!geladen(id)) await ladeBilder([id]); if (raum().name !== 'eigenes') return; stand.eigenes[art] = n.slice(2); speichere(); klang.glitzer(); for (let i = 0; i < 7; i++) streue('stern', welt.kamera + zufall(200, 1400), art === 'w' ? zufall(150, 650) : zufall(820, 960), 4);
+    const art = n[0], id = 'eigenes_' + n; klang.stoff(); if (!geladen(id)) await ladeBilder([id]); if (!istHeim(raum().name)) return; heim(raum().name)[art] = n.slice(2); speichere(); klang.glitzer(); for (let i = 0; i < 7; i++) streue('stern', welt.kamera + zufall(200, 1400), art === 'w' ? zufall(150, 650) : zufall(820, 960), 4);
   }
   function neu(n, x, y) { const r = raum(), T = MOEBEL[n], ort = T.ort || 'boden', e = { n, x, y, d: 1, g: 1 }; if (r.dinge.filter(o => o.moebel).length >= HOECHSTENS) { klang.huepf(.5); sage('eig_voll'); return null; } if (ort === 'decke') e.y = PUNKTE.eigenes_punkte.decke[1]; const o = baueMoebel(e, r, r.nach); r.nimmAuf(o); return o; }
   /** Gültiger Platz für ein Stück, je nach Wand, Decke oder Boden. */
@@ -54,7 +55,7 @@ export function baueEinrichten(welt, zu) {
   function finde(x, y) { return raum().dinge.filter(o => o.moebel && !o.halter).filter(o => { const [a, b, w, h] = kasten(o), r = Math.max(4, (84 - Math.min(w, h)) / 2); return x > a - r && x < a + w + r && y > b - r && y < b + h + r; }).sort((a, b) => (b.neu.tiefe - a.neu.tiefe) + (Math.abs(b.neu.tiefe - a.neu.tiefe) < 90 ? (a.l.w * a.l.h - b.l.w * b.l.h) / 2e3 : 0))[0]; }
   return {
     an: false, get zieht() { return !!zug?.weit; }, get offen() { return auf > .02; }, orte, get wahl() { return wahl; }, get fach() { return fach; }, finde, kasten,
-    zeige() { this.an = true; auf = .03; wahl = null; zug = null; for (const p of raum().leute()) if (p.an) raum().stellen.loese(p); for (const k of raum().katzen) k.runter?.(); klang.fanfare(); sage(stand.eigenes.m.length ? 'eig_weiter' : ['eig_start', 'eig_ziehen']); zu(true); },
+    zeige() { const S = istSchlosszimmer(raum().name); this.an = true; auf = .03; wahl = null; zug = null; fach = 2; blatt = 0; for (const p of raum().leute()) if (p.an) raum().stellen.loese(p); for (const k of raum().katzen) k.runter?.(); klang.fanfare(); sage(S && !stand.gesehen.schlosseinrichten ? ['eig_schloss', 'eig_ziehen'] : heim(raum().name).m.length ? 'eig_weiter' : ['eig_start', 'eig_ziehen']); if (S) stand.gesehen.schlosseinrichten = 1; zu(true); },
     schliesse() { if (!this.an) return; this.an = false; if (zug?.o) { if (zug.neu) raum().gibAb(zug.o); else zug.o.amFinger = false; } zug = null; wahl = null; if (raum().name === 'eigenes') fotografiere(raum()); zu(false); },
     tick(dt) { zeit += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); for (const k in druck) druck[k].tick(dt); },
     male() {
@@ -62,15 +63,15 @@ export function baueEinrichten(welt, zu) {
       if (wahl && !zug) { const [x, y, w, h] = kasten(wahl), k = welt.kamera; ctx.save(); ctx.strokeStyle = '#fff8ee'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.setLineDash([16, 15]); ctx.lineDashOffset = -zeit * 24; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - k - 10, y - 10, w + 20, h + 20, 34) : ctx.rect(x - k - 10, y - 10, w + 20, h + 20); ctx.stroke(); ctx.restore(); }
       ctx.save(); ctx.translate(0, tief); papier(L + 14, 1008, sicht.breite - 28, 230, 60); ctx.restore();
       for (const o of orte()) {
-        const s = feder(o.k).w, an = o.fach === fach || (o.stueck && flaeche(o.stueck) && stand.eigenes[o.stueck[0]] === o.stueck.slice(2)); ctx.save(); ctx.translate(o.x, o.y + (o.stueck || o.k === 'blatt' || o.k === 'fertig' ? tief : 0)); ctx.scale(s, s); kreis(0, 0, o.r, { an });
-        if (o.fach !== undefined) { bild(REGAL[o.fach][1], 80); if (REGAL[o.fach][0] === 'schatz') ctx.drawImage(welt.schein, 6, 6, 46, 46); } else if (o.stueck) { if (!(zug?.n === o.stueck && zug.o)) bild(o.stueck, 128); if (!hab(o.stueck)) maleSchild(welt, 0, -o.r + 4, SCHEINPREIS[o.stueck], .82, true); }
+        const s = feder(o.k).w, an = o.fach === fach || (o.stueck && flaeche(o.stueck) && heim(raum().name)[o.stueck[0]] === o.stueck.slice(2)); ctx.save(); ctx.translate(o.x, o.y + (o.stueck || o.k === 'blatt' || o.k === 'fertig' ? tief : 0)); ctx.scale(s, s); kreis(0, 0, o.r, { an });
+        if (o.fach !== undefined) { bild(regal()[o.fach][1], 80); if (regal()[o.fach][0] === 'schatz') ctx.drawImage(welt.schein, 6, 6, 46, 46); } else if (o.stueck) { if (!(zug?.n === o.stueck && zug.o)) bild(o.stueck, 128); if (!hab(o.stueck)) maleSchild(welt, 0, -o.r + 4, SCHEINPREIS[o.stueck], .82, true); }
         else if (o.k === 'fertig') { const e = lage('zimmer_p_herz'), q = 80 / e.w * (1 + Math.sin(zeit * 3) * .05); ctx.scale(q, q); ctx.translate(-e.x - e.w / 2, -e.y - e.h / 2); male('zimmer_p_herz'); }
         else zeichen(o.k); ctx.restore();
       } ctx.restore();
     },
     ab(x, y) {
       const o = orte().find(o => Math.hypot(x - o.x, y - o.y) < o.r + 7); if (o) {
-        feder(o.k).v = -5; if (o.fach !== undefined) { fach = o.fach; blatt = 0; wahl = null; klang.punkt(o.fach); const s = 'eig_' + REGAL[fach][0]; if (!gesagt[s]) { gesagt[s] = 1; sage(s); } return s; }
+        feder(o.k).v = -5; if (o.fach !== undefined) { fach = o.fach; blatt = 0; wahl = null; klang.punkt(o.fach); const s = 'eig_' + regal()[fach][0]; if (!gesagt[s]) { gesagt[s] = 1; sage(s); } return s; }
         if (o.k === 'blatt') { blatt = (blatt + 1) % seiten(); klang.papier(); return 'blatt'; } if (o.k === 'fertig') { klang.fanfare(); this.schliesse(); for (const p of raum().leute()) { p.froh = 3; p.huepf(480); } streue('herz', 800, 500, 22, { v: 420 }); sage('eig_fertig_' + (1 + Math.floor(Math.random() * 2))); return 'fertig'; }
         if (o.stueck && !hab(o.stueck)) { const n = o.stueck; welt.kaufe({ preis: SCHEINPREIS[n], schein: true, satz: [], bild() { ctx.translate(0, -80); bild(n, 420); }, kauf() { stand.besitz.push('m_' + n); speichere(); sage('gekauft'); } }); return 'kauf_' + n; }
         if (o.stueck) { klang.huepf(.8); zug = { n: o.stueck, x0: x, y0: y, neu: true }; return 'nimm_' + o.stueck; }
