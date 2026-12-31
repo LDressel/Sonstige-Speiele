@@ -1,6 +1,6 @@
 // Offline-Unterstützung: Dateien werden beim ersten Öffnen gespeichert, danach läuft das Spiel auch ohne Internet.
 // Nach jeder Änderung die Zahl erhöhen.
-const CACHE = 'filzwelt-v15';
+const CACHE = 'filzwelt-v16';
 const FILES = ['./', './index.html', './stil.css', './manifest.webmanifest', ...['kern', 'figuren', 'effekte', 'kinderzimmer', 'raum', 'haus', 'ankleide', 'zauber', 'kaufen', 'katzen', 'eis', 'backen', 'wuensche', 'sachen', 'stellen', 'leben', 'wo', 'geraete', 'spielzeug', 'heim', 'einrichten', 'einhorn', 'kaefig', 'album', 'ostern', 'fund', 'jahreszeit', 'jahr', 'boot', 'meer', 'beutel', 'strand', 'camp', 'kroneninsel', 'ball', 'musik', 'cafeinsel', 'kochen', 'aufgaben', 'lernen', 'schatz', 'spiel'].map(n => `./js/${n}.js`), ...['puppen', 'moebel', 'geraete', 'kleidung', 'kinderzimmer', 'raeume', 'formen', 'katzen', 'eis', 'wuensche', 'sachen', 'stellen', 'orte', 'backen', 'einhoerner', 'jahr', 'inseln', 'musik', 'ball', 'woerter', 'lernen', 'koch', 'schloss'].map(n => `./daten/${n}.js`), './bilder/bilder.json', './ton/liste.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 // In kleinen Portionen laden und Absagen wiederholen: zu viele Anfragen auf einmal lehnt GitHub ab.
 const warte = ms => new Promise(f => setTimeout(f, ms));

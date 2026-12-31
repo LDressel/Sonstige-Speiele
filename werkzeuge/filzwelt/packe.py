@@ -55,6 +55,25 @@ def inseln():
     flaeche('krone_sand',76);flaeche('bambus_innen',78);[atlas(r+'_dinge',stuecke(namen(r+'_d_')),84,2048) for r in('krone','ball')];atlas('kleidung4',stuecke([n for n in namen('k_') if inselk(n)]),84,3000)
     flaeche('cafe_sand',76);flaeche('koch_innen',78,True,'#f3dcbc');flaeche('koch_tisch',55);atlas('cafe_dinge',stuecke(namen('cafe_d_')));KG=('_eisen','_deckel','_schuessel','_pfanne','_ofen','_kelle','_besen','_nudel','_teigkugel','_brett');koch=namen('koch_d_');atlas('koch_geraete',stuecke([n for n in koch if any('koch_d'+g in n for g in KG)]),78);atlas('koch_essen',stuecke([n for n in koch if not any('koch_d'+g in n for g in KG)]),80)
     atlas('geld_dinge',stuecke([n for n in namen('geld_d_') if '_note' not in n])+[geldschein('geld_d_note5',5,ganz('tiger'),1),geldschein('geld_d_note10',10,ganzes('rosalie'),1)],84,2048)
+def bildchen(lagen,g=200):
+    """Kleines Bild aus mehreren Teilen: (Name, x, y, Größe, Drehung), Mitte und Größe in Pixeln, Größe = längste Seite."""
+    o=Image.new('RGBA',(g*3,g*3))
+    for n,x,y,s,w in lagen:
+        a,_=zu(*lies(n));q=s/max(a.size);a=a.resize((max(1,round(a.width*q)),max(1,round(a.height*q))),Image.LANCZOS).rotate(w,Image.BICUBIC,expand=True);o.alpha_composite(a,(round(1.5*g+x-a.width/2),round(1.5*g+y-a.height/2)))
+    a=o.crop(o.getbbox());a.thumbnail((g,g),Image.LANCZOS);return a,dict(x=-a.width/2,y=-a.height/2,k=1.)
+def boot():
+    T_=[lies('boot_d_'+t) for t in('hinten','mast','vorn')];q=T_[0][1]['k'];x=min(m['x'] for _,m in T_);y=min(m['y'] for _,m in T_);im=Image.new('RGBA',(max(round((m['x']-x)*q)+a.width for a,m in T_),max(round((m['y']-y)*q)+a.height for a,m in T_)))
+    for a,m in T_:s=Image.new('RGBA',im.size);s.paste(a,(round((m['x']-x)*q),round((m['y']-y)*q)));im=Image.alpha_composite(im,s)
+    a=im.crop(im.getbbox());a.thumbnail((200,200),Image.LANCZOS);return a,dict(x=-a.width/2,y=-a.height/2,k=1.)
+def wunschbilder():
+    """Bilder für die Sprechblasen, immer geladen (daten/wuensche.js)."""
+    K='koch_d_';B=dict(
+     springen=[('strand_d_palme3',-55,-30,250,0),('strand_d_platsch',50,55,190,0)],angeln=[('strand_d_rute',-25,0,265,-38),('strand_d_fisch_orange',62,48,150,-12)],marsh=[('camp_d_flammen',0,-15,170,0),('camp_d_feuer_0',0,72,215,0),('camp_d_marsh_0',62,-68,82,12)],tanzen=[('ball_d_ukulele',-15,10,220,0),('ball_d_note',75,-60,90,0)],
+     waffel=[(K+'waffel_herz',0,0,230,0),(K+'sahne',0,8,95,0),(K+'erdbeere',-50,-32,66,-15),(K+'erdbeere',50,-32,66,15),(K+'erdbeere',0,62,66,0)],hotdog=[(K+'brot',0,0,260,0),(K+'wurst_1',0,0,235,0),(K+'gurke',-55,0,50,0),(K+'gurke',0,2,50,0),(K+'gurke',55,0,50,0)],
+     burger=[(K+'b_unten',0,72,215,0),(K+'b_bratling',0,45,215,0),(K+'b_kaese',0,26,225,0),(K+'b_tomate',0,10,205,0),(K+'b_salat',0,-6,235,0),(K+'b_oben',0,-48,220,0)],
+     pizza=[(K+'p_boden',0,0,240,0),(K+'p_sosse',0,0,205,0)]+[(K+'salami',x,y,58,0) for x,y in((-48,-38),(42,-48),(58,30),(-8,12),(-52,48))]+[(K+'basilikum',x,y,42,w) for x,y,w in((0,-55,0),(20,62,40))],
+     taco=[(K+'taco_hart_hinten',0,-14,230,0)]+[(K+n,x,-52-10*(1-abs(x)/70),70,0) for x,n in((-62,'salat'),(-25,'tomate'),(12,'hack'),(50,'salat'))]+[(K+'taco_hart_vorn',0,14,230,0)],thron=[('schloss_d_perlthron',0,0,200,0)])
+    atlas('wuensche',[('wunsch_'+n,*bildchen(l)) for n,l in B.items()]+[('wunsch_boot',*boot())],84,1024)
 SCHLOSSKATZEN='kroenchen graf roeschen bernstein saphir koralle mondschein rubina samtpfote smaragd'.split()
 def knopf(n,als):
     a,_=zu(*lies(n));a.thumbnail((190,190),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_'+als+'.webp',quality=88,method=6)
@@ -64,7 +83,7 @@ def schloss():
     for n in namen('schloss_w_')+namen('schloss_b_'):
         art=n[8];flaeche(n,76,art=='w',als='eigenes_'+n[8:]);a,m=lies(n);k=m['k'];x,y,g=(1100,300,300) if art=='w' else (1250,960,280);mu.append(('eigenes_t_'+n[8:],a.crop([round(v*k) for v in(x,y,x+g,y+g)]).resize((190,190),Image.LANCZOS),dict(x=0,y=0,k=1.)))
     atlas('schloss_dinge',[('eigenes_'+n[8:],a,m) for n,a,m in stuecke(namen('schloss_d_'))]+mu,82,2048);[atlas(k,stuecke(namen(k+'_')),breite=1024) for k in SCHLOSSKATZEN];atlas('katzen_schloss',[ganz(k) for k in SCHLOSSKATZEN],breite=1024)
-    knopf('krone_d_schloss','schloss');knopf('strand_d_palme3','palme')
+    wunschbilder();knopf('krone_d_schloss','schloss');knopf('strand_d_palme3','palme')
 if sys.argv[1:]==['inseln']:                                                     # nur die Inselbilder neu packen
     J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);inseln();schloss();J['punkte'].update({n:json.load(open(R+n+'.json')) for n in['schlosshalle_punkte']+[k+'_gelenke' for k in SCHLOSSKATZEN]});[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));sys.exit()
 inseln();schloss()

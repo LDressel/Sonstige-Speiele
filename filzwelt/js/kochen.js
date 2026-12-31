@@ -1,5 +1,6 @@
 // Kochspiel im Strandcafé: Wunsch ansehen, Gericht wählen, Schritt für Schritt zubereiten, servieren, zusammen essen.
 // Alle Gerichte laufen durch dieselbe Logik, ihre Schritte und Zutaten stehen in daten/koch.js. Nichts kann anbrennen.
+import { WUENSCHE } from '../daten/wuensche.js';
 import { ctx, aufLeinwand, male, lage, klang, sage, stand, speichere } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, steige, maleTeilchen, maleMittig, klemme, zufall, glatt, verdiene, gibMuenzen, muenzenUnterwegs } from './effekte.js';
@@ -40,8 +41,8 @@ const TYPISCH = { waffel: { g: 'waffel', f: 'herz', z: [{ n: 'sahne', m: 1 }, { 
 const foto = (d, g = 300, o) => aufLeinwand(g * 1.5, g * 1.5, () => { ctx.scale(g * 1.5 / RAHMEN, g * 1.5 / RAHMEN); ctx.translate(RAHMEN / 2, RAHMEN / 2); maleGericht(d, o); });
 
 export function baueKochen(welt) {
-  const k = stand.koch ||= { runden: 0 }, karten = speisekarte(k.runden || 0), h = welt.helena, f = {}, feder = n => f[n] ||= new Feder(0, 170, 8), typ = {}, fotos = new Map();
-  const leute = mische(['lewin', 'lotte', ...mische(stand.katzen).slice(0, 2).map(n => 'ganz_' + n), ...mische(stand.frei).slice(0, 2).map(n => 'ganz_' + n), 'krone_d_papagei_0', 'krone_d_krebs', 'krone_d_kroete']).slice(0, GAESTE_JE_RUNDE);
+  const k = stand.koch ||= { runden: 0 }, wunschVon = stand.wuensche.find(w => WUENSCHE[w.id]?.art === 'essen'), karten = speisekarte(k.runden || 0, wunschVon && WUENSCHE[wunschVon.id]), h = welt.helena, f = {}, feder = n => f[n] ||= new Feder(0, 170, 8), typ = {}, fotos = new Map();
+  const leute = mische(['lewin', 'lotte', ...mische(stand.katzen).slice(0, 2).map(n => 'ganz_' + n), ...mische(stand.frei).slice(0, 2).map(n => 'ganz_' + n), 'krone_d_papagei_0', 'krone_d_krebs', 'krone_d_kroete']).slice(0, GAESTE_JE_RUNDE); if (wunschVon && wunschVon.wer !== 'helena') { const i = leute.indexOf(wunschVon.wer); if (i >= 0) leute.splice(i, 1); else leute.pop(); leute.unshift(wunschVon.wer); }
   let zeit = 0, t = 0, nr = -1, phase = 'gruss', schritt = 0, w = null, d = null, karte = null, zug = null, fehler = null, versucht = false, gut = 0, lohn = 0, laeuft = true, da = 0, tube = null, bak = null, neu = true, dreht = 0, wurf = 0, rollt = 0, decke = null, satz = null, fertigs = [], bisse = [], schieb = 0, brutzel = 0;
   const G = () => GERICHTE[d.g], S = () => G().schritte[schritt], wechsle = p => { phase = p; t = 0; }, gast = () => leute[nr], puppe = n => welt.puppen.find(p => p.wer === n);
   const wunschSaetze = () => [`will_${w.g}${w.f ? '_' + w.f : ''}`, w.reihe ? 'will_reihe' : 'will_dazu', ...w.z.flatMap(q => q.m ? ['zahl_' + q.m, 'z_' + q.n] : ['z_' + q.n])];
@@ -67,7 +68,7 @@ export function baueKochen(welt) {
   const kannWeiter = () => d.belag.length > 0;
   function serviere() { zug = null; tube = null; if (G().art === 'stapel') d.zu = .01; neu = true; klang.ring(); feder('glocke').v = 5; wechsle('servier'); }
   function urteil() {
-    const u = pruefe(d, w); if (!u) { if (!versucht) gut++; fertigs.push({ gast: gast(), c: foto(d, 380, { teller: false }) }); wechsle('danke'); klang.fanfare(); h.froh = 3; feder('gast').v = 7; const p = puppe(gast()); if (p) { p.froh = 4; p.huepf(520); } streue('herz', 230, 380, 14, { v: 280 }); const n = nr; sage('koch_danke_' + (1 + nr % 3)).then(() => setTimeout(() => { if (laeuft && nr === n) naechster(); }, 500)); return; }
+    const u = pruefe(d, w); if (!u) { if (!versucht) gut++; welt.getan('essen', w.g, w.f); fertigs.push({ gast: gast(), c: foto(d, 380, { teller: false }) }); wechsle('danke'); klang.fanfare(); h.froh = 3; feder('gast').v = 7; const p = puppe(gast()); if (p) { p.froh = 4; p.huepf(520); } streue('herz', 230, 380, 14, { v: 280 }); const n = nr; sage('koch_danke_' + (1 + nr % 3)).then(() => setTimeout(() => { if (laeuft && nr === n) naechster(); }, 500)); return; }
     versucht = true; fehler = u; feder('blase').v = 5; klang.fluester(); d.zu = 0; neu = true;
     if (u.art === 'form') { beginne(G().schritte.findIndex(s => s.art === 'form')); fehler = u; sage([G().falscheForm, S().satz]); return; }
     schritt = G().schritte.length - 1; wechsle('koch'); sage(u.art === 'fehlt' ? ['koch_fehlt', 'z_' + u.n] : u.art === 'zuviel' ? ['koch_zuviel', 'z_' + u.n, 'koch_weg'] : u.art === 'menge' ? ['koch_menge', 'zahl_' + u.m, 'z_' + u.n, ...(u.viel ? ['koch_weg'] : [])] : 'koch_reihe');
@@ -83,7 +84,7 @@ export function baueKochen(welt) {
 
   const schalen = () => { const z = G().zutaten, a = 1600 / z.length; return z.map((n, i) => ({ n, x: a * (i + .5), y: SCHALE, b: Math.min(100, a / 2) })); };
   const sz = {
-    name: 'kochen', eigen: true, orte: { M, GLOCKE, RAUS, BLASE, WAHLY, TELLER }, karten, leute, get phase() { return phase; }, get schritt() { return d && phase === 'koch' ? S().art : null; }, get w() { return w; }, get d() { return d; }, get fehler() { return fehler; }, get gut() { return gut; }, get lohn() { return lohn; }, get nr() { return nr; }, get tube() { return tube; }, get bisse() { return bisse; }, get dreht() { return dreht; }, get deckt() { return decke?.n.size; }, schalen: () => schalen(), WAHL,
+    name: 'kochen', eigen: true, get mittendrin() { return phase !== 'nochmal'; }, orte: { M, GLOCKE, RAUS, BLASE, WAHLY, TELLER }, karten, leute, get phase() { return phase; }, get schritt() { return d && phase === 'koch' ? S().art : null; }, get w() { return w; }, get d() { return d; }, get fehler() { return fehler; }, get gut() { return gut; }, get lohn() { return lohn; }, get nr() { return nr; }, get tube() { return tube; }, get bisse() { return bisse; }, get dreht() { return dreht; }, get deckt() { return decke?.n.size; }, schalen: () => schalen(), WAHL,
     betritt() { stand.gesehen.kochen = 1; welt.leisteWeg(true); for (const g of WAHL) typ[g] = foto(muster(TYPISCH[g]), 260); naechster(); }, verlasse() { laeuft = false; welt.leisteWeg(false); fotos.clear(); speichere(); },
     tick(dt) {
       zeit += dt; t += dt; for (const n in f) f[n].tick(dt); for (const q of fertigs) q.f?.tick(dt); for (const p of welt.puppen) if (p !== h) p.tick(dt); da = Math.min(1, da + dt * 1.3); schieb += ((phase === 'koch' && S().art === 'belegen' ? 1 : 0) - schieb) * Math.min(1, dt * 9);

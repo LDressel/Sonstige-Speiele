@@ -22,9 +22,9 @@ export const SCHLOSSREGAL = [
 ];
 /** Die drei Zimmer. w, b, m: so sehen sie beim ersten Besuch aus, danach gilt der Spielstand. */
 export const SCHLOSSZIMMER = {
-  schlosssaal: { w: 'saal', b: 'marmor', m: [['laeufer', 800, 900], ['perlthron', 800, 815], ['buntglas', 480, 400], ['buntglas', 1120, 400]] },
-  schlossmond: { w: 'mond', b: 'lagune', m: [['muschelteppich', 800, 910], ['muschelbett', 560, 820], ['seefenster', 1090, 400]] },
-  schlosskatzen: { w: 'katzen', b: 'bambus', m: [['pfotenteppich', 800, 915], ['katzenschloss', 520, 815], ['katzenbild', 1000, 360]] },
+  schlosssaal: { w: 'saal', b: 'marmor', start: [560, 960], m: [['laeufer', 800, 900], ['perlthron', 800, 815], ['buntglas', 480, 400], ['buntglas', 1120, 400]] },
+  schlossmond: { w: 'mond', b: 'lagune', start: [870, 960], m: [['muschelteppich', 800, 910], ['muschelbett', 560, 820], ['seefenster', 1090, 400]] },
+  schlosskatzen: { w: 'katzen', b: 'bambus', start: [870, 960], m: [['pfotenteppich', 800, 915], ['katzenschloss', 520, 815], ['katzenbild', 1000, 360]] },
 };
 export const HOECHSTENS_KATZEN = 4;                                                  // je Schlosszimmer
 export const SCHLOSSPLAETZE = [[1020, 995], [560, 1000], [1500, 990], [120, 990], [1600, 905], [60, 905], [-120, 985], [1760, 985]];

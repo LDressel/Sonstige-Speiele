@@ -163,7 +163,7 @@ SITZE=[(-1.75,3.0),(1.75,3.0),(-3.0,1.35),(3.0,1.35),(-6.5,2.9),(-6.2,.9),(-7.9,
 def halle(d):
     wand_('saal');teil('boden');group('lf',(0,-1.2,0));setz(lambda:(laeufer(),None),0,1.6,0,1.35)
     d('torsaal',L(tor,'#d98a94','#e8a9ae',zeichen_krone),0,4.0);d('tormond',L(tor,'#9d90cf','#b7abe0',zeichen_mond),-5.0,4.0,0,.92);d('torkatzen',L(tor,'#79bfa8','#9fd3bd',zeichen_pfote),5.0,4.0,0,.92);d('strandtor',strandtor,-8.3,4.0)
-    d('fenster',buntglas,8.3,4.05,1.5);d('ritter',ritter,3.15,3.3,0,.92);d('maus',L(maus),0,0,0);d('saeule',blumensaeule,-3.2,3.3,0,.95);d('leuchter',[L(perlenleuchter),L(perlenleuchter,True)] if 0 else [L(perlenleuchter,False),L(perlenleuchter,True)],0,1.5,4.98,.78);d('banner',banner,-2.05,4.05,3.1,.8);d('banner2',L(banner,'#5f9fb8'),2.05,4.05,3.1,.8)
+    d('fenster',buntglas,8.3,4.05,1.5);d('ritter',ritter,3.15,3.3,0,.92);d('maus',L(maus),0,0,0);d('saeule',blumensaeule,-3.2,3.3,0,.95);d('leuchter',[L(perlenleuchter),L(perlenleuchter,True)] if 0 else [L(perlenleuchter,False),L(perlenleuchter,True)],0,1.5,4.76,.6);d('banner',banner,-2.05,4.05,3.1,.8);d('banner2',L(banner,'#5f9fb8'),2.05,4.05,3.1,.8)
     for i,(x,y) in enumerate(SITZE):d(f'sockel{i+1}',sockel,x,y);d(f'kissen{i+1}',L(samtkissen,(SAMT,TUERKIS,LILA,KORALLE,HONIG)[i%5]),x,y-.02,.7,1,0,f'sockel{i+1}')
     return [(lambda:blumensaeule(),(),-3.9,-3.3,-1.2,1.0),(lambda:blumensaeule(),(),3.9,-3.3,-1.2,1.0)]
 if __name__=='__main__':

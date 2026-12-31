@@ -36,7 +36,7 @@ import { SCHLOSSZIMMER } from '../daten/schloss.js';
 import { ORTE } from '../daten/orte.js';
 import { INSELWARE } from '../daten/kleidung.js';
 
-const IMMER = ['helena', 'lewin', 'lotte', 'kleidung', 'kleidung2', 'kleidung3', 'kleidung4', 'zimmer_klein', 'haus_himmel', 'haus_wiese', 'haus_rahmen', 'haus_dinge', 'haus_mini', 'katzen_klein', 'katzen_schloss', 'symbole', 'sachen_dinge', 'einhorn_dinge', 'boot_dinge'];
+const IMMER = ['helena', 'lewin', 'lotte', 'kleidung', 'kleidung2', 'kleidung3', 'kleidung4', 'zimmer_klein', 'haus_himmel', 'haus_wiese', 'haus_rahmen', 'haus_dinge', 'haus_mini', 'katzen_klein', 'katzen_schloss', 'symbole', 'wuensche', 'sachen_dinge', 'einhorn_dinge', 'boot_dinge'];
 const ATLAS = { haus: [], zauber: ['zauber_himmel', 'zauber_wiese', 'zauber_dinge', 'zauber_klein'],
   eis: ['eisstand_wand', 'eisstand_boden', 'eis_dinge', 'eis_d_theke', 'eis_d_markise', 'zauber_klein'], backen: ['kueche_haus', 'back_dinge', 'eis_dinge', 'eis_d_theke', 'zauber_klein'] };
 const INSELSTUECK = new Set(Object.values(INSELWARE).flat());
@@ -140,7 +140,7 @@ let zuletzt = 0;
 function lauf(t) {
   requestAnimationFrame(lauf);                                                       // zuerst: ein einzelner Fehler hält das Spiel nicht an
   const dt = Math.min(.034, (t - zuletzt) / 1000 || 0); zuletzt = t; zeit += dt; blende += klemme(blendeZiel - blende, -dt * 4, dt * 5);
-  helena.tick(dt); szene.tick(dt); anziehen.tick(dt); laden.tick(dt); bambus.tick(dt); einrichten.tick(dt); lernen.tick(dt); schatz.tick(dt); kauf.tick(dt); kaefig.tick(dt); album.tick(dt); jahr.tick(dt); beutel.tick(dt); wuensche.tick(dt, gestartet && !wechsel && !obere()); hinweis(dt); zeichne(dt);
+  helena.tick(dt); szene.tick(dt); anziehen.tick(dt); laden.tick(dt); bambus.tick(dt); einrichten.tick(dt); lernen.tick(dt); schatz.tick(dt); kauf.tick(dt); kaefig.tick(dt); album.tick(dt); jahr.tick(dt); beutel.tick(dt); wuensche.tick(dt, gestartet && !wechsel && !obere(), wechsel); hinweis(dt); zeichne(dt);
 }
 
 /* ---------- Hinweise, wenn 8 Sekunden nichts passiert ---------- */
@@ -177,7 +177,7 @@ cv.addEventListener('pointermove', e => {
   if (szene.zieh) { for (const q of e.getCoalescedEvents?.() || []) szene.zieh(...zuBuehne(q)); return szene.zieh(...zuBuehne(e)); }
   if (!folgt || szene.eigen) return; const [x, y] = zuBuehne(e); gezogen ||= Math.hypot(x + kamera - ab[0], y - ab[1]) > 45; if (gezogen && Math.hypot(x + kamera - helena.x, y - helena.y) > 40) geh(x + kamera, y);
 });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId !== finger) return; finger = null; folgt = false; if (schiebt) { schiebt = null; if (!obere()) return; } if (ziehe) { const z = ziehe, [x, y] = zuBuehne(e); ziehe = null; if (z.bewegt) getippt.push(z.los(x + kamera, y)); else tippe(...ab); return; } const lg = anziehen && obere(); if (lg) lg.los(...zuBuehne(e)); else szene?.los?.(...zuBuehne(e)); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId !== finger) return; finger = null; folgt = false; if (schiebt) { schiebt = null; if (!obere()) return; } if (ziehe) { const z = ziehe, [x, y] = zuBuehne(e); ziehe = null; if (z.bewegt) { const n = z.los(x + kamera, y); getippt.push(n); if (String(n).startsWith('stelle_')) welt.getan('ding', szene.name, n.slice(7)); } else tippe(...ab); return; } const lg = anziehen && obere(); if (lg) lg.los(...zuBuehne(e)); else szene?.los?.(...zuBuehne(e)); });
 for (const n of ['touchend', 'touchstart', 'touchmove', 'gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(n, e => { if (n === 'touchend') tonAn(); if (e.cancelable && !(e.target.closest && e.target.closest('button'))) e.preventDefault(); }, { passive: false });
 
 /* ---------- Anzeige und Start ---------- */
@@ -213,7 +213,7 @@ los.addEventListener('click', () => {
   await ladeEigene(); const p = PUNKTE.zimmer_punkte; for (const w of ['helena', 'lewin', 'lotte']) welt.puppen.push(new Puppe(w, 800, 930, p.horizont[1], p.fuss[1])); helena = welt.puppen[0]; helena.schritt = klang.schritt;
   anziehen = baueAnziehen(welt, () => knoepfe(false));
   laden = baueAnziehen(welt, () => {}, true); bambus = baueAnziehen(welt, ziel => oeffne(ziel || 'kroneninsel'), 'insel'); lernen = baueLernen(welt); schatz = baueSchatz(welt); kauf = baueKauf(welt); kaefig = baueKaefig(welt); album = baueAlbum(welt); jahr = baueJahr(welt); beutel = baueBeutel(welt); einrichten = baueEinrichten(welt, auf => { $('#leiste').hidden = auf; welt.richtetEin = auf; ruhe = 0; }); wuensche = baueWuensche(welt); verteile(welt.katzenOrt);
-  await ladeBilder([...atlanten(ort), 'symbole', 'katzen_klein', 'katzen_schloss', 'sachen_dinge', 'einhorn_dinge']); setze(ort); requestAnimationFrame(lauf); FW.bereit = Math.round(performance.now());
+  await ladeBilder([...atlanten(ort), 'symbole', 'wuensche', 'katzen_klein', 'katzen_schloss', 'sachen_dinge', 'einhorn_dinge']); setze(ort); requestAnimationFrame(lauf); FW.bereit = Math.round(performance.now());
   await Promise.all([ladeStimmen().catch(() => {}), ladeBilder(IMMER)]); los.disabled = false;
   if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

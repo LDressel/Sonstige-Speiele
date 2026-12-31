@@ -55,7 +55,7 @@ python packe.py                        # roh/*.png -> filzwelt/bilder/*.webp und
 - Sommer, Herbst, Winter: Gegenstände und Aufstellung in `jahr_teile.py` (`python raeume.py sommer alles`); Spiele: `filzwelt/js/jahreszeit.js`, Drehrad: `jahr.js`, Funde (auch für Ostern): `fund.js`, Plätze und Inhalte: `filzwelt/daten/jahr.js`
 - Filzschule: Wörter, Silben, Reime und Anlaute in `filzwelt/daten/woerter.js`, Spiele je Station und Stempelzahl in `daten/lernen.js`, Aufgaben in `js/aufgaben.js`, Bedienung in `js/lernen.js`. Neues Wort: Zeile in `woerter.js`, Bild in `wortbilder.py` oder `WORTE` (`packe.py`), Text `wort_<name>` in `texte.json`
 - Preise in Scheinen: `SCHULWARE` (`kleidung.js`), `SCHEINPREIS` (`moebel.js`), `EISNEU` (`eis.js`), `SCHMUCKPREISE` (`einhoerner.js`), `schein: 1` (`katzen.js`)
-- Preise: `filzwelt/daten/kleidung.js`, `katzen.js`, `orte.js`; Wünsche: `wuensche.js`; Eis-Stufen: `eis.js`; Backen: `backen.js`
+- Preise: `filzwelt/daten/kleidung.js`, `katzen.js`, `orte.js`; Wünsche: `wuensche.js` (`insel:` = erst nach dem Freikauf dieser Insel; Essenswünsche kommen in der Strandküche als erster Gast; Bilder dafür: `wunschbilder()` in `packe.py`, Atlas `wuensche`); Eis-Stufen: `eis.js`; Backen: `backen.js`
 - Was man ziehen, füllen, essen und kombinieren kann: `filzwelt/daten/sachen.js`; wo sich Figuren hinsetzen: `filzwelt/daten/stellen.js`
 - Formen und Verwandlungen der Zauberwerkstatt: `filzwelt/daten/formen.js`
 - Kinderzimmer (Tippflächen, Startplätze, Hinweise): `filzwelt/daten/kinderzimmer.js`

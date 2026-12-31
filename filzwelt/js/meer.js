@@ -18,7 +18,7 @@ export function baueMeer(welt) {
   const fahre = (x, y, hin = null) => { boot.zx = klemme(x, ...BOOT.x); boot.zy = klemme(y, ...BOOT.y); boot.hin = hin; };
   /** Insel ist erreicht oder angetippt: landen, kaufen oder freundlich vertrösten. */
   function besuche(i) {
-    if (stand.inseln[i.n]) { boot.jubel = 2.2; klang.fanfare(); klang.kichern(); streue('herz', boot.x, boot.y - 150, 12, { v: 260 }); i.f.v = 3; sage('da_' + i.n); if (i.szene) setTimeout(() => { if (welt.szene === sz) welt.oeffne(i.szene); }, 1300); return i.n; }
+    if (stand.inseln[i.n]) { boot.jubel = 2.2; klang.fanfare(); klang.kichern(); streue('herz', boot.x, boot.y - 150, 12, { v: 260 }); i.f.v = 3; sage('da_' + i.n); welt.getan('boot'); if (i.szene) setTimeout(() => { if (welt.szene === sz) welt.oeffne(i.szene); }, 1300); return i.n; }
     if (i !== naechste()) { i.f.v = 3; naechste().f.v = 4; klang.fluester(); sage('insel_spaeter'); return 'spaeter_' + i.n; }
     const ware = { preis: i.preis, satz: ['n_' + i.n], bild() { maleMittig(pre + 'insel_' + i.n, 0, -130, 430); }, kauf() { stand.inseln[i.n] = 1; speichere(); i.weg = .01; boot.jubel = 5; sage(i.n + '_auf'); } };
     if (stand.muenzen >= i.preis) welt.beutel.zeige(ware); else welt.kaufe({ ...ware, hilfe: true }); return 'kaufen_' + i.n;

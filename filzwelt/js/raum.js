@@ -14,7 +14,7 @@ import { maleSchild } from './kaufen.js';
 import { baueMoebel, ablagen, setzeHin } from './einrichten.js';
 import { MOEBEL } from '../daten/moebel.js';
 import { zuKaufen } from '../daten/katzen.js';
-import { SCHLOSSPLAETZE } from '../daten/schloss.js';
+import { SCHLOSSPLAETZE, SCHLOSSZIMMER } from '../daten/schloss.js';
 import { heim, istHeim, istSchlosszimmer } from './heim.js';
 import { macheEinhorn } from './einhorn.js';
 import { macheOstern } from './ostern.js';
@@ -23,7 +23,7 @@ import { macheJahreszeit, istJahr } from './jahreszeit.js';
 export const BODEN = { x: [XL, XR], y: [860, 1005] };
 /** zusatz(welt, raum): eigene Teile eines Zimmers, siehe kinderzimmer.js */
 export function baueRaum(name, welt, zusatz = null) {
-  const mein = istHeim(name), ich = mein && heim(name), R = mein ? { dinge: {}, hinweise: {}, start: [800, 950] } : RAEUME[name], P = PUNKTE[(mein ? 'eigenes' : name) + '_punkte'], pre = name + '_d_', hz = P._horizont[1], fy = P._fuss[1], dinge = [], nach = {};
+  const mein = istHeim(name), ich = mein && heim(name), R = mein ? { dinge: {}, hinweise: {}, start: SCHLOSSZIMMER[name]?.start || [800, 950] } : RAEUME[name], P = PUNKTE[(mein ? 'eigenes' : name) + '_punkte'], pre = name + '_d_', hz = P._horizont[1], fy = P._fuss[1], dinge = [], nach = {};
   let zeit = 0, tanz = 0, taste = 0; const schwarm = [];                        // schwarm: herausgesprungene Dinge
   for (const n of [...P._folge, ...Object.keys(R.dinge).filter(n => R.dinge[n].bild)]) {
     const d = R.dinge[n]; if (!d) continue; if (d.bild) P[n] = [lage(d.bild).x + lage(d.bild).w / 2, lage(d.bild).y + lage(d.bild).h, d.y]; const mehr = gibt(pre + n + '_0'); let zahl = 0; while (gibt(pre + n + '_' + zahl)) zahl++;

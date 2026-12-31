@@ -76,8 +76,8 @@ export function wunsch(g, S) {
   if (S.menge && G.art !== 'stapel') mische(z.filter(q => ZUTATEN[q.n].zahl && !G.streut?.includes(q.n))).slice(0, S.menge).forEach(q => { q.m = zieh(MENGEN); });
   return { g, f: G.form ? zieh(G.form) : null, z, reihe: !!(G.reihe && S.reihe) };
 }
-/** Drei verschiedene Gerichte, in der allerersten Runde zuerst eine Waffel. */
-export function speisekarte(runden) { const l = mische(Object.keys(GERICHTE)); if (!runden) l.sort((a, b) => (b === 'waffel') - (a === 'waffel')); return l.slice(0, GAESTE_JE_RUNDE).map(g => wunsch(g, stufe(runden))); }
+/** Drei verschiedene Gerichte, in der allerersten Runde zuerst eine Waffel. zuerst = { gericht, form }: Wunsch aus der Sprechblase. */
+export function speisekarte(runden, zuerst) { const l = mische(Object.keys(GERICHTE)); if (!runden) l.sort((a, b) => (b === 'waffel') - (a === 'waffel')); if (zuerst) l.sort((a, b) => (b === zuerst.gericht) - (a === zuerst.gericht)); const k = l.slice(0, GAESTE_JE_RUNDE).map(g => wunsch(g, stufe(runden))); if (zuerst?.form) k[0].f = zuerst.form; return k; }
 /** Vergleicht das Essen mit dem Wunsch und nennt den ersten Unterschied, sonst null. */
 export function pruefe(d, w) {
   const G = GERICHTE[w.g], zahl = n => d.belag.filter(b => b.n === n).length;

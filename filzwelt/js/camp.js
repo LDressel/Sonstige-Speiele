@@ -28,7 +28,7 @@ export function baueCamp(welt) {
   /** Puppe zum Feuer schicken und ihr einen Marshmallow geben, ein zweiter Tipp isst ihn auf. */
   function marsh(l) {
     if (!l.marsh) { const u = von('feuer')[0], i = leute.indexOf(l), nah = Math.hypot(platz(l).x - u.x, platz(l).y - u.y) < 340 && Math.abs(platz(l).x - u.x) > 110; const los = () => { l.marsh = { t: 0 }; klang.plopp(); }; if (nah) los(); else { geh(l, amFeuer(l, u), klemme(u.y + [6, 10, -18][i], ...Y), los); } l.p.froh = 2; return 'marsh_' + l.wer; }
-    if (l.marsh.t < 2.6) { klang.feuer(); return 'roestet'; } l.marsh = null; klang.mampf(); l.p.froh = 4; const q = platz(l); streue('herz', q.x, q.y - 230 * q.g / .56, 8); l.satt = (l.satt || 0) + 1; if (leute.every(q => q.satt)) sage('camp_muede', true); return 'mampf_' + l.wer;
+    if (l.marsh.t < 2.6) { klang.feuer(); return 'roestet'; } l.marsh = null; klang.mampf(); l.p.froh = 4; const q = platz(l); streue('herz', q.x, q.y - 230 * q.g / .56, 8); l.satt = (l.satt || 0) + 1; welt.getan('marsh'); if (leute.every(q => q.satt)) sage('camp_muede', true); return 'mampf_' + l.wer;
   }
   const sz = {
     name: 'camp', eigen: true, m, leute, orte: { KISTE, SCHILD, MOND, HAKEN }, fachX, get phase() { return phase; }, get offen() { return offen; }, get feuer() { return feuer; }, get dunkel() { return dunkel; }, platz,
