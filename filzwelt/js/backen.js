@@ -1,5 +1,5 @@
 // Backen: Zutaten in die Schüssel ziehen, rühren, in den Ofen, glasieren, frei schmücken, Stücke verteilen
-import { ctx, male, lage, klang, sage, stand, speichere, H, aufLeinwand, behalteBild } from './kern.js';
+import { imRaum, ctx, male, lage, klang, sage, stand, speichere, H, aufLeinwand, behalteBild } from './kern.js';
 import { Feder, schatten, BISS0, BISS } from './figuren.js';
 import { streue, steige, maleTeilchen, maleMittig, glatt, klemme, zufall, gibMuenzen, verdiene } from './effekte.js';
 import { kreis, maleKopf } from './ankleide.js';
@@ -22,16 +22,16 @@ export function baueBacken(welt) {
   const federn = (g, x, y, z) => { ctx.save(); ctx.translate(x, y); ctx.scale(1 + g.w * .04, 1 - g.w * .08); z(); ctx.restore(); }, plaetze = () => SCHMUCK.map((n, i) => ({ n, x: 100 + i * 127.3, y: 985 }));
   const kasten = (n, x, y, s) => { const l = lage('back_d_' + n); return [x + l.x * s, y + l.y * s, l.w * s, l.h * s]; }, inK = ([a, b, c, d], x, y, r = 0) => x > a - r && x < a + c + r && y > b - r && y < b + d + r;
   const tortenK = () => { const [a, b, c, d] = kasten(gestalt + '_boden', M, T, TK); return [a - 5, b - 45, c + 10, d + 30]; }, ofenK = () => kasten('ofen_1', 400, T, 1), kX = w => { const p = puppe(w); return [LEUTE.find(l => l[0] === w)[1], 560]; };
-  const wirfZutat = n => { drin.push(n); f.schuessel.v = 3; klang.plumps(.6); streue(n === 'mehl' ? 'punkt' : 'stern', M, 640, 9, { gross: .6 }); teig = drin.length > 1 ? 2 : 1; h.froh = 1.5; if (drin.length === ZUTATEN.length) setTimeout(() => laeuft && wechsle('geschmack', 'back_geschmack'), 700); };
-  function wirfExtra(n) { extra.push(n); f.schuessel.v = 3; klang.plumps(.6); klang.blubb(); streue(n === 'bunt' ? 'stern' : 'punkt', M, 640, 12, { gross: .6 }); h.froh = 1.5; sage('g_' + n); if (extra.length >= HOECHSTENS || n === 'bunt') setTimeout(() => laeuft && phase === 'geschmack' && wechsle('ruehren', 'back_ruehren'), 1700); }
+  const wirfZutat = n => { drin.push(n); f.schuessel.v = 3; klang.plumps(.6); streue(n === 'mehl' ? 'punkt' : 'stern', M, 640, 9, { gross: .6 }); teig = drin.length > 1 ? 2 : 1; h.froh = 1.5; if (drin.length === ZUTATEN.length) imRaum(() => laeuft && wechsle('geschmack', 'back_geschmack'), 700); };
+  function wirfExtra(n) { extra.push(n); f.schuessel.v = 3; klang.plumps(.6); klang.blubb(); streue(n === 'bunt' ? 'stern' : 'punkt', M, 640, 12, { gross: .6 }); h.froh = 1.5; sage('g_' + n); if (extra.length >= HOECHSTENS || n === 'bunt') imRaum(() => laeuft && phase === 'geschmack' && wechsle('ruehren', 'back_ruehren'), 1700); }
   function fertig() {
     behalteTorte(); wechsle('ende'); klang.fanfare(); for (const [w] of LEUTE) puppe(w).froh = 3; for (let i = 0; i < 5; i++) streue('stern', M + zufall(-250, 250), 420, 6, { v: 260 }); sage('back_ende').then(() => { if (laeuft && phase === 'ende') wechsle('essen', 'back_essen'); });
   }
   function isst(w) { const p = puppe(w); satt[w] = { alt: p.hand }; p.hand = { n: 'stueck', l: lage('eigen_stueck'), bild: () => 'eigen_stueck', zug: { iss: 4, gr: 165 } }; p.tut = { art: 'essen', t: 0, n: 0, von: 4 }; p.froh = 0; klang.huepf(1); }
   const gibZurueck = w => { const q = satt[w], p = puppe(w); if (!q || q.fertig) return; q.fertig = true; p.hand = q.alt; p.tut = null; };
-  const alleSatt = () => { wechsle('satt'); stand.torten++; const n = Math.min(6, 3 + Math.floor(arten.size / 2)); verdiene(n); klang.fanfare(); sage('back_satt').then(() => { if (!laeuft) return; gibMuenzen(n, 800, 330); setTimeout(() => { if (laeuft) wechsle('nochmal', 'back_mit'); }, n * 1100 + 1800); }); };
+  const alleSatt = () => { wechsle('satt'); stand.torten++; const n = Math.min(6, 3 + Math.floor(arten.size / 2)); verdiene(n); klang.fanfare(); sage('back_satt').then(() => { if (!laeuft) return; gibMuenzen(n, 800, 330); imRaum(() => { if (laeuft) wechsle('nochmal', 'back_mit'); }, n * 1100 + 1800); }); };
   const sz = {
-    name: 'backen', eigen: true, get phase() { return phase; }, get deko() { return deko; }, get ofen() { return ofen; }, get runden() { return runden; }, plaetze, tortenK, get guss() { return guss; }, get satt() { return satt; }, get extra() { return extra; }, get gestalt() { return gestalt; }, gs, HERZ,
+    name: 'backen', eigen: true, get mittendrin() { return phase !== 'nochmal'; }, get phase() { return phase; }, get deko() { return deko; }, get ofen() { return ofen; }, get runden() { return runden; }, plaetze, tortenK, get guss() { return guss; }, get satt() { return satt; }, get extra() { return extra; }, get gestalt() { return gestalt; }, gs, HERZ,
     betritt() { sage('raum_backen'); }, verlasse() { laeuft = false; for (const w in satt) gibZurueck(w); toene.clear(); },
     tick(dt) {
       zeit += dt; t += dt; for (const k in f) f[k].tick(dt); gf.forEach(g => g.tick(dt)); gussT = Math.min(1, gussT + dt * 1.6); for (const [w] of LEUTE) if (w !== 'helena') puppe(w).tick(dt);
@@ -64,12 +64,12 @@ export function baueBacken(welt) {
     ab(x, y) {
       if (phase === 'zutat') { const z = ZUTATEN.find(([n, zx]) => !drin.includes(n) && Math.abs(x - zx) < 90 && y > 590 && y < T + 40); if (z) { zug = { n: z[0], x, y, x0: x, y0: y }; klang.huepf(.8); return z[0]; } }
       if (phase === 'geschmack') { if (Math.hypot(x - HERZ[0], y - HERZ[1]) < 88) { klang.knopf(); wechsle('ruehren', 'back_ruehren'); return 'herz'; } const q = gs().find(q => !extra.includes(q.n) && Math.abs(x - q.x) < 74 && y > 860 && y < 1060); if (q && extra.length < HOECHSTENS) { zug = { n: q.n, x, y, extra: true }; klang.huepf(.8); return q.n; } }
-      if (phase === 'formwahl') { const i = FORMEN.findIndex((n, i) => Math.hypot(x - 430 - i * 370, y - 330) < 160); if (i >= 0) { gestalt = FORMEN[i]; gf[i].v = 5; klang.glitzer(); streue('stern', 430 + i * 370, 330, 12); setTimeout(() => laeuft && phase === 'formwahl' && wechsle('form', 'back_form'), 700); return gestalt; } }
+      if (phase === 'formwahl') { const i = FORMEN.findIndex((n, i) => Math.hypot(x - 430 - i * 370, y - 330) < 160); if (i >= 0) { gestalt = FORMEN[i]; gf[i].v = 5; klang.glitzer(); streue('stern', 430 + i * 370, 330, 12); imRaum(() => laeuft && phase === 'formwahl' && wechsle('form', 'back_form'), 700); return gestalt; } }
       if (phase === 'ruehren' && Math.hypot(x - M, (y - 720) * 1.2) < 330) { zug = { n: 'ruehren', x, y, ruehr: true }; winkel = Math.atan2((y - 712) * 2, x - M); klang.wusch(); return 'ruehren'; }
       if (phase === 'form' && inK(kasten('schuessel_3', M, T, SK), x, y, 25)) { zug = { n: 'schuessel', x, y }; klang.huepf(.8); return 'schuessel'; }
       if ((phase === 'ofen' && Math.abs(x - form.x) < 130 && y > 660 && y < T + 40) || (phase === 'raus' && Math.abs(x - 400) < 220 && y > 420 && y < T + 30)) { zug = { n: 'form', x, y }; klang.huepf(.8); return 'form'; }
       if (phase === 'guss' || phase === 'deko') {
-        const i = GN.findIndex((g, i) => Math.hypot(x - 112, y - 214 - i * 113) < 62); if (i >= 0) { guss2 = guss; guss = GN[i]; gussT = 0; klang.blubb(); f.torte.v = 2; streue('stern', M, 480, 10); if (phase === 'guss') setTimeout(() => laeuft && phase === 'guss' && wechsle('deko', 'back_deko'), 900); return guss; }
+        const i = GN.findIndex((g, i) => Math.hypot(x - 112, y - 214 - i * 113) < 62); if (i >= 0) { guss2 = guss; guss = GN[i]; gussT = 0; klang.blubb(); f.torte.v = 2; streue('stern', M, 480, 10); if (phase === 'guss') imRaum(() => laeuft && phase === 'guss' && wechsle('deko', 'back_deko'), 900); return guss; }
         if (phase === 'deko') {
           if (Math.hypot(x - HERZ[0], y - HERZ[1]) < 88) { fertig(); return 'herz'; }
           const d = [...deko].sort((a, b) => b.y - a.y).find(d => Math.abs(x - d.x) < 42 && y > d.y - 85 && y < d.y + 16); if (d) { zug = { n: d.n, x, y: y, d, deko: true }; klang.huepf(.8); return d.n; }
@@ -90,7 +90,7 @@ export function baueBacken(welt) {
       const z = zug; zug = null; if (!z || z.ruehr) return;
       if (z.extra) { if (phase !== 'geschmack') return; if (inK(kasten('schuessel_0', M, T, SK), x, y + 40, 80)) wirfExtra(z.n); else klang.huepf(.5); }
       else if (phase === 'zutat') { if (inK(kasten('schuessel_0', M, T, SK), x, y + 40, 70)) wirfZutat(z.n); else klang.huepf(.5); }
-      else if (z.n === 'schuessel') { if (Math.abs(x - form.x) < 210 && y > 380) { form.z = 1; f.form.v = 3; klang.blubb(); streue('punkt', form.x, 680, 10); teig = 0; setTimeout(() => laeuft && wechsle('ofen', 'back_ofen'), 500); } else klang.huepf(.5); }
+      else if (z.n === 'schuessel') { if (Math.abs(x - form.x) < 210 && y > 380) { form.z = 1; f.form.v = 3; klang.blubb(); streue('punkt', form.x, 680, 10); teig = 0; imRaum(() => laeuft && wechsle('ofen', 'back_ofen'), 500); } else klang.huepf(.5); }
       else if (z.n === 'form') {
         if (phase === 'ofen' && inK(ofenK(), x, y, 50)) { form.wo = 'ofen'; ofen = 1; klang.tuer(true); f.ofen.v = 3; wechsle('backt', 'back_warten'); }
         else if (phase === 'raus' && x > 600) { klang.zauber(); streue('stern', M, 560, 18, { v: 320 }); f.torte.v = 4; wechsle('guss'); sage([extra.length === 1 ? 'torte_' + extra[0] : extra.length ? 'torte_bunt' : 'torte_vanille', 'back_guss']); } else klang.huepf(.5);

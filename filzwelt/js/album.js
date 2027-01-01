@@ -1,5 +1,5 @@
 // Sammelalbum aus Filz: befreite Einhörner in Farbe, die anderen als Schatten. Schatten antippen zeigt das Versteck.
-import { ctx, klang, sage, stand, lage, male, geladen, aufLeinwand, B, H } from './kern.js';
+import { ctx, klang, sage, stand, lage, male, geladen, aufLeinwand, B, H, stille } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, maleMittig } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
@@ -13,7 +13,7 @@ export function baueAlbum(welt) {
   return {
     an: false, get offen() { return auf > .02; }, get wahl() { return wahl; }, platz: w => platz(LISTE.indexOf(w)),
     zeige() { this.an = true; wahl = null; karte = 0; auf = Math.max(auf, .03); klang.papier(); const n = stand.frei.length; sage(n === 12 ? 'album_voll' : n ? ['album_' + n, 'album_tipp'] : 'album_leer'); },
-    schliesse() { this.an = false; wahl = null; },
+    schliesse() { if (this.an) stille(); this.an = false; wahl = null; },
     tick(dt) { zeit += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); karte += ((wahl ? 1 : 0) - karte) * Math.min(1, dt * 10); for (const k in druck) druck[k].tick(dt); },
     male() {
       ctx.save(); ctx.globalAlpha = Math.min(1, auf); ctx.fillStyle = 'rgba(255,240,230,.6)'; ctx.fillRect(-400, 0, B + 800, H); const s = .88 + .12 * auf; ctx.translate(800, 560); ctx.scale(s, s); ctx.translate(-800, -560); papier(232, 118, 1136, 814, 60);

@@ -1,13 +1,22 @@
 // Anziehen: links Bilder für die Kleidungsart, rechts die Stücke, oben die drei Puppen
-import { ctx, male, lage, gibt, klang, sage, stand, speichere, sicht, B, H } from './kern.js';
+import { aufLeinwand, ctx, male, lage, gibt, klang, sage, stand, speichere, sicht, B, H } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, klemme, mitFeder, maleMittig } from './effekte.js';
 import { geld, malePreis, maleSchild, maleKnopf, sagFehlt } from './kaufen.js';
 import { KLEIDUNG, SORTIMENT, PREISE, SCHULWARE, INSELWARE, PLAETZE, TEILE, platzVon } from '../daten/kleidung.js';
 
 const BUEHNE = [800, 1000];
-export function kreis(x, y, r, { an = false, hell = 1 } = {}) {                         // wie die runden Knöpfe unten: Filzpapier mit Naht
-  ctx.save(); ctx.globalAlpha *= hell; ctx.shadowColor = 'rgba(94,56,40,.3)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; ctx.fillStyle = an ? '#fbdc9c' : '#fff8ee'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
+/** Papierformen mit weichem Schatten sind teuer: beim zweiten Mal als Bild merken. */
+const VORLAGEN = new Map(), GESEHEN = new Set(); let vorlagenK = 0;
+function vorgezeichnet(id, x, y, w, h, f) {
+  const k = Math.max(.5, sicht.s * sicht.dpr), rand = 44 / k; if (k !== vorlagenK) { VORLAGEN.clear(); GESEHEN.clear(); vorlagenK = k; }
+  let b = VORLAGEN.get(id); if (!b) { if (!GESEHEN.has(id)) { if (GESEHEN.size > 300) GESEHEN.clear(); GESEHEN.add(id); return f(x, y); } b = aufLeinwand(Math.ceil((w + rand * 2) * k), Math.ceil((h + rand * 2) * k), () => { ctx.scale(k, k); f(rand, rand); }); }
+  VORLAGEN.delete(id); VORLAGEN.set(id, b); let n = 0; for (const v of VORLAGEN.values()) n += v.width * v.height; for (const [i, v] of VORLAGEN) { if (n < 9e6) break; n -= v.width * v.height; VORLAGEN.delete(i); }
+  ctx.drawImage(b, x - rand, y - rand, b.width / k, b.height / k);
+}
+export function kreis(x, y, r, { an = false, hell = 1 } = {}) { const v = ctx.globalAlpha; ctx.globalAlpha = v * hell; vorgezeichnet(`k${r}|${an ? 1 : 0}`, x - r, y - r, r * 2, r * 2, (a, b) => kreisNeu(a + r, b + r, r, an)); ctx.globalAlpha = v; }
+function kreisNeu(x, y, r, an) {                         // wie die runden Knöpfe unten: Filzpapier mit Naht
+  ctx.save(); ctx.shadowColor = 'rgba(94,56,40,.3)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; ctx.fillStyle = an ? '#fbdc9c' : '#fff8ee'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
   ctx.strokeStyle = an ? '#d79a4c' : '#e3b3a8'; ctx.lineWidth = 3; ctx.setLineDash([10, 7]); ctx.beginPath(); ctx.arc(x, y, r - 8, 0, 7); ctx.stroke(); ctx.restore();
 }
 /** Ein ganzes Kleidungsstück als Bild, passend in einen Kreis. */
@@ -16,7 +25,8 @@ export function maleStueck(st, x, y, gross) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); t.forEach(n => male(n)); ctx.restore();
 }
 /** Filzkarte mit Naht, z. B. für Sprechblasen und Preise. */
-export function papier(x, y, w, h, r) {
+export function papier(x, y, w, h, r) { if (w < 1 || h < 1) return; vorgezeichnet(`p${w}|${h}|${r}`, x, y, w, h, (a, b) => papierNeu(a, b, w, h, r)); }
+function papierNeu(x, y, w, h, r) {
   const rund = (a, b, c, d, q) => { ctx.beginPath(); ctx.moveTo(a + q, b); ctx.arcTo(a + c, b, a + c, b + d, q); ctx.arcTo(a + c, b + d, a, b + d, q); ctx.arcTo(a, b + d, a, b, q); ctx.arcTo(a, b, a + c, b, q); ctx.closePath(); };
   ctx.save(); ctx.shadowColor = 'rgba(94,56,40,.3)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; ctx.fillStyle = '#fff8ee'; rund(x, y, w, h, r); ctx.fill(); ctx.shadowColor = 'transparent'; if (h > 80) { ctx.strokeStyle = '#e3b3a8'; ctx.lineWidth = 3; ctx.setLineDash([10, 7]); rund(x + 9, y + 9, w - 18, h - 18, r - 8); ctx.stroke(); } ctx.restore();
 }
@@ -40,7 +50,7 @@ export function baueAnziehen(welt, zu, laden = false) {
   };
   const puppe = () => welt.puppen.find(p => p.wer === wer);
   return {
-    get offen() { return auf > .02; }, zeige(p) { this.vor = welt.puppen.map(p => { const v = { p, x: p.x, y: p.y, an: p.an, platz: p.platz, sicht: p.sicht, dreh: p.dreh }; if (p.wer === 'helena' && p.an) welt.szene.stellen?.loese(p); p.an = null; p.platz = null; p.ziel = null; return v; }); this.an = true; auf = .03; gesagt = 0; wahl = null; if (p) platz = p; sage(insel ? ['bambus', 'anziehen_wer', 'bambus_mehr'] : laden ? ['laden', 'anziehen_wer'] : ['anziehen', 'anziehen_wer', 'anziehen_mehr']); this.stelle(); }, an: false,
+    get stuecke() { return [...PLAETZE, 'schmuck'].flatMap(p => liste(p) || []).concat(Object.values(BILDER)); }, get offen() { return auf > .02; }, zeige(p) { this.vor = welt.puppen.map(p => { const v = { p, x: p.x, y: p.y, an: p.an, platz: p.platz, sicht: p.sicht, dreh: p.dreh }; if (p.wer === 'helena' && p.an) welt.szene.stellen?.loese(p); p.an = null; p.platz = null; p.ziel = null; return v; }); this.an = true; auf = .03; gesagt = 0; wahl = null; if (p) platz = p; sage(insel ? ['bambus', 'anziehen_wer', 'bambus_mehr'] : laden ? ['laden', 'anziehen_wer'] : ['anziehen', 'anziehen_wer', 'anziehen_mehr']); this.stelle(); }, an: false,
     stelle() { const p = puppe(); p.ziel = null; this.alt = 1; if (wer !== 'helena') Object.assign(welt.helena, { x: laden ? 1040 : 430, y: 900, ziel: null }); p.x = BUEHNE[0]; p.y = BUEHNE[1]; p.sicht = 'vorn'; p.dreh = 1; p.f.kipp.w = .7; },
     schliesse(ziel) { this.an = false; wahl = null; for (const p of welt.puppen) p.probe = null; zugs = null; if (this.alt) { [welt.helena.x, welt.helena.y] = [620, 960]; this.alt = null; for (const { p, ...v } of this.vor || []) if (p.wer !== 'helena') Object.assign(p, v.x < 150 || v.x > 1450 ? { ...v, x: 430, y: 915 } : v); this.vor = null; } klang.tuer(true); zu?.(ziel); },
     get wer() { return wer; }, orte,

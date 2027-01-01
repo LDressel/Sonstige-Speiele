@@ -1,5 +1,5 @@
 // Sachen ziehen, ablegen, kombinieren und den Figuren in die Hand geben. Arbeitet für jedes Zimmer gleich.
-import { ctx, male, lage, gibt, klang, sage, stand, speichere, spricht, XL, XR } from './kern.js';
+import { imRaum, ctx, male, lage, gibt, klang, sage, stand, speichere, spricht, XL, XR } from './kern.js';
 import { Feder, schatten, BISS0, BISS } from './figuren.js';
 import { streue, steige, klemme, zufall } from './effekte.js';
 import { macheGeraete, verzaubere } from './geraete.js';
@@ -14,7 +14,7 @@ export function baueEigenes(art) {
 /** raum: { name, dinge, nach, gast, katzen, hz, fy, auf:[[x,y,tiefe,name]] } */
 export function macheSachen(raum, welt) {
   const { name, dinge, nach, hz, fy } = raum, mz = t => (t - hz) / (fy - hz), merk = () => stand.zimmer[name] ||= {}, zug = SACHEN[name] || {}, quellen = QUELLEN[name] || {}, giess = [], timer = new Set();
-  const spaeter = (s, f) => { const t = setTimeout(() => { timer.delete(t); f(); }, s * 1000); timer.add(t); };
+  const spaeter = (s, f) => { const t = imRaum(() => { timer.delete(t); f(); }, s * 1000); timer.add(t); };
   const flaechen = []; for (const o of dinge) { if (!raum.steht.has(o.n)) continue; const [x, y] = o.fuss; let best = null; for (const s of dinge) if (s !== o && !raum.steht.has(s.n) && !s.d.haengt && s.d.art !== 'pendel' && x > s.l.x && x < s.l.x + s.l.w && y > s.l.y - 12 && y < s.l.y + s.l.h && (!best || s.l.w * s.l.h < best.l.w * best.l.h)) best = s; if (best) flaechen.push({ x0: best.l.x + 18, x1: best.l.x + best.l.w - 18, y, tiefe: o.y }); }
   for (const o of dinge) {                                                       // Lage von letztem Mal
     o.m0 = mz(o.y); if (!o.moebel) o.zug = zug[o.n] || null; const g = stand.zimmer[name]?.[o.n]; if (o.zug && g) { if (g.p) o.neu = { x: g.p[0], y: g.p[1], tiefe: g.p[2] }; o.inhalt = g.i || null; o.gross = g.g || 1; }
@@ -41,21 +41,23 @@ export function macheSachen(raum, welt) {
   /** Passt a auf b? */
   const kombi = (a, b) => geraete.nimmt(a, b) ? { tu: 'geraet', a: [], b: [] } : KOMBI.find(q => (q.a === '*' ? a.frei && !a.eigen && a.n !== 'foto' : q.a.includes(a.n)) && a.auf !== b && !(q.tu === 'stapeln' && dinge.some(o => o.auf === b)) && (q.b === '*' ? b !== a : q.b.includes(b.n)) && !(q.tu === 'leeren' && !a.inhalt) && !(q.tu === 'fuellen' && a.inhalt) && !(q.voll && !b.inhalt));
   const satz = (s, leise) => s && sage(s, leise);
+  /** Der Satz zu dem, was wirklich zusammenkommt: Becher statt Tasse, Baum statt Blume, Tee gießt keine Blumen. */
+  const wort = (s, a, b) => s === 'k_blume' ? (a.inhalt !== 'wasser' ? null : /^baum/.test(b.n) ? 'k_baum' : b.n.startsWith('pflanze') ? 'k_pflanze' : s) : s === 'k_tunken' && b.inhalt === 'wasser' ? null : { k_tee: 'k_tee_becher', k_wasser: 'k_wasser_becher' }[s] && (a.n === 'becher' || b.n === 'becher') ? s + '_becher' : s;
   function verbinde(a, b, q, start) {
-    if (q.tu === 'geraet') { geraete.rein(a, b); weg(a); return; }
+    if (q.tu === 'geraet') { geraete.rein(a, b); weg(a); return; } const text = wort(q.satz, a, b);
     const [bx, by] = mitte(b), heim = () => { if (start && (start.neu || !a.moebel)) { a.neu = start.neu; a.h = 0; a.faellt = false; } else if (a.neu) lege(a, a.neu.x, a.neu.y); behalte(a); a.f.v = 2; }; b.f.v = 2.2; raum.freude(1.6);
-    if (q.tu === 'giessen') { giess.push({ a, b, t: 0, da() { b.inhalt = q.inhalt; behalte(b); heim(); klang.glitzer(); satz(q.satz); } }); klang.wasser(); return; }
-    if (q.tu === 'fuellen') { klang.wasser(); a.inhalt = q.inhalt; for (let i = 0; i < 8; i++) steige('tropfen', bx + zufall(-20, 20), by - 20); heim(); behalte(a); satz(q.satz); return; }
-    if (q.tu === 'leeren') { klang[q.klang || 'wasser'](); for (let i = 0; i < 12; i++) steige(q.teil || 'tropfen', bx + zufall(-30, 30), by - 40); a.inhalt = null; heim(); if (!q.klang) { b.gross = Math.min(1.36, b.gross + .12); behalte(b); spaeter(.6, () => { klang.blume(); streue('herz', bx, by - 40, 8); }); } satz(q.satz); return; }
-    if (q.tu === 'zauber') { klang.zauber(); streue('stern', bx, by, 16, { v: 260 }); b.f.v = 5; b.gross = b.gross >= 1.3 ? .7 : b.gross < 1 ? 1 : 1.4; behalte(b); if (b.d.art === 'huepf') b.vh = 520; else if (b.d.art === 'schalter') b.z = (b.z + 1) % b.zahl; heim(); satz(q.satz, true); return; }
+    if (q.tu === 'giessen') { giess.push({ a, b, t: 0, da() { b.inhalt = q.inhalt; behalte(b); heim(); klang.glitzer(); satz(text); } }); klang.wasser(); return; }
+    if (q.tu === 'fuellen') { klang.wasser(); a.inhalt = q.inhalt; for (let i = 0; i < 8; i++) steige('tropfen', bx + zufall(-20, 20), by - 20); heim(); behalte(a); satz(text); return; }
+    if (q.tu === 'leeren') { klang[q.klang || 'wasser'](); for (let i = 0; i < 12; i++) steige(q.teil || 'tropfen', bx + zufall(-30, 30), by - 40); a.inhalt = null; heim(); if (!q.klang) { b.gross = Math.min(1.36, b.gross + .12); behalte(b); spaeter(.6, () => { klang.blume(); streue('herz', bx, by - 40, 8); }); } satz(text); return; }
+    if (q.tu === 'zauber') { klang.zauber(); streue('stern', bx, by, 16, { v: 260 }); b.f.v = 5; b.gross = b.gross >= 1.3 ? .7 : b.gross < 1 ? 1 : 1.4; behalte(b); if (b.d.art === 'huepf') b.vh = 520; else if (b.d.art === 'schalter') b.z = (b.z + 1) % b.zahl; heim(); satz(text, true); return; }
     if (q.tu === 'stapeln') { a.auf = b; a.neu = { x: bx + zufall(-5, 5), y: fuss(b)[1] - b.l.h * k(b) * .8, tiefe: tiefe(b) + .1 }; a.h = 0; a.faellt = false; a.f.v = 2; klang.klopf(); let n = 1, u = b; while ((u = u.auf)) n++; streue('stern', bx, a.neu.y - 60, 4 + n * 2); if (n > 1) { sage('turm', true); raum.freude(1 + n * .4); } return; }
-    if (q.tu === 'belegen') { b.inhalt = a.n; weg(a); klang.plumps(.3); streue('stern', bx, by - 20, 7); satz(q.satz); return; }
+    if (q.tu === 'belegen') { b.inhalt = a.n; weg(a); klang.plumps(.3); streue('stern', bx, by - 20, 7); satz(text); return; }
     if (q.tu === 'blasen') { klang.blubb(); raum.spielzeug.puste(bx, by - b.l.h * .4, 12); a.f.v = 3; lege(a, bx + 130, 960); satz('tu_pusten', true); return; }
-    if (q.tu === 'doppeln') { klang.zauber(); streue('stern', bx, by, 18, { v: 260 }); lege(a, bx - 130, 960); a.h = 60; const c = neuesDing(a.n, bx, by, a.bild()); if (a.farbe) c.farbe = a.farbe; if (a.trank) c.trank = a.trank; c.inhalt = a.inhalt; lege(c, bx - 260, 985); c.h = 120; satz(q.satz); return; }
+    if (q.tu === 'doppeln') { klang.zauber(); streue('stern', bx, by, 18, { v: 260 }); lege(a, bx - 130, 960); a.h = 60; const c = neuesDing(a.n, bx, by, a.bild()); if (a.farbe) c.farbe = a.farbe; if (a.trank) c.trank = a.trank; c.inhalt = a.inhalt; lege(c, bx - 260, 985); c.h = 120; satz(text); return; }
     klang[q.klang || 'plumps'](q.klang === 'taste' ? Math.floor(Math.random() * 8) : .5); streue(['punkt', 'stern', 'herz'].includes(q.teil) ? q.teil : 'stern', bx, by - 30, 7); if (q.teil && !['punkt', 'stern', 'herz'].includes(q.teil)) for (let i = 0; i < 12; i++) spaeter(i * .12, () => steige(q.teil, bx + zufall(-40, 40), by - 40));
     if (q.tu === 'rein') { weg(a); if (q.wieder) spaeter(1.3, () => { klang.ring(); const t = neuesDing(q.wieder, bx, by); lege(t, bx + 90, by - 60); }); if (q.futter) spaeter(.5, () => locke(b)); }
     else if (q.tu === 'auf') { b.inhalt = q.inhalt; weg(a); } else if (q.tu === 'drauf') { a.neu = { x: bx + zufall(-14, 14), y: b.neu ? b.neu.y - b.l.h * k(b) * .4 : b.l.y + b.l.h * .55, tiefe: tiefe(b) - .2 }; a.h = 0; }
-    else { a.f.v = 3; if (q.heim) heim(); else lege(a, bx + 90, by); if (q.klang === 'lied') raum.freude(4); } satz(q.satz);
+    else { a.f.v = 3; if (q.heim) heim(); else lege(a, bx + 90, by); if (q.klang === 'lied') raum.freude(4); } satz(text);
   }
   /** Eine Katze kommt und frisst, was auf dem Boden liegt. */
   function zumFutter(o) { const c = raum.katzen.filter(c => !c.fest && !c.getragen && c.spring).sort((a, b) => Math.abs(a.x - o.neu?.x) - Math.abs(b.x - o.neu?.x))[0]; if (!c || !o.neu || o.halter || o.amFinger) return; c.schlaf = 0; c.wolle = null; c.spring(klemme(o.neu.x + (c.x > o.neu.x ? 70 : -70), XL, XR), klemme(o.neu.y - 3, 880, 1000), () => { if (!dinge.includes(o) || o.halter || o.amFinger) return; klang.mampf(); streue('herz', c.x, c.y - 150, 6); c.zu = 2; weg(o); }); }
@@ -74,7 +76,7 @@ export function macheSachen(raum, welt) {
   function benutze(p) {
     const o = p.hand, z = o?.zug; if (!z || p.tut) return false;
     if (z.iss) { p.tut = { art: 'essen', t: 0, n: 0, von: z.iss }; return true; }
-    if (z.trink) { if (o.inhalt) { p.tut = { art: 'trinken', t: 0, n: 0, von: 3 }; return true; } if (!spricht()) sage('tasse_leer', true); p.tut = { art: 'zeigen', t: 0, dauer: 1.3 }; klang.klimper(); return true; }
+    if (z.trink) { if (o.inhalt) { p.tut = { art: 'trinken', t: 0, n: 0, von: 3 }; return true; } if (!spricht()) sage(o.n === 'becher' ? 'becher_leer' : 'tasse_leer', true); p.tut = { art: 'zeigen', t: 0, dauer: 1.3 }; klang.klimper(); return true; }
     if (z.tut === 'pusten') raum.spielzeug?.puste(p.x + 120 * p.mass, p.kopf[1] + 60, 9); if (z.tut === 'spielen') raum.freude(3);
     const [kl, teil, dauer, s] = TUN[z.tut || 'winken']; p.tut = { art: z.tut || 'winken', t: 0, dauer, teil }; klang[kl](); p.froh = dauer; satz(s, true); if (z.tut === 'winken' || z.tut === 'musik') p.huepf(420); return true;
   }
@@ -95,7 +97,7 @@ export function macheSachen(raum, welt) {
         get bewegt() { return bewegt; }, get ding() { return ding; },
         zieh(x, y) {
           if (!bewegt) { if (Math.hypot(x - zx, y - zy) < 26) return; bewegt = true; if (q) { { const i = o.quelle = ((o.quelle ?? Math.floor(Math.random() * q.length)) + 1) % q.length; ding = neuesDing(q[i], x, y); } o.f.v = 2; neu = true; } if (ding.halter) { ding.halter.hand = null; ding.halter.tut = null; ding.halter = null; } klang.huepf(.8); ding.amFinger = true; ding.auf = null; stand.gesehen.ziehen = 1; }
-          ding.h = 0; ding.vh = 0; ding.faellt = false; const s = ding.gross * mz(930) / ding.m0; ding.neu = { x: klemme(x, -720, 2320) - (ding.l.x + ding.l.w / 2 - ding.anker[0]) * s, y: y - 18 - (ding.l.y + ding.l.h / 2 - ding.anker[1]) * s, tiefe: 930 };
+          ding.h = 0; ding.vh = 0; ding.faellt = false; const s = ding.gross * mz(930) / ding.m0; ding.neu = { x: klemme(x, XL - 330, XR + 330) - (ding.l.x + ding.l.w / 2 - ding.anker[0]) * s, y: y - 18 - (ding.l.y + ding.l.h / 2 - ding.anker[1]) * s, tiefe: 930 };
           raum.einhorn?.streich(ding, x, y); if (Math.random() < .12) steige('stern', x, y); for (const p of [welt.helena, ...raum.gaeste]) if (p && Math.abs(x - p.x) < 160 && y > p.y - 540 * p.mass) p.froh = Math.max(p.froh, .3);
         },
         los(x, y) {

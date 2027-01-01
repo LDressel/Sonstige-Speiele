@@ -1,5 +1,5 @@
 // Das große Drehrad: Jahreszeit nach oben drehen, dann in die Mitte tippen.
-import { ctx, klang, sage, stand, B, H } from './kern.js';
+import { ctx, klang, sage, stand, B, H, stille } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, maleMittig } from './effekte.js';
 import { kreis } from './ankleide.js';
@@ -17,7 +17,7 @@ export function baueJahr(welt) {
   return {
     an: false, get offen() { return auf > .02; }, get oben() { return JAHR[oben()].n; },
     zeige() { this.an = true; zug = null; auf = Math.max(auf, .03); const i = JAHR.findIndex(j => j.n === welt.szene.name); if (i >= 0) { ziel = -i * VIERTEL; w = ziel - 1.4; } else w = ziel - 1.4; war = oben(w); klang.wusch(); sage('jahr_rad'); },
-    schliesse() { this.an = false; zug = null; },
+    schliesse() { if (this.an) stille(); this.an = false; zug = null; },
     tick(dt) { zeit += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); if (!zug) w += (ziel - w) * Math.min(1, dt * 6); for (const k in f) f[k].tick(dt); const o = oben(w); if (o !== war) { war = o; f.zeiger.v = 5; if (this.an) klang.klick(1); } },
     male() {
       ctx.save(); ctx.globalAlpha = Math.min(1, auf); ctx.fillStyle = 'rgba(255,240,230,.6)'; ctx.fillRect(-400, 0, B + 800, H); const s = .8 + .2 * auf; ctx.translate(X, Y); ctx.scale(s, s);

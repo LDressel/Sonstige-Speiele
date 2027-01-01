@@ -1,5 +1,5 @@
 // Große Spielsachen in den Zimmern: Automaten, Instrumente, Schaukeln, Karussell, Rakete, Drachenei, Kamera, Seifenblasen, Eisenbahn
-import { ctx, male, lage, gibt, klang, sage, stand, speichere, aufLeinwand, merkeBild, XL, XR } from './kern.js';
+import { imRaum, ctx, male, lage, gibt, klang, sage, stand, speichere, aufLeinwand, merkeBild, XL, XR } from './kern.js';
 import { schatten, Feder } from './figuren.js';
 import { streue, steige, klemme, zufall } from './effekte.js';
 
@@ -18,7 +18,7 @@ export function macheSpielzeug(raum, welt) {
   const blase = (x, y) => blasen.find(b => b.t > 0 && Math.hypot(x - b.x, y - b.y) < b.r + 22);
   function foto(o) {
     klang.knips(); blitz = 1; for (const p of leute()) { p.froh = 2.5; if (!p.ziel && !p.an) p.winke(1.6); } if (raum.dinge.filter(d => d.n === 'foto').length > 3) { const alt = raum.dinge.find(d => d.n === 'foto' && !d.halter); if (alt) S().weg(alt); }
-    setTimeout(() => { if (welt.szene !== raum) return; const w = 640, h = 470, q = .62, nah = leute().filter(p => Math.abs(p.x - welt.helena.x) < 460), mitte = nah.reduce((a, p) => a + p.x, 0) / nah.length, x0 = mitte - w / 2, y0 = 470, r = 24, W = w + r * 2, H = h + r * 2 + 34, k = .3;
+    imRaum(() => { if (welt.szene !== raum) return; const w = 640, h = 470, q = .62, nah = leute().filter(p => Math.abs(p.x - welt.helena.x) < 460), mitte = nah.reduce((a, p) => a + p.x, 0) / nah.length, x0 = mitte - w / 2, y0 = 470, r = 24, W = w + r * 2, H = h + r * 2 + 34, k = .3;
       const c = aufLeinwand(Math.ceil(W * q), Math.ceil(H * q), () => { ctx.scale(q, q); ctx.fillStyle = '#fffaf1'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(0, 0, W, H, 22) : ctx.rect(0, 0, W, H); ctx.fill(); ctx.beginPath(); ctx.rect(r, r, w, h); ctx.clip(); ctx.translate(r - x0, r - y0); raum.maleHinten(); raum.maleDinge(leute().filter(p => !p.getragen).map(p => [p.tiefe, p])); }), name = 'eigen_foto' + (fotos++ % 5);
       merkeBild(name, c, W * k, H * k); raus(o, 'foto', name); klang.glitzer(); }, 260);
   }
@@ -26,15 +26,15 @@ export function macheSpielzeug(raum, welt) {
     blasen, puste, blase, platze, raus, get blitz() { return blitz; },
     /** Antippen. true, wenn das Ding ein Spielzeug ist und schon alles getan hat. */
     tipp(o, x, y) {
-      const d = o.d, s = z(o), [mx, my] = o.ort; if (d.sagt && !stand.gesehen['sagt_' + d.sagt]) { stand.gesehen['sagt_' + d.sagt] = 1; speichere(); sage(d.sagt); }
+      const d = o.d, s = z(o), [mx, my] = o.ort; if (d.sagt && !stand.gesehen['sagt_' + d.sagt] && welt.passt(d.sagt)) { stand.gesehen['sagt_' + d.sagt] = 1; speichere(); sage(d.sagt); }
       if (d.tasten) { const l = o.l, [a] = S().fuss(o), k = S().k(o), i = klemme(Math.floor(((x - a) / k + o.anker[0] - l.x) / l.w * d.tasten), 0, d.tasten - 1); klang[d.klang](i); o.f.v = .8; steige(d.p || 'note', x, my - l.h * .4); s.n++; if (s.n % 8 === 0) raum.freude(1.4); return true; }
-      if (d.gib) { o.f.v = 2.2; const n = d.gib[s.n++ % d.gib.length]; klang[d.klang || 'klimper'](); setTimeout(() => { if (welt.szene === raum && raum.dinge.includes(o)) raus(o, n); }, 260); streue('stern', mx, my, 6, { gross: .6 }); raum.freude(.9); return true; }
+      if (d.gib) { o.f.v = 2.2; const n = d.gib[s.n++ % d.gib.length]; klang[d.klang || 'klimper'](); imRaum(() => { if (welt.szene === raum && raum.dinge.includes(o)) raus(o, n); }, 260); streue('stern', mx, my, 6, { gross: .6 }); raum.freude(.9); return true; }
       if (d.puste) { o.f.v = 2; klang.blubb(); puste(mx, my - o.l.h * .45, d.puste); raum.freude(1); return true; }
-      if (d.platzt) { o.f.v = (Math.random() < .5 ? -1 : 1) * 4; klang.plumps(.7); streue('punkt', mx, my, 10); if (++s.n >= d.platzt) { s.n = 0; klang.fanfare(); sage('g_pinata', true); for (let i = 0; i < 5; i++) setTimeout(() => { if (welt.szene === raum) raus(o, ['bonbon', 'bonbon2', 'lolli', 'schokolade', 'muffin'][i]).h = 420; }, i * 130); raum.freude(2.5); } return true; }
+      if (d.platzt) { o.f.v = (Math.random() < .5 ? -1 : 1) * 4; klang.plumps(.7); streue('punkt', mx, my, 10); if (++s.n >= d.platzt) { s.n = 0; klang.fanfare(); sage('g_pinata', true); for (let i = 0; i < 5; i++) imRaum(() => { if (welt.szene === raum) raus(o, ['bonbon', 'bonbon2', 'lolli', 'schokolade', 'muffin'][i]).h = 420; }, i * 130); raum.freude(2.5); } return true; }
       if (d.foto) { o.f.v = 1.4; foto(o); return true; }
       if (d.schau) { if (s.t <= 0) { s.t = 7.5; klang.fanfare(); raum.freude(1.2); } else { klang.kichern(); s.v = 1; } o.f.v = .5; return true; }
       if (d.ei) { o.f.v = 2.4; if (o.z === 2) { klang.klopf(); if (++s.n > 2) { s.n = 0; o.z = 0; klang.zauber(); streue('stern', mx, my, 12); } return true; } s.n++; klang.knack(); streue('punkt', mx, my, 5); if (s.n === 2) o.z = 1; if (s.n >= 4) { s.n = 0; o.z = 2; klang.zauber(); streue('stern', mx, my, 18, { v: 280 }); raus(o, 'drache', pre + 'drache'); sage('ei_schluepft'); raum.freude(3); } return true; }
-      if (d.futter) { o.f.v = 1.6; klang.klimper(); const f = raus(o, 'fischkeks'); setTimeout(() => welt.szene === raum && S().zumFutter(f), 900); return true; }
+      if (d.futter) { o.f.v = 1.6; klang.klimper(); const f = raus(o, 'fischkeks'); imRaum(() => welt.szene === raum && S().zumFutter(f), 900); return true; }
       if (d.art === 'wippe' || d.art === 'schaukel') { s.a = Math.min(d.art === 'wippe' ? .2 : .55, s.a + (d.art === 'wippe' ? .14 : .32)); klang[d.klang](); raum.freude(.9); return true; }
       if (d.art === 'rad') { s.v = Math.min(11, s.v + 7); klang.wusch(); rein(o); raum.freude(1); return true; }
       if (d.art === 'karussell') { s.v = 1.5; s.t = 11; klang.lied(); raum.freude(1.5); return true; }
@@ -61,7 +61,7 @@ export function macheSpielzeug(raum, welt) {
         else if (d.art === 'karussell') { s.t -= dt; const v = s.t > 0 ? 1.5 : 0; s.v += (v - s.v) * Math.min(1, dt * 1.2); s.w += s.v * dt; if (s.v > .5 && Math.random() < dt * 3) steige('note', o.ort[0] + zufall(-.4, .4) * o.l.w, o.ort[1]); }
         else if (d.art === 'rakete' && s.los) {
           const t = s.los += dt, start = 3.1; if (t < start) { o.f.v += Math.sin(t * 50) * t * .5; if (Math.random() < dt * 14) steige('dampf', o.ort[0] + zufall(-60, 60), S().fuss(o)[1] - 10); }
-          else { if (!s.laut) { s.laut = 1; klang.rakete(); raum.freude(2.5); } const f = t - start; if (f < 2.6) s.h = 1450 * (f / 2.6) ** 2.2; else if (f < 3.4) s.h = 1450; else { const q = Math.min(1, (f - 3.4) / 2.6), e = 1 - (1 - q) ** 2.4; s.h = 1450 * (1 - e); if (q >= 1) { s.h = 0; s.los = 0; s.laut = 0; s.gelandet = 1; o.f.v = 3; klang.plumps(1); streue('stern', o.ort[0], S().fuss(o)[1] - 40, 14); setTimeout(() => s.gelandet = 0, 500); } } if (s.h > 5 && Math.random() < dt * 26) steige('funke', o.ort[0] + zufall(-30, 30), S().fuss(o)[1] - s.h + 40); if (s.h < 400 && Math.random() < dt * 16) steige('dampf', o.ort[0] + zufall(-120, 120), S().fuss(o)[1] - 10); }
+          else { if (!s.laut) { s.laut = 1; klang.rakete(); raum.freude(2.5); } const f = t - start; if (f < 2.6) s.h = 1450 * (f / 2.6) ** 2.2; else if (f < 3.4) s.h = 1450; else { const q = Math.min(1, (f - 3.4) / 2.6), e = 1 - (1 - q) ** 2.4; s.h = 1450 * (1 - e); if (q >= 1) { s.h = 0; s.los = 0; s.laut = 0; s.gelandet = 1; o.f.v = 3; klang.plumps(1); streue('stern', o.ort[0], S().fuss(o)[1] - 40, 14); imRaum(() => s.gelandet = 0, 500); } } if (s.h > 5 && Math.random() < dt * 26) steige('funke', o.ort[0] + zufall(-30, 30), S().fuss(o)[1] - s.h + 40); if (s.h < 400 && Math.random() < dt * 16) steige('dampf', o.ort[0] + zufall(-120, 120), S().fuss(o)[1] - 10); }
         } else if (d.schau && s.t > 0) { s.t -= dt; s.v = Math.max(0, (s.v || 0) - dt * 2); if (Math.random() < dt * 1.6) steige('note', o.ort[0] + zufall(-150, 150), o.ort[1] - o.l.h * .4); if (Math.random() < dt * 1.1) klang.kichern(); if (s.t <= 0) klang.fanfare(); }
       }
     },

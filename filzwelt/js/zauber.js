@@ -1,5 +1,5 @@
 // Zauberwerkstatt: Formen nachmalen, aus Gruseligem wird Schönes. Es gibt kein Falsch, man malt einfach weiter.
-import { ctx, male, lage, PUNKTE, klang, sage, stand, speichere, spricht } from './kern.js';
+import { imRaum, ctx, male, lage, PUNKTE, klang, sage, stand, speichere, spricht } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, steige, maleTeilchen, klemme, zufall, glatt, gibMuenzen, verdiene, mitFeder } from './effekte.js';
 import { FORMEN, VERZAUBERN, STUFEN } from '../daten/formen.js';
@@ -27,7 +27,7 @@ export function baueZauber(welt) {
   let zeit = 0, nr = -1, teilNr = 0, phase = 'gruss', t = 0, vorlage = [], striche = [], strich = null, hilfe = 0, versuche = 0, tafel = 0, zeiger = 0, spitze = [380, 640], stab = new Feder(0, 90, 9); const hops = new Feder(0, 200, 7), extra = {};
   const setze = f => { vorlage = teile(FORMEN[f].map(([x, y]) => [MX + x * R, MY + y * R]), 72); striche = []; strich = null; daneben = 0; weg = null; hilfe = stufeNr === 2 ? 0 : 1; versuche = 0; phase = 'malen'; t = 0; zeiger = 0; sage('zauber_' + f); };
   const naechstes = () => { nr++; teilNr = 0; if (nr >= folge.length) return ende(); phase = 'auftritt'; t = 0; klang.huepf(.7); };
-  const ende = () => { phase = 'ende'; t = 0; stand.zauber++; speichere(); klang.fanfare(); const n = Math.min(6, 3 + stufeNr + (stand.zauber % 2 ? 0 : 1)); verdiene(n); h.froh = 9; sage('zauber_ende').then(() => { if (welt.szene !== sz) return; gibMuenzen(n, 800, 520); zuruck = setTimeout(() => { if (welt.szene === sz) { sage('zauber_wieder'); phase = 'nochmal'; } }, n * 1100 + 1800); }); }; let zuruck;
+  const ende = () => { phase = 'ende'; t = 0; stand.zauber++; speichere(); klang.fanfare(); const n = Math.min(6, 3 + stufeNr + (stand.zauber % 2 ? 0 : 1)); verdiene(n); h.froh = 9; sage('zauber_ende').then(() => { if (welt.szene !== sz) return; gibMuenzen(n, 800, 520); imRaum(() => { if (welt.szene === sz) { sage('zauber_wieder'); phase = 'nochmal'; } }, n * 1100 + 1800); }); }; let zuruck;
   function verwandle() {
     phase = 'zauber'; t = 0; klang.zauber(); h.froh = 3; stab.v = 9; h.huepf(430); for (let i = 0; i < 22; i++) { const p = vorlage[Math.floor(i / 22 * 72)]; streue('stern', p[0], p[1], 1, { v: 60, hoch: 40 }); }
   }
@@ -38,9 +38,9 @@ export function baueZauber(welt) {
   const wesenBild = (n, i, x, y, s, st = 0) => { const l = lage(`${pre}${n}_${i}`); ctx.save(); ctx.translate(x, y); ctx.scale(s * (1 + st * .5), s * (1 - st)); male(`${pre}${n}_${i}`); ctx.restore(); return l; };
   const dinge = { mond: ['wackel', 'glitzer', 'stern'], stern: ['wackel', 'zauber', 'stern'], pilz: ['wackel', 'huepf', 'punkt'] }; for (const n in dinge) extra[n] = new Feder(0, 150, 6);
   const sz = {
-    name: 'zauber', eigen: true, get phase() { return phase; }, get vorlage() { return vorlage; }, get folge() { return folge; }, stufeNr,
-    betritt() { Object.assign(h, { x: 270, y: 985, ziel: null, sicht: 'vorn', dreh: 1 }); sage('zauber_start').then(() => { if (welt.szene === sz && nr < 0) naechstes(); }); setTimeout(() => { if (welt.szene === sz && nr < 0) naechstes(); }, 7000); },
-    verlasse() { clearTimeout(zuruck); },
+    name: 'zauber', eigen: true, get mittendrin() { return phase !== 'nochmal'; }, get phase() { return phase; }, get vorlage() { return vorlage; }, get folge() { return folge; }, stufeNr,
+    betritt() { Object.assign(h, { x: 270, y: 985, ziel: null, sicht: 'vorn', dreh: 1 }); sage('zauber_start').then(() => { if (welt.szene === sz && nr < 0) naechstes(); }); imRaum(() => { if (welt.szene === sz && nr < 0) naechstes(); }, 7000); },
+    verlasse() {},
     tick(dt) {
       zeit += dt; t += dt; stab.tick(dt); hops.tick(dt); for (const n in extra) extra[n].tick(dt); const malen = phase === 'malen'; tafel += ((malen || phase === 'pause' ? 1 : 0) - tafel) * Math.min(1, dt * 8); if (malen) zeiger += dt * .32;
       if (phase === 'auftritt' && t > 1) setze(folge[nr].f[0]); if (phase === 'pause' && t > 1.7) setze(folge[nr].f[teilNr]);

@@ -24,10 +24,10 @@ def stall(auf=False):
         else:
             x_((s*.78,-.12,.9),(1.08,.07,1.5),'#d98a90',.03);[r_([(s*.78-.45*d,-.18,.3),(s*.78+.45*d,-.18,1.45)],.04,CREME) for d in(-1,1)]
     if not auf:schleife_gross(0,-.28,1.02,1.5)
-def huerde():
+def huerde(farben=((ROSA,CREME),(BLAU,CREME),(LILA,CREME))):
     for s in(-1,1):x_((s*.85,0,.45),(.14,.2,.9),CREME,.03);b_((s*.85,0,.97),.12,HONIG,14)
     for i,z in enumerate((.3,.55,.78)):
-        for k in range(6):r_([(-.8+k*.267,0,z),(-.8+(k+1)*.267,0,z)],.062,((ROSA,CREME),(BLAU,CREME),(LILA,CREME))[i][k%2])
+        for k in range(6):r_([(-.8+k*.267,0,z),(-.8+(k+1)*.267,0,z)],.062,farben[i][k%2])
 def trog():
     s_([cap((-.55,0,.3),(.55,0,.3),.3,.3)],HOLZ,.03,.03);x_((0,0,.55),(1.55,.6,.12),'#cf9d66',.04);s_([ell((0,-.02,.6),(.62,.2,.05))],'#8ec3dd',.02,.02);[x_((s*.5,-.05,.08),(.14,.5,.18),HOLZ) for s in(-1,1)]
 def heu():
@@ -102,3 +102,60 @@ def hasenkorb():
     a=np.linspace(0,2*np.pi,50);[r_(np.stack([(.46+.035*j)*np.cos(a),(.38+.03*j)*np.sin(a),0*a+.07+j*.11],-1),.068,(HOLZ,'#cf9d66')[j%2]) for j in range(5)];r_([(.58*math.cos(q),0,.5+.75*math.sin(q)) for q in np.linspace(0,np.pi,24)],.05,HOLZ);schleife_gross(.0,-.12,1.26,.42,ROSA);[b_((x,-.12,.62),(.13,.12,.16),c,14) for x,c in((-.24,'#8db9d9'),(.05,'#f4cf6a'),(.3,'#b99ad8'))]
 def schubkarre():
     s_([cap((-.35,0,.55),(.35,0,.55),.3,.3)],'#8db9d9',.03,.03);x_((0,0,.78),(1.25,.66,.08),'#a9cbe0',.03);rad(-.75,-.1,.24,.24,.1,ROSA);[r_([(.4,y,.5),(.85,y,.62),(1.1,y,.66)],.04,HOLZ) for y in(-.25,.25)];r_([(.45,-.2,.45),(.5,-.2,.02)],.045,HOLZ);[blume(x,-.2,z,.13,c) for x,z,c in((-.42,.98,ROSA),(-.12,1.08,HONIG),(.18,.98,LILA),(.45,1.04,ROT),(.02,.88,CREME))]
+
+# ---- Einhornwiese: vier Bereiche nebeneinander. Jeder wird für sich von vorn gerendert (raeume.py einhornwiese1 bis 4), der Himmel mit den Hügeln
+# in einem Stück (wiese_weit.py). packe.py wiese setzt alles zusammen. Mitte des Bereichs = Bühnenpunkt 800 + VERSATZ.
+VERSATZ=(-3150,-1050,1050,3150)
+def wiesenboden(k):
+    """Gras mit einem eigenen Fleck je Bereich, damit man sie auf einen Blick unterscheidet."""
+    teil('boden');group('w');G.vd=np.array([0,.3,-1.]);G.cap=360000;G.dens,G.L,G.r=5200,.11,.0032;o=k*7.3
+    V,Fa,u,w=grid(330,180,lambda u,w:((u/(2*np.pi)-.5)*27,-6+15*w,.03*np.sin(u*9+o)*np.sin(w*40+o)-.02),wrap=False);x,y=V[:,0],V[:,1]
+    col=mix(np.tile(lin('#a5c583'),(len(V),1)),lin('#93b676'),.5+.5*np.sin(x*1.1+o+2*np.sin(y*.9+o)));rand=.07*np.sin(np.arctan2(y-1.5,x)*7+o)+.04*np.sin(np.arctan2(y-1.5,x)*13)
+    f=lambda cx,cy,rx,ry,c,h=7:mix(col,lin(c),np.clip((1+rand-np.hypot((x-cx)/rx,(y-cy)/ry))*h,0,1))
+    if k==1:col=f(0,1.75,2.9,1.35,'#8fae6c')
+    if k==2:col=f(0,2.2,1.5,1.5,'#ecd9b0');col=f(0,.6,1.0,1.6,'#ecd9b0')
+    if k==3:col=f(-1.3,2.5,2.6,.95,'#e6d08e')
+    if k==4:col=f(.2,1.55,4.1,1.75,'#ecd3a4',9)
+    mesh(V,Fa,col,F());G.vd=np.array([0,1.,0]);G.cap=110000
+def teich_gross():
+    s_([ell((0,0,.02),(1.75,.78,.07)),ell((-.8,.2,.02),(1.0,.6,.07)),ell((.95,-.15,.02),(.95,.55,.07))],'#8ec3dd',.05,.035)
+    r=np.random.default_rng(5);a=np.linspace(0,2*np.pi,33)[:-1]
+    for i,q in enumerate(a):
+        c,s=math.cos(q),math.sin(q);b_(((1.9+.08*math.sin(3*q+1))*c,(.86+.05*math.sin(2*q))*s,.07),(.17+r.uniform(-.03,.04),.14,.11+r.uniform(-.02,.03)),('#d9cfc6','#c4b8b0','#e6ddd3')[i%3],12)
+    for x,y,g in((-.95,-.1,.27),(-.5,.32,.2),(.75,.2,.24),(1.15,-.22,.2)):s_([ell((x,y,.1),(g,g*.62,.025))],'#7fa863',.01,.016)
+    blume(-.95,-.2,.22,.14,ROSA);blume(.78,.1,.21,.12,CREME)
+def schilf():
+    r=np.random.default_rng(3)
+    for i in range(11):
+        x=-.5+i*.1;h=r.uniform(.8,1.45);b=x+r.uniform(-.1,.1);y=r.uniform(-.12,.12);r_(spl([(x,y,0),((x+b)/2,y,h*.55),(b,y,h)],8),.022,'#8bb06f',7)
+        if i%2:s_([cap((b,y,h-.04),(b+.01,y,h+.24),.062,.055)],'#9a6a44',.02,.014)
+    for i in range(12):x=r.uniform(-.55,.55);h=r.uniform(.5,1.0);r_(spl([(x,-.1,0),(x*1.1,-.14,h*.6),(x*1.35,-.2,h)],8),np.linspace(.045,.01,8),('#8bb06f','#9fc07e','#79a05f')[i%3],6)
+def startbogen():
+    """Eingang zum Einhornreiten: hoher Bogen mit Stern, Wimpeln und Blumen."""
+    B=1.22;H=1.75;q=np.linspace(np.pi,0,25);P=[(-B,0,.1),(-B,0,.6),(-B,0,1.15)]+[(B*math.cos(a),0,H+B*.78*math.sin(a)) for a in q]+[(B,0,1.15),(B,0,.6),(B,0,.1)];P=np.array(spl(P,46))
+    for i in range(len(P)-1):r_([P[i],P[i+1]],.145,(ROSA,CREME)[i//3%2],12)
+    for s in(-1,1):
+        x_((s*B,0,.09),(.6,.5,.18),HOLZ,.04)
+        for x,y,c in((-.24,-.24,HONIG),(0,-.3,LILA),(.24,-.24,ROT)):blume(s*B+x,y,.3,.12,c)
+        b_((s*B,-.12,H-.05),.17,HONIG,16)
+    a=np.arange(5)*1.2566+np.pi/2;z=H+B*.78+.1;s_([cap((0,-.2,z),(.36*math.cos(t),-.2,z+.36*math.sin(t)),.17,.06) for t in a],'#f6cf6a',.05,.02);[auge((s*.1,-.37,z+.03),.034) for s in(-1,1)];mund(-.37,z-.05,.07)
+    k=np.linspace(-B+.1,B-.1,15);zz=lambda x:H+.02-.34*(1-(x/B)**2);r_([(x,-.06,zz(x)) for x in k],.018,CREME,6)
+    for i,x in enumerate(k[1:-1:2]):V=[[x-.12,-.08,zz(x)],[x+.12,-.08,zz(x)],[x,-.08,zz(x)-.3]];mesh(V,[[0,1,2]],(BLAU,HONIG,LILA,ROT)[i%4],F(),solid=.05)
+def tonne():
+    l_([(.01,0),(.27,0),(.33,.3),(.27,.62),(.24,.62),(.24,.5),(.01,.5)],HOLZ);[r_(np.stack([(.31)*np.cos(t:=np.linspace(0,2*np.pi,40)),.31*np.sin(t),0*t+z],-1),.03,HONIG,8) for z in(.14,.47)];[b_((x,y,.6),.12,c,14) for x,y,c in((-.1,-.08,ROT),(.11,-.06,'#a9c78e'),(0,.1,ROT))]
+def bereich(name,d,H_):
+    k=int(name[-1]);L=lambda f,*a:(lambda:f(*a));wiesenboden(k)
+    if k==1:                                                                       # Teich
+        d('wolke2',L(H_.wolke),-1.6,7,4.7,1.1);d('baum3',L(H_.baum,'#b7d09a',False),2.6,4.1,0,1.2);d('schilf',L(schilf),-2.35,2.75,0,1.0);d('pilz',L(H_.pilz,LILA),-2.95,1.5,0,1.1)
+        d('teich',L(teich_gross),0,1.95,0,1.0);d('frosch',L(frosch),2.3,1.2,0,.95);d('blumen',L(H_.blumen,((-.25,.5,ROSA),(.0,.7,LILA),(.25,.45,HONIG))),2.95,1.9,0,.95);d('seepferd',L(seepferd),0,0,0)
+    if k==2:                                                                       # Stall mit Bürsten, Schmuck und Album
+        d('sonne',L(H_.sonne),3.4,7,4.75,.95);d('stall',[L(stall),L(stall,True)],-.15,3.4,0,.98)
+        d('album',L(album),-3.25,2.7,0,1.0);d('buersten',L(buersten),-2.1,1.75,0,.95);d('schmuckstand',L(schmuckstand),2.55,2.35,0,1.0)
+    if k==3:                                                                       # Futterplatz
+        d('wolke',L(H_.wolke),1.7,7,4.85,.95);d('baum',L(H_.baum),-2.85,4.0,0,1.25);d('baum2',L(H_.baum,'#a9c78e'),2.8,4.1,0,1.2)
+        d('heu',L(heu),-2.3,2.5,0,1.1);d('trog',L(trog),-.3,2.9,0,1.05);d('tonne',L(tonne),1.15,3.1,0,1.1);d('beet',L(beet),2.35,1.7,0,1.05)
+    if k==4:                                                                       # Reitplatz mit dem Eingang zum Einhornreiten
+        d('wolke3',L(H_.wolke),-.4,7,4.6,.8)
+        for i,n in enumerate(('zaun','zaun2','zaun3')):d(n,L(H_.zaun),.0+i*1.65,4.15,0,1.0)
+        d('startbogen',L(startbogen),-2.35,2.75,0,1.02);d('huerde',L(huerde),.35,1.75,0,1.0);d('huerde2',L(huerde,((HONIG,CREME),(ROT,CREME),(SALBEI,CREME))),2.35,2.3,0,1.0)
+        d('blumen2',L(H_.blumen,((-.25,.5,CREME),(.0,.65,ROT),(.25,.42,BLAU))),3.15,1.6,0,.9)

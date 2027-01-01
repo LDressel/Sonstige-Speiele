@@ -1,7 +1,7 @@
 // Kochspiel im Strandcafé: Wunsch ansehen, Gericht wählen, Schritt für Schritt zubereiten, servieren, zusammen essen.
 // Alle Gerichte laufen durch dieselbe Logik, ihre Schritte und Zutaten stehen in daten/koch.js. Nichts kann anbrennen.
 import { WUENSCHE } from '../daten/wuensche.js';
-import { ctx, aufLeinwand, male, lage, klang, sage, stand, speichere } from './kern.js';
+import { imRaum, ctx, aufLeinwand, male, lage, klang, sage, stand, speichere } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, steige, maleTeilchen, maleMittig, klemme, zufall, glatt, verdiene, gibMuenzen, muenzenUnterwegs } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
@@ -46,7 +46,7 @@ export function baueKochen(welt) {
   let zeit = 0, t = 0, nr = -1, phase = 'gruss', schritt = 0, w = null, d = null, karte = null, zug = null, fehler = null, versucht = false, gut = 0, lohn = 0, laeuft = true, da = 0, tube = null, bak = null, neu = true, dreht = 0, wurf = 0, rollt = 0, decke = null, satz = null, fertigs = [], bisse = [], schieb = 0, brutzel = 0;
   const G = () => GERICHTE[d.g], S = () => G().schritte[schritt], wechsle = p => { phase = p; t = 0; }, gast = () => leute[nr], puppe = n => welt.puppen.find(p => p.wer === n);
   const wunschSaetze = () => [`will_${w.g}${w.f ? '_' + w.f : ''}`, w.reihe ? 'will_reihe' : 'will_dazu', ...w.z.flatMap(q => q.m ? ['zahl_' + q.m, 'z_' + q.n] : ['z_' + q.n])];
-  const spaeter = (s, g) => { const n = nr, p = phase; setTimeout(() => { if (laeuft && nr === n && phase === p) g(); }, s * 1000); };
+  const spaeter = (s, g) => { const n = nr, p = phase; imRaum(() => { if (laeuft && nr === n && phase === p) g(); }, s * 1000); };
   function naechster() { nr++; if (nr >= karten.length) return tafeln(); w = karten[nr]; karte = foto(muster(w)); d = null; fehler = null; versucht = false; tube = null; da = 0; wechsle('kommt'); klang.ring(); const n = nr; sage([nr ? 'koch_gast' : 'koch_start', ...wunschSaetze(), 'koch_wahl']); spaeter(1, () => { if (n === nr) wechsle('wahl'); }); }
   function waehle(g) { if (g !== w.g) { feder('w_' + g).v = 4; klang.fluester(); feder('blase').v = 5; sage('koch_anderes'); return; } klang.zauber(); h.froh = 2; streue('stern', WAHL.indexOf(g) * 300 + 200, WAHLY, 14); d = { g, f: null, belag: [], schnitte: [], gebacken: false, zu: 0 }; bak = null; neu = true; beginne(0); }
   /** Schritt i anfangen. */
@@ -68,7 +68,7 @@ export function baueKochen(welt) {
   const kannWeiter = () => d.belag.length > 0;
   function serviere() { zug = null; tube = null; if (G().art === 'stapel') d.zu = .01; neu = true; klang.ring(); feder('glocke').v = 5; wechsle('servier'); }
   function urteil() {
-    const u = pruefe(d, w); if (!u) { if (!versucht) gut++; welt.getan('essen', w.g, w.f); fertigs.push({ gast: gast(), c: foto(d, 380, { teller: false }) }); wechsle('danke'); klang.fanfare(); h.froh = 3; feder('gast').v = 7; const p = puppe(gast()); if (p) { p.froh = 4; p.huepf(520); } streue('herz', 230, 380, 14, { v: 280 }); const n = nr; sage('koch_danke_' + (1 + nr % 3)).then(() => setTimeout(() => { if (laeuft && nr === n) naechster(); }, 500)); return; }
+    const u = pruefe(d, w); if (!u) { if (!versucht) gut++; welt.getan('essen', w.g, w.f); fertigs.push({ gast: gast(), c: foto(d, 380, { teller: false }) }); wechsle('danke'); klang.fanfare(); h.froh = 3; feder('gast').v = 7; const p = puppe(gast()); if (p) { p.froh = 4; p.huepf(520); } streue('herz', 230, 380, 14, { v: 280 }); const n = nr; sage('koch_danke_' + (1 + nr % 3)).then(() => imRaum(() => { if (laeuft && nr === n) naechster(); }, 500)); return; }
     versucht = true; fehler = u; feder('blase').v = 5; klang.fluester(); d.zu = 0; neu = true;
     if (u.art === 'form') { beginne(G().schritte.findIndex(s => s.art === 'form')); fehler = u; sage([G().falscheForm, S().satz]); return; }
     schritt = G().schritte.length - 1; wechsle('koch'); sage(u.art === 'fehlt' ? ['koch_fehlt', 'z_' + u.n] : u.art === 'zuviel' ? ['koch_zuviel', 'z_' + u.n, 'koch_weg'] : u.art === 'menge' ? ['koch_menge', 'zahl_' + u.m, 'z_' + u.n, ...(u.viel ? ['koch_weg'] : [])] : 'koch_reihe');
@@ -80,7 +80,7 @@ export function baueKochen(welt) {
     q.bild = aufLeinwand(G, G, () => { if (n > 3) return; ctx.drawImage(alt, 0, 0); ctx.globalCompositeOperation = 'destination-out'; const x = G * (.86 - n * .19); ctx.fillRect(x + r * .5, 0, G, G); for (let y = -r * .3; y < G + r; y += r * 1.35) { ctx.beginPath(); ctx.arc(x + r * .62, y, r, 0, 7); ctx.fill(); } });
     if (n === 4) { streue('herz', TELLER[i], 420, 9); klang.glitzer(); if (bisse.every(b => b >= 4)) ende(); }
   }
-  function ende() { wechsle('ende'); k.runden = (k.runden || 0) + 1; lohn = kochLohn(gut); verdiene(lohn); speichere(); klang.fanfare(); for (const q of fertigs) { q.f.v = 6; const p = puppe(q.gast); if (p) p.froh = 6; } sage('koch_ende').then(() => { if (!laeuft) return; gibMuenzen(lohn, 800, 420); setTimeout(() => { if (laeuft && phase === 'ende') { wechsle('nochmal'); sage('koch_nochmal'); } }, lohn * 1100 + 1500); }); }
+  function ende() { wechsle('ende'); k.runden = (k.runden || 0) + 1; lohn = kochLohn(gut); verdiene(lohn); speichere(); klang.fanfare(); for (const q of fertigs) { q.f.v = 6; const p = puppe(q.gast); if (p) p.froh = 6; } sage('koch_ende').then(() => { if (!laeuft) return; gibMuenzen(lohn, 800, 420); imRaum(() => { if (laeuft && phase === 'ende') { wechsle('nochmal'); sage('koch_nochmal'); } }, lohn * 1100 + 1500); }); }
 
   const schalen = () => { const z = G().zutaten, a = 1600 / z.length; return z.map((n, i) => ({ n, x: a * (i + .5), y: SCHALE, b: Math.min(100, a / 2) })); };
   const sz = {

@@ -1,5 +1,5 @@
 // Puppen und Katzen aus Einzelteilen, bewegt mit Federn
-import { ctx, male, lage, PUNKTE, gibt, stand, speichere } from './kern.js';
+import { WEIT, aufLeinwand, ctx, male, lage, PUNKTE, gibt, stand, speichere } from './kern.js';
 import { PUPPEN, EBENEN, REIFEN, SCHLEIFEN, SITZ } from '../daten/puppen.js';
 import { VERDRAENGT } from '../daten/kleidung.js';
 import { maleInHand, maleAmMund } from './sachen.js';
@@ -12,9 +12,10 @@ export class Feder {
   constructor(w = 0, haerte = 170, daempfung = 15) { this.w = this.ziel = w; this.v = 0; this.k = haerte; this.d = daempfung; }
   tick(dt) { this.v += ((this.ziel - this.w) * this.k - this.v * this.d) * dt; this.w += this.v * dt; return this.w; }
 }
-export function schatten(x, y, rx, a = .3) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(1, .24); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(88,48,28,${a})`); g.addColorStop(.55, `rgba(88,48,28,${a * .55})`); g.addColorStop(1, 'rgba(88,48,28,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore();
+let FLECK = null;
+export function schatten(x, y, rx, a = .3) {                                            // einmal vorgezeichnet, dann nur noch verkleinert
+  FLECK ||= aufLeinwand(256, 256, () => { const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(88,48,28,1)'); g.addColorStop(.55, 'rgba(88,48,28,.55)'); g.addColorStop(1, 'rgba(88,48,28,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256); });
+  if (!(rx > 0) || a <= 0) return; const v = ctx.globalAlpha; ctx.globalAlpha = v * Math.min(1, a); ctx.drawImage(FLECK, x - rx, y - rx * .24, rx * 2, rx * .48); ctx.globalAlpha = v;
 }
 const um = ([x, y], w) => { ctx.translate(x, y); ctx.rotate(w); ctx.translate(-x, -y); };
 
@@ -38,7 +39,7 @@ export class Puppe {
     { const z = this.zauber; if (z && (z.t -= dt) <= 0) { this.zauber = null; this.huepf(300); } const a = this.zauber?.art, k = Math.min(1, dt * 3.5); this.wuchs += ((a === 'gross' ? 1.32 : a === 'klein' ? .5 : 1) - this.wuchs) * k; if (Math.abs(this.wuchs - 1) < .002) this.wuchs = 1; this.schweb += ((a === 'schweben' ? 105 + Math.sin(this.uhr * 2) * 22 : 0) - this.schweb) * k; if (this.schweb < .3) this.schweb = 0; if (a && Math.random() < dt * (a === 'glitzer' ? 16 : 2.5)) steige('stern', this.fussort[0] + (Math.random() - .5) * 220 * this.mass, this.fussort[1] - Math.random() * 430 * this.mass); }
     let laeuft = false;
     if (this.ziel && !this.tut?.von) {
-      const dx = this.ziel[0] - this.x, dy = this.ziel[1] - this.y, d = Math.hypot(dx, dy * 1.8), v = PUPPEN[this.wer].tempo * this.mass * dt;
+      const dx = this.ziel[0] - this.x, dy = this.ziel[1] - this.y, d = Math.hypot(dx, dy * 1.8), v = PUPPEN[this.wer].tempo * (WEIT > 600 && d > 500 ? 1.8 : 1) * this.mass * dt;
       if (d <= v) { this.x = this.ziel[0]; this.y = this.ziel[1]; this.ziel = null; this.wende('vorn'); f.stauch.v = 1.6; this.da?.(); this.da = null; }
       else { laeuft = true; this.x += dx / d * v; this.y += dy / d * v; this.wende('seite', Math.abs(dx) < 12 ? this.dreh : Math.sign(dx)); }
     }

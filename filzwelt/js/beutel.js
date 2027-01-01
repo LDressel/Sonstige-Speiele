@@ -1,8 +1,8 @@
 // Helenas Geldbeutel: Münzen (1), Fünfer (5) und Zehner (10) aufs Tablett legen, mit der Glocke bezahlen, an der Kasse wechseln.
 // stand.muenzen bleibt der Gesamtbetrag; stand.geld merkt sich nur, wie er gestückelt ist.
-import { ctx, male, lage, klang, sage, stand, speichere, B, H } from './kern.js';
+import { ctx, male, lage, klang, sage, stand, speichere, B, H, stille } from './kern.js';
 import { Feder } from './figuren.js';
-import { streue, maleMittig, glatt } from './effekte.js';
+import { muenzeMitSchatten, streue, maleMittig, glatt } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
 import { maleKnopf } from './kaufen.js';
 
@@ -40,13 +40,13 @@ export function baueBeutel(welt) {
     const r = g - w.preis; for (const t of tab) stand.geld[t.a]--; const neu = { m: r % 5, f: r / 5 | 0 }; stand.geld.m += neu.m; stand.geld.f += neu.f; kasse.splice(0).forEach(t => zurueck(t)); tab.length = 0; welt.zahle(w.preis); klang.fanfare(); streue('stern', ...TAB, 18, { v: 380 }); streue('herz', ...TAB, 12, { v: 300 });
     let i = 0; for (const a of ['f', 'm']) for (let k = 0; k < neu[a]; k++) zurueck({ a, x: GLOCKE[0] - 60, y: GLOCKE[1] }, true, .4 + i++ * .3); fertig = r ? 3.4 : 1.6; const kauf = w.kauf; (r ? sage(['beutel_zurueck', 'zahl_' + r]) : Promise.resolve()).then(() => { if (!r) return; }); lose = () => { lose = null; kauf(); }; return r ? 'bezahlt_zurueck_' + r : 'bezahlt';
   }
-  const maleGeld = (a, x, y, g = 1, dreh = 0) => { if (a === 'm') { const r = GR.m / 2 * g; ctx.save(); ctx.shadowColor = 'rgba(94,56,40,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5; ctx.drawImage(welt.muenze, x - r, y - r, r * 2, r * 2); ctx.restore(); } else maleMittig('geld_' + WERT[a], x, y, GR[a] * g, dreh); };
+  const maleGeld = (a, x, y, g = 1, dreh = 0) => { if (a === 'm') { const r = GR.m / 2 * g; ctx.save(); ctx.translate(x, y); muenzeMitSchatten(welt.muenze, r); ctx.restore(); } else maleMittig('geld_' + WERT[a], x, y, GR[a] * g, dreh); };
   const zahl = (n, x, y, g = 44) => { ctx.save(); ctx.font = `800 ${g}px ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const b = Math.max(g * 1.5, ctx.measureText(n).width + g * .8); papier(x - b / 2, y - g * .72, b, g * 1.44, g * .72); ctx.fillStyle = '#6b4336'; ctx.fillText(n, x, y + 3); ctx.restore(); };
   const o = {
     an: false, get offen() { return auf > .02; }, tab, kasse, get gelegt() { return gelegt(); }, stapel: STAPEL, orte: { tablett: TAB, glocke: GLOCKE, kasse: KASSE, zu: [120, 520] }, get unterwegs() { return flug.length; }, frei: a => frei(a),
     /** neu: { preis, bild(), satz: [..], kauf() } */
     zeige(neu) { w = neu; gleicheAus(); speichere(); this.an = true; fertig = 0; lose = null; tab.length = kasse.length = flug.length = 0; zug = null; auf = Math.max(auf, .03); f.beutel.v = 5; klang.klick(1); welt.leisteWeg(true); const neuling = !stand.gesehen.beutel; stand.gesehen.beutel = 1; sage([...w.satz, 'kostet_' + w.preis, ...(neuling ? ['beutel_auf'] : [])]); },
-    schliesse() { if (!this.an) return; this.an = false; tab.length = kasse.length = 0; zug = null; if (lose) lose(); welt.leisteWeg(false); },
+    schliesse() { if (!this.an) return; this.an = false; if (!fertig) stille(); tab.length = kasse.length = 0; zug = null; if (lose) lose(); welt.leisteWeg(false); },
     tick(dt) {
       zeit += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); for (const k in f) f[k].tick(dt); for (const t of [...tab, ...kasse]) { t.x += (t.zx - t.x) * Math.min(1, dt * 12); t.y += (t.zy - t.y) * Math.min(1, dt * 12); }
       for (let i = flug.length - 1; i >= 0; i--) { flug[i].t += dt / .5; if (flug[i].t >= 1) { f.beutel.v = 2; klang.punkt(i); flug.splice(i, 1); } } if (fertig > 0 && (fertig -= dt) <= 0) this.schliesse();

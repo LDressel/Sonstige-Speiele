@@ -1,5 +1,5 @@
 // Ball am Strand: schmücken, anziehen, Musik wählen, tanzen, Blütenregen. Es gibt kein Falsch, jede Berührung ist ein Tanzschritt.
-import { ctx, aufLeinwand, male, lage, klang, sage, stand, speichere, B, H } from './kern.js';
+import { imRaum, ctx, aufLeinwand, male, lage, klang, sage, stand, speichere, B, H } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, steige, maleTeilchen, maleMittig, mitFeder, klemme, zufall, glatt, verdiene, gibMuenzen, muenzenUnterwegs } from './effekte.js';
 import { kreis, papier, maleStueck } from './ankleide.js';
@@ -26,7 +26,7 @@ export function baueBall(welt) {
   function neueBluete() { const frei = BLUETEN.filter(o => blueten.every(q => q.o !== o)), o = frei[Math.random() * frei.length | 0]; blueten.push({ o, x: o[0], y: o[1], t: 0, an: 0 }); }
   /** Alle drei machen denselben Schritt, kurz nacheinander. */
   function tanze(art) {
-    schritte++; arten.add(art); for (const l of leute) setTimeout(() => { if (phase !== 'tanz' && phase !== 'finale') return; l.art = art; l.t = 0; l.p.froh = 2.5; if (art === 'sprung') l.p.huepf(560); if (art === 'welle') l.p.huepf(420); if (art === 'dreh') l.p.huepf(260); if (art === 'links' || art === 'rechts') l.dx.ziel = klemme(l.dx.ziel + (art === 'links' ? -125 : 125), -125, 125); }, l.i * 70);
+    schritte++; arten.add(art); for (const l of leute) imRaum(() => { if (phase !== 'tanz' && phase !== 'finale') return; l.art = art; l.t = 0; l.p.froh = 2.5; if (art === 'sprung') l.p.huepf(560); if (art === 'welle') l.p.huepf(420); if (art === 'dreh') l.p.huepf(260); if (art === 'links' || art === 'rechts') l.dx.ziel = klemme(l.dx.ziel + (art === 'links' ? -125 : 125), -125, 125); }, l.i * 70);
     if (art === 'klatsch') geklatscht = 3; else if (art === 'dreh') klang.wusch(); else if (art === 'sprung' || art === 'welle') klang.huepf(1.1); else if (art === 'huefte') klang.rassel(); else klang.stoff(); for (const q of [...tiere, ...gaeste]) if (Math.random() < .5) q.f.v = zufall(2, 4); return art;
   }
   function beruehre(x, y) { const q = blueten.find(q => !q.an && Math.hypot(x - q.x, (y - q.y) * 1.3) < 120); if (q) { q.an = .001; klang.punkt(nr); klang.punkt(nr + 2); streue(pre + 'petale_' + nr % 3, q.x, q.y - 20, 12, { v: 330, hoch: 260, g: 420, gross: .7 }); streue('stern', q.x, q.y - 30, 7); return true; } streue(pre + 'petale_' + nr % 3, x, y, 4, { v: 200, hoch: 160, g: 360, gross: .5 }); return false; }

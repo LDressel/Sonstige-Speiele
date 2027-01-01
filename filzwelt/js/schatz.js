@@ -1,5 +1,5 @@
 // Schatzkiste: ein Tisch voller Sachen mit Preisen. Zeigt den Einhornschmuck; was schon gehört, kann man herausnehmen.
-import { ctx, klang, sage, stand, speichere, B, H } from './kern.js';
+import { ctx, klang, sage, stand, speichere, B, H, stille } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, maleMittig } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
@@ -12,7 +12,7 @@ export function baueSchatz(welt) {
   const orte = () => [...L.map((n, i) => ({ k: n, n, x: 800 + (i % 5 - (Math.min(5, L.length - (i / 5 | 0) * 5) - 1) / 2) * 216, y: 290 + (i / 5 | 0) * 238, r: 94 })), { k: 'zu', x: 1330, y: 905, r: 62 }];
   return {
     an: false, get offen() { return auf > .02; }, orte,
-    zeige() { this.an = true; auf = .03; sage(stand.gesehen.schatz ? 'schatz_kurz' : 'schatz'); stand.gesehen.schatz = 1; }, schliesse() { this.an = false; },
+    zeige() { this.an = true; auf = .03; sage(stand.gesehen.schatz ? 'schatz_kurz' : 'schatz'); stand.gesehen.schatz = 1; }, schliesse() { if (this.an) stille(); this.an = false; },
     tick(dt) { zeit += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); for (const k in druck) druck[k].tick(dt); },
     male() {
       ctx.save(); ctx.globalAlpha = Math.min(1, auf); ctx.fillStyle = 'rgba(255,240,230,.55)'; ctx.fillRect(-400, 0, B + 800, H); papier(205, 150, 1190, 850, 60);

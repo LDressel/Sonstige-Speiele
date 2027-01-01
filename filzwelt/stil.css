@@ -21,6 +21,7 @@ img{pointer-events:none;-webkit-user-drag:none}
 .knopf.wackel,.schild.wackel{animation:wackel .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes wackel{0%{transform:scale(1)}25%{transform:scale(.88) rotate(-5deg)}55%{transform:scale(1.08) rotate(4deg)}100%{transform:none}}
 #start{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,240,226,.12);transition:opacity .5s}
+body:not(.bereit) #start{background:#ecd6ca}body:not(.bereit) #los,body:not(.bereit) #eltern{visibility:hidden}
 #start.weg{opacity:0;pointer-events:none}
 #eltern{position:absolute;right:max(calc(36*var(--e)),env(safe-area-inset-right));bottom:max(calc(36*var(--e)),env(safe-area-inset-bottom));width:calc(100*var(--e));height:calc(100*var(--e));padding:0;border:0;border-radius:50%;background:var(--papier);opacity:.75;touch-action:none}
 #eltern svg{width:100%;height:100%;fill:none;stroke:#b98a7c;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
@@ -45,3 +46,18 @@ img{pointer-events:none;-webkit-user-drag:none}
 #zurueck img{width:calc(88*var(--e));height:calc(88*var(--e))}
 #einrichten img{width:calc(100*var(--e));height:calc(100*var(--e))}
 #einrichten.wackel,#zurueck.wackel{animation:wackel .5s cubic-bezier(.3,1.6,.5,1)}
+/* Ladebalken: Papierbahn mit Naht, darin wächst der Wollfaden, vorne rollt das Knäuel */
+:root{--p:0;--roll:0}
+#lader{position:absolute;left:50%;top:50%;width:calc(1130*var(--e));height:calc(130*var(--e));margin:calc(-65*var(--e)) 0 0 calc(-565*var(--e));border-radius:calc(65*var(--e));background:var(--papier);box-shadow:0 calc(8*var(--e)) calc(24*var(--e)) rgba(94,56,40,.28);transition:opacity .45s,transform .45s}
+#lader::before{content:"";position:absolute;inset:calc(9*var(--e));border:calc(3*var(--e)) dashed var(--naht);border-radius:inherit}
+#lader::after{content:"";position:absolute;left:calc(65*var(--e));right:calc(65*var(--e));top:50%;border-top:calc(4*var(--e)) dashed #ecd0c5}
+#lader b{position:absolute;z-index:1;left:calc(46*var(--e));top:calc(50% - 19*var(--e));width:calc((1000*var(--p) + 19)*var(--e));height:calc(38*var(--e));background:url(lader_faden.webp) 0 0/auto 100% repeat-x;border-radius:calc(19*var(--e))}
+#lader i,#knaeuel i{display:block;width:calc(112*var(--e));height:calc(112*var(--e));background:url(lader_ball.webp) calc(112*var(--roll)*var(--e)) 0/auto 100%;filter:drop-shadow(0 calc(7*var(--e)) calc(6*var(--e)) rgba(94,56,40,.35))}
+#lader i{position:absolute;z-index:2;left:calc((1000*var(--p) + 9)*var(--e));top:calc(3*var(--e));animation:huepfen .9s ease-in-out infinite}
+@keyframes huepfen{50%{transform:translateY(calc(-9*var(--e)))}}
+.bereit #lader{opacity:0;transform:scale(.94);pointer-events:none}.bereit #lader i{animation:none}
+#neu{position:absolute;left:50%;top:calc(50% + 130*var(--e));width:calc(210*var(--e));height:calc(210*var(--e));margin-left:calc(-105*var(--e));padding:0;border:0;border-radius:50%;background:var(--papier);box-shadow:0 calc(10*var(--e)) calc(30*var(--e)) rgba(94,56,40,.35);animation:atmen 2.4s ease-in-out infinite;touch-action:none}
+#neu[hidden],#knaeuel[hidden],.bereit #neu{display:none}
+#neu::after{content:"";position:absolute;inset:calc(12*var(--e));border:calc(4*var(--e)) dashed var(--naht);border-radius:50%}
+#neu svg{width:62%;fill:none;stroke:#e58a99;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+#knaeuel{position:absolute;left:50%;top:50%;margin:calc(-56*var(--e)) 0 0 calc(-56*var(--e));pointer-events:none;transform:translateX(calc(var(--x,0)*var(--e)))}

@@ -1,5 +1,5 @@
 // Preise als einzeln abzählbare Münzen, Kaufkarte für Katzen und neue Orte
-import { ctx, male, klang, sage, stand, B, H } from './kern.js';
+import { ctx, male, klang, sage, stand, B, H, stille } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, maleMittig } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
@@ -34,7 +34,7 @@ export function baueKauf(welt) {
     an: false, get offen() { return auf > .02; }, orte,
     /** w: { bild(): zeichnet um (0,0), preis, satz: [..], kauf() } */
     zeige(neu) { w = neu; this.an = true; fertig = 0; hilfe = !!w.hilfe; auf = Math.max(auf, .03); sage(hilfe ? [...w.satz, 'fehlt_' + (w.preis - stand.muenzen), stand.orte.eisstand ? 'fehlt_tipp_eis' : 'fehlt_tipp'] : [...w.satz, (w.schein ? 'skostet_' : 'kostet_') + w.preis]); },
-    schliesse() { this.an = false; },
+    schliesse() { if (this.an && !fertig) stille(); this.an = false; },
     tick(dt) { zeit += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); for (const k in druck) druck[k].tick(dt); if (fertig > 0 && (fertig -= dt) <= 0) { this.an = false; } },
     male() {
       ctx.save(); ctx.globalAlpha = Math.min(1, auf); ctx.fillStyle = 'rgba(255,240,230,.55)'; ctx.fillRect(-400, 0, B + 800, H); const s = .85 + .15 * auf; ctx.translate(800, 560); ctx.scale(s, s); ctx.translate(-800, -560);

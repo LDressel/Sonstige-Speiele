@@ -31,7 +31,7 @@ export function baueCamp(welt) {
     if (l.marsh.t < 2.6) { klang.feuer(); return 'roestet'; } l.marsh = null; klang.mampf(); l.p.froh = 4; const q = platz(l); streue('herz', q.x, q.y - 230 * q.g / .56, 8); l.satt = (l.satt || 0) + 1; welt.getan('marsh'); if (leute.every(q => q.satt)) sage('camp_muede', true); return 'mampf_' + l.wer;
   }
   const sz = {
-    name: 'camp', eigen: true, m, leute, orte: { KISTE, SCHILD, MOND, HAKEN }, fachX, get phase() { return phase; }, get offen() { return offen; }, get feuer() { return feuer; }, get dunkel() { return dunkel; }, platz,
+    name: 'camp', eigen: true, get mittendrin() { return offen || phase !== 'tag'; }, m, leute, orte: { KISTE, SCHILD, MOND, HAKEN }, fachX, get phase() { return phase; }, get offen() { return offen; }, get feuer() { return feuer; }, get dunkel() { return dunkel; }, platz,
     betritt() { const neu = !stand.gesehen.camp; stand.gesehen.camp = 1; sage(m.length ? (bereit() ? ['camp_kurz', 'camp_mond'] : 'camp_kurz') : 'camp_hallo'); if (neu) f.kiste.v = 6; },
     verlasse() { if (offen) welt.leisteWeg(false); speichere(); },
     tick(dt) {
@@ -89,7 +89,7 @@ export function baueCamp(welt) {
     hinweis(nr) {
       if (phase === 'schlaf') return null; if (offen) return nr % 2 && von('zelt').length ? { ort: [von('zelt')[0].x, von('zelt')[0].y - 90], satz: 'camp_farbe' } : { ort: [fachX(nr % 9), 1100], satz: 'camp_kiste' };
       if (abends()) { const u = von('feuer')[0], z = von('zelt')[0]; if (!feuer) return { ort: [u.x, u.y - 60], satz: 'camp_abend' }; return nr % 2 ? { ort: [z.x, z.y - 110], satz: 'camp_muede' } : { ort: [platz(leute[1]).x, platz(leute[1]).y - 150], satz: 'camp_marsh' }; }
-      if (bereit() && nr % 2 === 0) return { ort: MOND, satz: 'camp_mond' }; return { ort: [KISTE[0], KISTE[1] - 90], satz: m.length ? 'camp_brauchen' : 'camp_hallo' };
+      if (bereit()) return { ort: MOND, satz: 'camp_mond' }; return { ort: [KISTE[0], KISTE[1] - 90], satz: m.length ? 'camp_brauchen' : 'camp_hallo' };
     },
   };
   function schnuppe(x, y) { schnuppen.push({ x, y, t: 0 }); klang.glitzer(); }

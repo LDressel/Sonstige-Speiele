@@ -1,5 +1,5 @@
 // Das Kinderzimmer: Schrank mit Überraschungen, Spieluhr, klingende Sterne, Ball und Eisenbahn. Alles andere macht raum.js.
-import { ctx, male, lage, PUNKTE, sage, klang, stand, speichere, XL, XR } from './kern.js';
+import { imRaum, ctx, male, lage, PUNKTE, sage, klang, stand, speichere, XL, XR } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, steige, mitFeder, kasten, mitte, klemme, zufall } from './effekte.js';
 import { macheBahn } from './spielzeug.js';
@@ -49,9 +49,9 @@ export function baueKinderzimmer(welt, raum) {
     male() { const l = lage('zimmer_uhr_kasten'); mitFeder(l.x + l.w / 2, l.y + l.h, this.wackel.w * .1, 0, () => { male('zimmer_uhr_kasten'); male('zimmer_uhr_figur_' + (Math.floor(this.bild) % 12), 0, zeit < this.bis ? -Math.abs(Math.sin(this.bild * 1.2)) * 4 : 0); }); } };
 
   const sterne = Z.sterntoene.map((t, i) => { const n = 'zimmer_stern_' + i, l = lage(n), auf = PUNKTE.zimmer_punkte.sterne[i], my = l.y + l.h - 48;
-    return { n, l, auf, t, f: new Feder(0, 26, 1.1), gross: new Feder(0, 220, 9), ort: [l.x + l.w / 2, my], trifft: (x, y) => Math.hypot(x - l.x - l.w / 2, y - my) < 56, tipp() { this.f.v = (Math.random() < .5 ? -1 : 1) * .55; this.gross.v = 3; klang.stern(t); streue('stern', ...this.ort, 4, { gross: .5 }); geweckt.add(i); if (geweckt.size === 5) { geweckt.clear(); setTimeout(sternlied, 700); } } }; });
+    return { n, l, auf, t, f: new Feder(0, 26, 1.1), gross: new Feder(0, 220, 9), ort: [l.x + l.w / 2, my], trifft: (x, y) => Math.hypot(x - l.x - l.w / 2, y - my) < 56, tipp() { this.f.v = (Math.random() < .5 ? -1 : 1) * .55; this.gross.v = 3; klang.stern(t); streue('stern', ...this.ort, 4, { gross: .5 }); geweckt.add(i); if (geweckt.size === 5) { geweckt.clear(); imRaum(sternlied, 700); } } }; });
   const geweckt = new Set();
-  const sternlied = () => { sage('sterne_lied'); [0, 1, 2, 3, 4, 3, 2, 4, 3, 1, 0].forEach((i, k) => setTimeout(() => { const s = sterne[i]; s.f.v += .3; s.gross.v = 3; klang.stern(s.t); streue('stern', ...s.ort, 3, { gross: .55, dauer: 1.8 }); }, 2600 + k * 270)); freu(5); };
+  const sternlied = () => { sage('sterne_lied'); [0, 1, 2, 3, 4, 3, 2, 4, 3, 1, 0].forEach((i, k) => imRaum(() => { const s = sterne[i]; s.f.v += .3; s.gross.v = 3; klang.stern(s.t); streue('stern', ...s.ort, 3, { gross: .55, dauer: 1.8 }); }, 2600 + k * 270)); freu(5); };
 
   const ball = { x: Z.start.ball[0], y: Z.start.ball[1], z: 0, vx: 0, vy: 0, vz: 0, roll: 0, spiele: 0, get ort() { return [this.x, this.y - 60]; }, trifft(x, y) { return Math.hypot(x - this.x, y - (this.y - 58 - this.z)) < 74; },
     stoss(dir, k = 1) { this.vx = dir * zufall(330, 430) * k; this.vy = zufall(-60, 40); this.vz = 560 * k; klang.huepf(.8); },
@@ -81,6 +81,6 @@ export function baueKinderzimmer(welt, raum) {
     /** Hier wird nichts gezogen, sondern angetippt. */
     meins: (x, y) => VORN.some(([, d]) => d.trifft(x, y)),
     tippVorn: (x, y) => nimm(VORN, x, y), tipp: (x, y) => nimm(FEST, x, y),
-    hinweis(nr) { const neu = Z.hinweise.filter(n => !stand.gesehen[n]), l = neu.length ? neu : Z.hinweise, n = l[nr % l.length]; return { ort: ort[n](), satz: 'hinweis_' + n }; },
+    hinweis(nr) { const da = Z.hinweise.filter(n => welt.passt('hinweis_' + n)), neu = da.filter(n => !stand.gesehen[n]), l = neu.length ? neu : da, n = l[nr % l.length]; return { ort: ort[n](), satz: 'hinweis_' + n }; },
   };
 }

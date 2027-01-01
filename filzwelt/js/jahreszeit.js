@@ -1,5 +1,5 @@
 // Sommer: Blumen gießen. Herbst: Laubhaufen wegwischen. Winter: Eis antippen, bis es bricht. Gleicher Aufbau wie ostern.js
-import { ctx, male, lage, klang, sage, spricht, sicht, XL, XR, B, H } from './kern.js';
+import { imRaum, ctx, male, lage, klang, sage, spricht, sicht, XL, XR, B, H } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, steige, klemme, zufall, glatt } from './effekte.js';
 import { SPIELE_J, PLAETZE_J, IM_EIS } from '../daten/jahr.js';
@@ -20,8 +20,8 @@ export function macheJahreszeit(raum, welt) {
     if (art === 'sommer') { klang.blume(); streue('stern', e.x, e.y - 130, 12, { v: 240 }); }
     else if (art === 'herbst') { klang.wusch(); for (let i = 0; i < 3; i++) streue(BLAETTER[i], e.x, e.y - 40, 4, { v: 330, hoch: 210, gross: .55, dauer: 1.5 }); }
     else { klang.knack(); klang.kristall(4); streue(P + 'scherbe', e.x, e.y - 70, 12, { v: 330, hoch: 190, g: 620, gross: .8 }); const o = raum.sachen.neuesDing(e.inhalt, e.x, e.y - 40); raum.sachen.lege(o, e.x, Math.max(890, e.y)); o.h = 40; o.vh = 420; }
-    raum.freude(1.3); setTimeout(() => { if (welt.szene === raum) fund.gib(e.x, e.y); }, 420);
-    if (!offen().length) setTimeout(() => { if (welt.szene === raum && !offen().length && !spricht()) sage(art + '_alle'); }, 4600);
+    raum.freude(1.3); imRaum(() => { if (welt.szene === raum) fund.gib(e.x, e.y); }, 420);
+    if (!offen().length) imRaum(() => { if (welt.szene === raum && !offen().length && !spricht()) sage(art + '_alle'); }, 4600);
   }
   function giesse(e, dt) { if (kanne.ton <= 0) { kanne.ton = 1.9; klang.wasser(); } const vor = stufe(e); e.wert += dt * .6; if (stufe(e) !== vor) { e.f.v = 3; klang.huepf(.8 + e.wert * .5); } if (Math.random() < dt * 26) { const [a, b] = tuelle(); steige('tropfen', a + zufall(-12, 12), b); } if (e.wert >= 1) { geschafft(e); kanne.auto = null; } }
   const stufe = e => e.wert >= 1 ? 2 : e.wert >= .5 ? 1 : 0, km = () => mass(klemme(kanne.y, 885, 1000)), tuelle = () => { const m = km(); return [kanne.x - 84 * m, kanne.y - (62 - 40 * kanne.neig) * m]; };

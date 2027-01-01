@@ -1,5 +1,5 @@
 // Eigenleben: Figuren, Katzen und Dinge reagieren aufeinander und tun auch von selbst etwas. Spricht nie ungefragt, damit die Erzählerin frei bleibt.
-import { ctx, male, lage, klang, XL, XR } from './kern.js';
+import { ctx, male, lage, klang, WEIT, XL, XR } from './kern.js';
 import { streue, steige, klemme, zufall } from './effekte.js';
 import { woIst, setzeWo, darfWeg, IMHAUS } from './wo.js';
 
@@ -16,13 +16,14 @@ export function macheLeben(raum, welt, stellen) {
   const zu = (p, x, y, da) => p.geh(...(raum.rein ? raum.rein(x, y) : [klemme(x, XL + 15, XR - 15), klemme(y, 872, 1000)]), da), abstand = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
   /* ---------- Was tut der Besuch von selbst? ---------- */
+  const nah = x => WEIT <= 600 || Math.abs(x - helena.x) < 1000;                // auf der großen Wiese bleibt der Besuch bei Helena
   function gastTut(gast) {
-    if (!stehtDa(gast)) { zu(gast, helena.x + (helena.x > 760 ? -1 : 1) * zufall(260, 420), 915, () => { gast.winke(1.8); helena.froh = 2; klang.kichern(); }); return; }
-    const plaetze = Object.keys(stellen.S).filter(n => ['steh', 'sitz'].includes(stellen.S[n].pose) && !stellen.S[n].nimmt && n !== 'klo' && stellen.kasten(n) && !leute().some(q => q.an?.n === n)), tier = tiere().filter(wach), r = Math.random();
+    if (!stehtDa(gast) || !nah(gast.x)) { zu(gast, helena.x + (helena.x > 760 ? -1 : 1) * zufall(260, 420), 915, () => { gast.winke(1.8); helena.froh = 2; klang.kichern(); }); return; }
+    const plaetze = Object.keys(stellen.S).filter(n => ['steh', 'sitz'].includes(stellen.S[n].pose) && !stellen.S[n].nimmt && n !== 'klo' && stellen.kasten(n) && nah(stellen.kasten(n)[0]) && !leute().some(q => q.an?.n === n)), tier = tiere().filter(wach), r = Math.random();
     if (r < .55 && plaetze.length) { const n = wahl(plaetze), k = stellen.kasten(n); zu(gast, k[0] + k[2] * (stellen.S[n].x ?? .5), 885, () => { if (!gast.getragen && stellen.kasten(n) && !leute().some(q => q.an?.n === n)) { stellen.setze(gast, n, true); z.get(gast).bis = zufall(6, 10); } }); }
     else if (r < .7 && tier.length) { const k = wahl(tier); zu(gast, k.x + (k.x > 800 ? -125 : 125), k.y - 4, () => streichle(gast, k)); }
     else if (r < .85 && frei(helena)) zu(gast, helena.x + (helena.x > 800 ? -215 : 215), helena.y - 6, () => freunde(gast));
-    else { const l = raum.dinge.filter(o => ['huepf', 'dreh', 'pendel', 'wackel'].includes(o.d.art) && !o.d.szene && !o.d.geheim && !o.d.fuer && !o.d.tanz && !o.halter && !o.amFinger && o.ort[1] > 330); if (l.length) { const o = wahl(l); zu(gast, o.ort[0] + (o.ort[0] > 800 ? -90 : 90), 885, () => { if (o.halter) return; gast.winke(.7); o.f.v = 2.4; if (o.d.art === 'huepf' && o.h <= 0) o.vh = 380; klang.huepf(.6); streue('stern', ...o.ort, 5); }); } }
+    else { const l = raum.dinge.filter(o => ['huepf', 'dreh', 'pendel', 'wackel'].includes(o.d.art) && !o.d.szene && !o.d.geheim && !o.d.fuer && !o.d.tanz && !o.halter && !o.amFinger && o.ort[1] > 330 && nah(o.ort[0])); if (l.length) { const o = wahl(l); zu(gast, o.ort[0] + (o.ort[0] > 800 ? -90 : 90), 885, () => { if (o.halter) return; gast.winke(.7); o.f.v = 2.4; if (o.d.art === 'huepf' && o.h <= 0) o.vh = 380; klang.huepf(.6); streue('stern', ...o.ort, 5); }); } }
   }
   function streichle(p, k) { if (abstand(p, k) > 230 || k.schlaf > 0) return; k.streicheln(); p.froh = 2.2; klang.schnurren(); streue('herz', k.x, k.y - 150, 5, { v: 90, hoch: 130, g: 40, dauer: 1.7 }); }
   function freunde(gast) { if (!frei(helena) || !frei(gast) || Math.abs(helena.x - gast.x) > 330) return; for (const p of [helena, gast]) { p.froh = 2.6; p.wende('vorn'); } gast.winke(1.4); helena.huepf(330); klang.kichern(); streue('herz', (helena.x + gast.x) / 2, helena.y - 330, 7, { v: 90, hoch: 130, g: 40, dauer: 1.7 }); }

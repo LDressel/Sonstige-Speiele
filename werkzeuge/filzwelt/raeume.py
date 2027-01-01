@@ -52,7 +52,7 @@ def balken():
     for s in(-1,1):x_((s*8.0,YW-.3,4.75),(4.6,.4,.3),HOLZ,.05,(0,s*.62,0));x_((s*9.25,YW-.12,5.0),(4.5,.1,2.2),'#a8596a',.05,(0,s*.62,0))
     x_((0,YW-.2,1.02),(21,.3,.16),HOLZ,.04)
 # Was hüpft, fliegt oder weggezogen wird, wirft keinen eingebrannten Schatten (den malt das Spiel). Hängendes wirft ihn etwas kleiner.
-LOS={'schlosshalle':('leuchter',),'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2'),'eisstand':('igel','ballons'),'einhornwiese':('frosch',),'fruehling':('kueken','kueken2','ballons'),'sommer':('wolke','wolke2','sonne','frosch','biene','biene2','fluegel'),'herbst':('wolke','wolke2','sonne','vogel','hoernchen'),'winter':('wolke','wolke2','mond','voegelchen'),'schule':('ranzen','tuete','ball'),'eis':(),'back':(),'sachen':()}
+LOS={'schlosshalle':('leuchter',),'kinderzimmer':(),'kueche':(),'bad':('waage','ente','schwamm'),'wohnzimmer':(),'esszimmer':(),'katzenzimmer':('napf','napf2','maus','kissen','vorhang'),'dachboden':('stab','besen','fledermaus'),'ankleide':('hocker',),'boutique':('hocker','tasche','lampe'),'katzenkorb':('lampe','maus','ball','napf','napf2','pflegekorb'),'eisstand':('igel','ballons'),**{f'einhornwiese{i}':('frosch',) for i in range(1,5)},'fruehling':('kueken','kueken2','ballons'),'sommer':('wolke','wolke2','sonne','frosch','biene','biene2','fluegel'),'herbst':('wolke','wolke2','sonne','vogel','hoernchen'),'winter':('wolke','wolke2','mond','voegelchen'),'schule':('ranzen','tuete','ball'),'eis':(),'back':(),'sachen':()}
 HAENGT=('pinata','rundspiegel','spiegel2','lampe2','bild','bild2','spiegel','handtuch','glocke','schulglocke')
 L=lambda f,*a,**k:(lambda:f(*a,**k))
 def raum(name):
@@ -112,7 +112,7 @@ def raum(name):
         zimmer('#e6eddc','#c3d3b0','t','#f4e3c4','dielen','#dcb583','#e9cb9e',(CREME,SALBEI,CREME,HONIG));fensterwand(0,3.45,1.05,.8,ROSA)
         d('bank',L(bank,5.6,.85),0,3.1);[d(f'polster{i+1}',L(polster,c),x,3.0,.85,.9,0,'bank') for i,(x,c) in enumerate(((-1.85,ROSA),(0,BLAU),(1.85,HONIG)))];[d(f'polster{i+4}',L(polster,c),x,1.15,0,1.0) for i,(x,c) in enumerate(((-2.35,LILA),(0,SALBEI),(2.35,ROSA)))];[d(f'polster{i+7}',L(polster,c),x,y,0,1.0) for i,(x,y,c) in enumerate(((-7.3,1.45,HONIG),(-5.75,.75,SALBEI),(5.0,1.3,BLAU),(6.55,.5,HONIG),(8.05,1.0,LILA)))]
         d('kratzbaum',L(kratzbaum),-4.05,3.2,0,.95);d('bild',L(bild,'fisch'),-2.4,4.1,3.6,.9);d('regal',L(wandregal,1.9),3.0,4.1,3.0);d('glas',L(leckerliglas),2.6,3.9,3.05,.8,0,'regal');d('kanne',L(milchkanne),3.4,3.9,3.05,.8,0,'regal')
-        d('korb',L(D.wollkorb),4.1,3.0,0,1.15);d('igel',L(igel),0,0,0);d('uhr',L(kuckucksuhr),4.35,4.1,3.7,.8);d('kuckuck',L(kuckuck),0,0,0);d('napf',L(napf,ROT),-4.0,1.5,0,.9);d('napf2',L(napf,BLAU,'milch'),-3.75,.75,0,.9);d('maus',L(spielmaus),3.95,1.6,0,1.0);d('ball',L(glockenball),3.75,.7,0,1.0);d('lampe',[L(haengelampe,HONIG),L(haengelampe,HONIG,True)],-3.55,2.5,4.15)
+        d('korb',L(D.wollkorb),4.1,3.0,0,1.15);d('igel',L(igel),0,0,0);d('uhr',L(kuckucksuhr),4.35,4.1,3.7,.8);d('kuckuck',L(kuckuck),0,0,0);d('napf',L(napf,ROT),-4.0,1.5,0,.9);d('napf2',L(napf,BLAU,'milch'),-3.75,.75,0,.9);d('maus',L(spielmaus),3.95,1.6,0,1.0);d('pflegekorb',pflegekorb_,-1.16,.12,0,1.0);d('ball',L(glockenball),3.75,.7,0,1.0);d('lampe',[L(haengelampe,HONIG),L(haengelampe,HONIG,True)],-3.55,2.5,4.15)
         vor=[(koerbchen,(),-3.2,-3.4,-.35,1.2),(D.wollkorb,(),3.2,-3.4,-.3,1.25)]
     if name=='eisstand':
         import haus as H_;H_.himmel('#a9d3e6','#fdeedd');teil('himmel');group('hh');H_.huegel(-6,10,7,3.0,'#b9d3a0');H_.huegel(-15,9,7.5,2.6,'#a9c78e');H_.huegel(16,9,7.5,2.6,'#b9d3a0');H_.huegel(7,10,8,2.6,'#a9c78e');H_.huegel(0,8.5,9,1.8,'#c3d9a8');H_.wiese('#a5c583','#93b676','#ecd6ae')
@@ -131,7 +131,7 @@ def raum(name):
         d('bank1',L(ST.schulbank),-6.1,1.35,0,1.0);d('hocker',L(hocker,ROT),-7.45,1.1,0,.95);d('bank2',L(ST.schulbank),6.0,1.5,0,1.0);d('hocker2',L(hocker,BLAU),7.4,1.2,0,.95);d('heft',L(ST.stempelheft),5.95,1.4,.93,.62,0,'bank2')
         d('ranzen',L(ST.ranzen),-3.75,1.35,0,.95);d('tuete',L(ST.schultuete),-4.8,.95,0,.9);d('eule',[L(eule,True),L(eule)],6.35,3.55,1.38,.8,0,'staender_');d('staender_',L(tischrund,.55,1.3,LILA),6.35,3.6);d('ball',L(glockenball),-2.7,.8,0,1.0);d('maus',L(maus),0,0,0)
         vor=[(ST.ranzen,(),-3.1,-3.4,-.2,1.3),(ST.buntstifte,(),3.25,-3.4,-.2,2.0)]
-    if name in('einhornwiese','fruehling'):
+    if name=='fruehling':
         import haus as H_,wiese_teile as WT;fr=name=='fruehling';H_.himmel('#b9dcea' if fr else '#a9d3e6','#fdeedd');teil('himmel');group('hh')
         for q in((-13,9,7.5,2.6,'#c9dca0'),(-5,10,7,3.0,'#b9d3a0'),(5,10,8,2.7,'#d6dfa6'),(14,9,7.5,2.8,'#b9d3a0'),(0,8.5,9,1.7,'#dbe6ae')) if fr else((-14,9,8,3.1,'#a9c78e'),(-5,10,8,2.5,'#b9d3a0'),(5,10,7,3.2,'#a9c78e'),(14,9,8,2.5,'#c3d9a8'),(1,8.5,9,1.7,'#c3d9a8')):H_.huegel(*q)
         H_.wiese('#b3cd86' if fr else '#a5c583','#a2c078' if fr else '#93b676',None if not fr else '#efdcb4')
@@ -143,11 +143,8 @@ def raum(name):
             d('tulpen',L(WT.tulpen),-6.3,2.6,0,1.05);d('karre',L(WT.schubkarre),7.3,1.7,0,.95);d('blumen',L(H_.blumen,((-.25,.5,HONIG),(.0,.7,CREME),(.25,.45,HONIG))),-2.9,1.05,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,LILA),(.0,.65,ROSA),(.25,.42,LILA))),3.55,.95,0,.9);d('kueken',L(WT.kueken),-7.5,1.2,0,1.0);d('kueken2',L(WT.kueken),5.7,.95,0,1.0);d('gras',L(WT.gras),0,0,0)
             for c in WT.EIER:d('ei_'+c,[L(WT.ei_,c),L(WT.ei_,c,'unten'),L(WT.ei_,c,'oben')],0,0,0)
             vor=[(WT.tulpen,(),-3.3,-3.4,-.5,1.3),(H_.pilz,(ROT,),3.2,-3.4,-.2,1.6)]
-        else:
-            d('stall',[L(WT.stall),L(WT.stall,True)],-.2,3.4,0,1.12);d('baum',L(H_.baum),-3.6,4.0,0,1.35);d('baum2',L(H_.baum,'#a9c78e'),8.1,4.2,0,1.3);d('zaun',L(H_.zaun),3.1,4.2,0,1.0);d('zaun2',L(H_.zaun),4.75,4.2,0,1.0);d('zaun3',L(H_.zaun),-6.4,4.2,0,1.0);d('zaun4',L(H_.zaun),-8.05,4.2,0,1.0)
-            d('album',L(WT.album),2.75,2.7,0,1.0);d('trog',L(WT.trog),4.5,2.9,0,.95);d('schmuckstand',L(WT.schmuckstand),-2.75,2.6,0,.95);d('buersten',L(WT.buersten),-4.35,2.3,0,.9);d('heu',L(WT.heu),6.2,2.9,0,1.0);d('beet',L(WT.beet),7.5,1.7,0,.95);d('teich',L(WT.teich),-6.9,1.9,0,1.05);d('frosch',L(WT.frosch),-5.65,1.3,0,.95);d('seepferd',L(WT.seepferd),0,0,0);d('huerde',L(WT.huerde),5.4,1.0,0,.95)
-            d('blumen',L(H_.blumen,((-.25,.5,ROSA),(.0,.7,LILA),(.25,.45,HONIG))),-3.3,1.0,0,.9);d('blumen2',L(H_.blumen,((-.25,.5,CREME),(.0,.65,ROT),(.25,.42,BLAU))),3.6,1.2,0,.9);d('pilz',L(H_.pilz,LILA),-7.9,3.3,0,1.1)
-            vor=[(H_.pilz,(ROT,),-3.15,-3.4,-.2,1.7),(H_.blumen,(((-.25,.5,ROSA),(.0,.7,CREME),(.25,.45,LILA)),),3.2,-3.4,-.3,1.8)]
+    if name.startswith('einhornwiese'):                                          # vier Bereiche nebeneinander, siehe wiese_teile.BEREICHE
+        import haus as H_,wiese_teile as WT;WT.bereich(name,d,H_)
     if name in('sommer','herbst','winter'):
         import haus as H_,jahr_teile as JT;vor=JT.baue(name,d,H_)
     if name=='eis':
@@ -186,6 +183,8 @@ def wollkorb_(cs):
     [s_([cap((x-.25,y,.8+i*.2),(x+.25,y,.85+i*.2),.17,.17)],cs[i],.02,.02) for i,(x,y) in enumerate(((-.2,-.1),(.2,-.1),(0,.05)))]
 def buch_stapel():[x_((.04*(-1)**i,0,.12+i*.24),(1.1-.1*i,.8,.22),c,.04,(0,0,.1*(-1)**i)) for i,c in enumerate((ROT,BLAU,HONIG,SALBEI))]
 def stuhlrueck():stuhl(ROSA)
+def pflegekorb_():
+    alt=sys.argv;sys.argv=['',''];import pflege_teile as PT;sys.argv=alt;PT.pflegekorb()
 def kerzen():[lathe([(.01,0),(.2,0),(.2,h),(.01,h+.03)],c,F(),(x,y,0)) for x,y,h,c in((-.3,0,.9,CREME),(.15,-.15,.6,LILA),(.4,.15,1.15,ROSA))]
 if __name__=='__main__':
     name,was=sys.argv[1:3];unschaerfe(1.0,12.6);R,vor=raum(name);erst=[];auf={}
@@ -205,7 +204,7 @@ if __name__=='__main__':
     if was=='probe':ebene(f'{name}_probe',['wand','boden','vorne']+erst,voll=True)
     elif was=='haus':ebene(f'{name}_haus',['wand','boden']+erst,voll=True)
     else:
-        j={'wand':(['wand'],erst+['boden'],1,None),'boden':(['boden'],erst,1,None),'vorne':(['vorne'],[],0,None)}
+        j={'wand':(['wand'],erst+['boden'],1,None),'boden':(['boden'],erst,1,None),**({'vorne':(['vorne'],[],0,None)} if vor else {})}
         for n,fs,x,y,z,s,rot,a in R:
             for i in range(len(fs)):t=f'd_{n}'+(f'_{i}' if len(fs)>1 else '');j[t]=([t],[],0,(0,0,0) if (x,y,z)==(0,0,0) else None)
         j['wand']=(['wand'],[t for t in erst if t[2:].removesuffix('_0') not in LOS[name]+('haarbuerste','zahnbuerste','muetze_','gitarre','kissen2','eimer','hocker','schaukel','laufrad','schaukelpferd')]+['boden'],1,None);j['boden']=(['boden'],[t for t in erst if t[2:].removesuffix('_0') not in LOS[name]+('haarbuerste','zahnbuerste','muetze_','gitarre','kissen2','eimer','hocker','schaukel','laufrad','schaukelpferd')],1,None)

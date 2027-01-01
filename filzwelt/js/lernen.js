@@ -1,5 +1,5 @@
 // Filzschule: Runden mit Stempeln, Lernspiele zum Antippen, Verbinden, Sortieren und Schwingen
-import { ctx, male, lage, gibt, klang, sage, spricht, stand, speichere, sicht, ladeBilder, ladeStimme, B, H } from './kern.js';
+import { imRaum, ctx, male, lage, gibt, klang, sage, spricht, stand, speichere, sicht, ladeBilder, ladeStimme, B, H, stille } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, steige, maleMittig, glatt, klemme, zufall } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
@@ -83,10 +83,10 @@ export function baueLernen(welt) {
     an: false, get offen() { return auf > .02; }, get aufgabe() { return A; }, get phase() { return phase; }, get station() { return st; }, get fehler() { return fehler; }, starte(s, stufe_) { S.stufe[st] = stufe_ ?? stufe(); spiele = [s]; nr = 0; naechste(); }, orte: () => !A ? [] : A.art === 'waehle' ? kartenOrte() : A.art === 'verbinde' ? paarOrte() : A.art === 'sortiere' ? [...dingOrte(), ...korbOrte().map(o => ({ ...o, korb: true }))] : A.art === 'ordne' ? ordneOrte() : A.art === 'gib' ? gibOrte() : [], gibFertig, zu, eule, stempelOrt,
     async zeige(name) {
       st = name; this.an = true; auf = .03; A = null; phase = 'laedt'; rundeF = 0; nr = 0; zug = null; spiele = plan(); welt.leisteWeg(true); klang.fanfare(); const neu = !stand.gesehen['st_' + st]; stand.gesehen['st_' + st] = 1; speichere(); const m = ++lauf;
-      try { await ladeBilder(ATLANTEN); } catch (e) { console.error(e); this.schliesse(); return; } if (m !== lauf || !this.an) return;
+      try { self.LADE?.warte(true); await ladeBilder(ATLANTEN); } catch (e) { console.error(e); this.schliesse(); return; } finally { self.LADE?.warte(false); } if (m !== lauf || !this.an) return;
       if (neu) { phase = 'gruss'; t = 0; await sage('st_' + st); if (m !== lauf || !this.an) return; } naechste();
     },
-    schliesse() { if (!this.an) return; this.an = false; lauf++; phase = 'aus'; zug = null; welt.leisteWeg(false); speichere(); },
+    schliesse() { if (!this.an) return; this.an = false; stille(); lauf++; phase = 'aus'; zug = null; welt.leisteWeg(false); speichere(); },
     tick(dt) {
       zeit += dt; t += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 8); if (!this.an && auf < .02) A = null; for (const k in druck) druck[k].tick(dt); if (!A) return; for (const g of [A.karten, A.links, A.rechts, A.dinge, A.koerbe]) for (const k of g || []) if (k.wackel > 0) k.wackel = Math.max(0, k.wackel - dt * 1.6);
       if (A.art === 'schwing') { A.winkel.tick(dt); if (phase === 'frage') { if (A.zeigt) { A.zeigt += dt; const i = Math.floor((A.zeigt - 1.6) / .62); if (i >= 0 && i < A.n && i >= A.hin) { A.hin = i + 1; A.winkel.v = i % 2 ? -7 : 7; klang.xylo(i * 2); } if (A.zeigt > 2.4 + A.n * .62) { A.zeigt = 0; A.hin = 0; if (fehler >= 2) sage('l_jetzt_du'); } } else if (A.hin && (A.pause += dt) > 1.25 && !zug) pruefeSchwung(); } }
@@ -129,7 +129,7 @@ export function baueLernen(welt) {
   function deckel(x, y) { ctx.save(); ctx.fillStyle = '#fff8ee'; ctx.strokeStyle = '#e3b3a8'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(x, y, 33, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
   function abWaehle(x, y) {
     const o = kartenOrte().find(o => Math.abs(x - o.x) < o.b / 2 + 8 && Math.abs(y - o.y) < o.g / 2 + 8); if (!o) { if (y < 640 && A.frage.length) { const k = A.frage.find(k => k.sagt || k.t === 'wort'); if (k?.n || k?.sagt) { f(k.id).v = 4; if (k.t !== 'menge') sprich(k); } klang.punkt(2); return 'frage'; } return null; }
-    f(o.k.id).v = -4; if (o.k.ok) { geschafft(); if (A.katze) setTimeout(klang.mampf, 700); } else if (!o.k.war || !o.k.wackel) falsch(o.k); return o.k.ok ? 'richtig' : 'falsch';
+    f(o.k.id).v = -4; if (o.k.ok) { geschafft(); if (A.katze) imRaum(klang.mampf, 700); } else if (!o.k.war || !o.k.wackel) falsch(o.k); return o.k.ok ? 'richtig' : 'falsch';
   }
   /* ---------- Verbinden ---------- */
   function garn(x0, y0, x1, y1, c, wellen = 1) { ctx.save(); ctx.lineCap = 'round'; const d = Math.hypot(x1 - x0, y1 - y0), h = Math.min(60, d * .1) * wellen; const weg = () => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 + (x1 - x0) * .35, y0 + h, x0 + (x1 - x0) * .65, y1 + h, x1, y1); ctx.stroke(); }; ctx.strokeStyle = 'rgba(94,56,40,.2)'; ctx.lineWidth = 20; ctx.translate(0, 6); weg(); ctx.translate(0, -6); ctx.strokeStyle = c; ctx.lineWidth = 16; weg(); ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 5; ctx.setLineDash([7, 13]); weg(); ctx.restore(); }
@@ -185,7 +185,7 @@ export function baueLernen(welt) {
     { const [x, y, g] = [gibFertig()[0] - 0, gibFertig()[1], gibFertig()[2]], q = f('gib').w * (A.drin.length === A.n && A.hilfe_an ? 1 + Math.sin(zeit * 6) * .05 : 1); ctx.save(); ctx.translate(x, y); ctx.scale(q, q); kreis(0, 0, g, { an: A.drin.length > 0 }); maleMittig('wo_herz', 0, 0, 96); ctx.restore(); }
   }
   function abGib(x, y) {
-    const [a, b, g] = gibFertig(); if (Math.hypot(x - a, y - b) < g + 8) { f('gib').v = -4; if (!A.drin.length) { sage(satz()); return 'leer'; } if (A.drin.length === A.n) { A.fertig = ['zahl_' + A.n]; setTimeout(klang.mampf, 300); setTimeout(klang.schnurren, 900); geschafft(); return 'richtig'; } fehler++; rundeF++; klang.miau(); const zu_ = A.drin.length > A.n ? 'l_zu_viele' : 'l_zu_wenige'; if (fehler >= 2) A.hilfe_an = true; sage([zu_, 'gib_' + A.n]); return 'falsch'; }
+    const [a, b, g] = gibFertig(); if (Math.hypot(x - a, y - b) < g + 8) { f('gib').v = -4; if (!A.drin.length) { sage(satz()); return 'leer'; } if (A.drin.length === A.n) { A.fertig = ['zahl_' + A.n]; imRaum(klang.mampf, 300); imRaum(klang.schnurren, 900); geschafft(); return 'richtig'; } fehler++; rundeF++; klang.miau(); const zu_ = A.drin.length > A.n ? 'l_zu_viele' : 'l_zu_wenige'; if (fehler >= 2) A.hilfe_an = true; sage([zu_, 'gib_' + A.n]); return 'falsch'; }
     const o = gibOrte().filter(o => Math.hypot(x - o.x, y - o.y) < Math.max(62, o.g / 2 + 8)).sort((p, q) => Math.hypot(x - p.x, y - p.y) - Math.hypot(x - q.x, y - q.y))[0]; if (!o) { if (x > 1000 && y < 740) { klang.miau(); streue('herz', 1190, 500, 4); return 'katze'; } return null; }
     A.flug = { i: o.i, t: 0, x: o.x, y: o.y }; if (o.drin) { A.drin.splice(A.drin.indexOf(o.i), 1); klang.huepf(.6); } else if (A.drin.length < 10) { A.drin.push(o.i); klang.punkt(A.drin.length); sage('zahl_' + A.drin.length); } return o.drin ? 'zurueck' : 'gib';
   }

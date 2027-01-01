@@ -1,5 +1,5 @@
 // Seekarte: mit dem Boot über das Wollmeer fahren, Inseln freikaufen, Meerestiere antippen.
-import { ctx, male, lage, klang, sage, stand, speichere, B, H, RAND } from './kern.js';
+import { imRaum, ctx, male, lage, klang, sage, stand, speichere, B, H, RAND } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, steige, maleTeilchen, maleMittig, mitFeder, klemme, zufall, glatt } from './effekte.js';
 import { maleSchild } from './kaufen.js';
@@ -18,7 +18,7 @@ export function baueMeer(welt) {
   const fahre = (x, y, hin = null) => { boot.zx = klemme(x, ...BOOT.x); boot.zy = klemme(y, ...BOOT.y); boot.hin = hin; };
   /** Insel ist erreicht oder angetippt: landen, kaufen oder freundlich vertrösten. */
   function besuche(i) {
-    if (stand.inseln[i.n]) { boot.jubel = 2.2; klang.fanfare(); klang.kichern(); streue('herz', boot.x, boot.y - 150, 12, { v: 260 }); i.f.v = 3; sage('da_' + i.n); welt.getan('boot'); if (i.szene) setTimeout(() => { if (welt.szene === sz) welt.oeffne(i.szene); }, 1300); return i.n; }
+    if (stand.inseln[i.n]) { boot.jubel = 2.2; klang.fanfare(); klang.kichern(); streue('herz', boot.x, boot.y - 150, 12, { v: 260 }); i.f.v = 3; const hin = Promise.all([sage('da_' + i.n), new Promise(f => imRaum(f, 1300))]); welt.getan('boot'); if (i.szene) hin.then(() => { if (welt.szene === sz) welt.oeffne(i.szene); }); return i.n; }
     if (i !== naechste()) { i.f.v = 3; naechste().f.v = 4; klang.fluester(); sage('insel_spaeter'); return 'spaeter_' + i.n; }
     const ware = { preis: i.preis, satz: ['n_' + i.n], bild() { maleMittig(pre + 'insel_' + i.n, 0, -130, 430); }, kauf() { stand.inseln[i.n] = 1; speichere(); i.weg = .01; boot.jubel = 5; sage(i.n + '_auf'); } };
     if (stand.muenzen >= i.preis) welt.beutel.zeige(ware); else welt.kaufe({ ...ware, hilfe: true }); return 'kaufen_' + i.n;
@@ -27,7 +27,7 @@ export function baueMeer(welt) {
   const heim = () => { steg.v = 3; klang.knopf(); sage('meer_heim'); welt.oeffne('haus'); return 'heim'; };
   function tippeTier(t) {
     t.f.v = 3; klang[t.d.klang](); if (!t.t) t.t = .001; const [x, y] = [t.x, t.y];
-    if (t.n === 'wal') { for (let k = 0; k < 3; k++) setTimeout(() => { if (welt.szene === sz) for (let i = 0; i < 7; i++) steige('tropfen', x + zufall(-60, 40), y - 190); }, k * 260); }
+    if (t.n === 'wal') { for (let k = 0; k < 3; k++) imRaum(() => { if (welt.szene === sz) for (let i = 0; i < 7; i++) steige('tropfen', x + zufall(-60, 40), y - 190); }, k * 260); }
     else if (t.n === 'flasche') streue('herz', x, y - 80, 8); else if (t.n !== 'moewe') { klang.platsch(); for (let i = 0; i < 6; i++) steige('tropfen', x + zufall(-60, 60), y - 60); }
     if (t.d.satz) sage(t.d.satz[t.nr++ % t.d.satz.length]); return t.n;
   }

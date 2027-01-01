@@ -1,6 +1,6 @@
 // Bühne, Bilder, Ton, Speichern
 export const B = 1600, H = 1200, RAND = 200;          // logische Bühne, zusätzlicher Bildrand links/rechts
-export const WEIT = 600, XL = -390, XR = 1990;          // Zimmer sind breiter als die Bühne: so weit reicht das Bild nach links und rechts, so weit der Boden
+export let WEIT = 600, XL = -390, XR = 1990;            // Zimmer sind breiter als die Bühne: so weit reicht das Bild nach links und rechts, so weit der Boden
 export const cv = document.getElementById('buehne');
 export let ctx = cv.getContext('2d', { alpha: false });
 /** Zeichnet f auf eine eigene kleine Leinwand statt auf die Bühne. */
@@ -17,57 +17,108 @@ addEventListener('resize', anpassen); anpassen(); ctx.fillStyle = '#e9cdbf'; ctx
 export const zuBuehne = e => [(e.clientX - sicht.ox) / sicht.s, (e.clientY - sicht.oy) / sicht.s];
 
 /* ---------- Bilder ---------- */
-const BILD = {}; export let PUNKTE = {};
-let TAFEL = null;
-/** JSON laden und bei schlechtem Netz bis zu fünfmal wiederholen. */
-async function ladeJson(u) { for (let v = 0; ; v++) try { const r = await fetch(u); if (!r.ok) throw Error(u); return await r.json(); } catch (e) { if (v > 3) throw e; await new Promise(f => setTimeout(f, 500 * (v + 1))); } }
-export async function ladeBilder(atlanten) {
-  if (!TAFEL) { const j = await ladeJson('bilder/bilder.json'); TAFEL = j.bilder; PUNKTE = j.punkte; }
-  await Promise.all(atlanten.map(async a => {
-    if (BILD[a]) return;
-    const url = `bilder/${a}.webp`;
-    for (let v = 0; ; v++) {                                                         // Funkloch: noch viermal versuchen
-      try { const r = await fetch(url); if (!r.ok) throw Error(url); BILD[a] = await createImageBitmap(await r.blob()); return; }
-      catch (e) { try { const im = new Image(); await new Promise((ja, nein) => { im.onload = ja; im.onerror = () => nein(Error(url)); im.src = url; }); BILD[a] = im; return; } catch (e2) { if (v > 3) throw e2; await new Promise(f => setTimeout(f, 500 * (v + 1))); } }
-    }
+const BILD = {}, BENUTZT = {}, LAEUFT = {}, VORRAT = {}; export let PUNKTE = {};
+let TAFEL = null, DATEIEN = null, melde = null;
+const warteMs = ms => new Promise(f => setTimeout(f, ms));
+/** Adresse mit Prüfsumme: Ein geändertes Bild hat eine neue Adresse und kann nie mit einem alten verwechselt werden (dateien.json, werkzeuge/filzwelt/dateien.py). */
+const adresse = p => DATEIEN?.[p] ? `${p}?v=${DATEIEN[p][1]}` : p;
+/** Datei laden, bei schlechtem Netz wiederholen. Meldet den Fortschritt, solange melde gesetzt ist. */
+async function hole(p, versuche = 5) {
+  for (let v = 0; ; v++) {
+    const ab = new AbortController(); let uhr; const wach = () => { clearTimeout(uhr); uhr = setTimeout(() => ab.abort(), 15000); };
+    try {
+      wach(); const r = await fetch(adresse(p), { signal: ab.signal }); if (!r.ok) throw Error(p); const teile = []; let n = 0;
+      if (melde && r.body?.getReader) { const l = r.body.getReader(); for (;;) { const { done, value } = await l.read(); if (done) break; teile.push(value); n += value.length; wach(); melde?.(p, n); } } else teile.push(await r.arrayBuffer());
+      clearTimeout(uhr); const b = new Blob(teile), d = DATEIEN?.[p]; if (d && b.size !== d[0]) await veraltet(p); return b;
+    } catch (e) { clearTimeout(uhr); if (v >= versuche) throw e; await warteMs(Math.min(8000, 500 * 2 ** v)); }
+  }
+}
+/** Auf dem Server liegt schon eine neuere Fassung: einmal neu laden, damit alles zusammenpasst. */
+async function veraltet(p) {
+  const neu = await (await fetch('dateien.json?t=' + Date.now(), { cache: 'no-store' })).json(); if (neu[p]?.[1] === DATEIEN[p][1]) { console.warn('Größe passt nicht, dateien.py laufen lassen:', p); return; }
+  speichere(); location.reload(); await new Promise(() => {});
+}
+const json = async (p, v) => JSON.parse(await (await hole(p, v)).text());
+async function ladeListen(v) { if (TAFEL) return; DATEIEN ||= await json('dateien.json', v); const j = await json('bilder/bilder.json', v); TAFEL = j.bilder; PUNKTE = j.punkte; }
+async function entpacke(b) { try { return await createImageBitmap(b); } catch (e) { const u = URL.createObjectURL(b), im = new Image(); try { await new Promise((ja, nein) => { im.onload = ja; im.onerror = nein; im.src = u; }); return im; } finally { URL.revokeObjectURL(u); } } }
+export async function ladeBilder(atlanten, versuche) {
+  await ladeListen(versuche);
+  await Promise.all([...new Set(atlanten)].map(a => { BENUTZT[a] = performance.now(); if (BILD[a]) return;
+    return LAEUFT[a] ||= (VORRAT[a] ||= hole(`bilder/${a}.webp`, versuche)).then(async b => { BILD[a] = await entpacke(b); melde?.('fertig_' + a, 1); }).catch(e => { delete VORRAT[a]; throw e; }).finally(() => { delete LAEUFT[a]; if (!BLEIBT.has(a)) delete VORRAT[a]; });
   }));
 }
-/** Bilder einer verlassenen Szene freigeben (iPads haben wenig Speicher). */
-export function entlade(behalten) { for (const a in BILD) if (!behalten.has(a) && !a.startsWith('eigen_')) { BILD[a].close?.(); delete BILD[a]; } }
+/** Nur die komprimierte Datei bereitlegen: braucht wenig Speicher und ist dann sofort da. */
+const BLEIBT = new Set(); export async function legeBereit(atlanten) { for (const a of atlanten) { BLEIBT.add(a); if (!BILD[a]) await (VORRAT[a] ||= hole(`bilder/${a}.webp`)).catch(() => { delete VORRAT[a]; }); } }
+/** Alles für den Start laden, bei schlechtem Netz beliebig lange. auf(0..1) meldet den echten Fortschritt in Bytes. */
+export async function ladeStart(liste, auf) {
+  await ladeListen(Infinity); const l = [...new Set(liste())], soll = l.reduce((s, a) => s + DATEIEN[`bilder/${a}.webp`][0], 0), ist = {}; let fertig = 0;
+  melde = (p, n) => { if (p.startsWith('fertig_')) fertig++; else ist[p] = Math.max(ist[p] || 0, n); auf(.88 * Math.min(1, Object.values(ist).reduce((a, b) => a + b, 0) / soll) + .12 * fertig / l.length); };
+  try { await ladeBilder(l, Infinity); } finally { melde = null; }
+}
+const gross = b => b.width * b.height * 4;
+/** Bilder verlassener Szenen freigeben (iPads haben wenig Speicher). Die zuletzt benutzten bleiben, solange Platz ist. */
+const PLATZ_BILDER = 230e6;
+export function entlade(behalten) {
+  const l = Object.keys(BILD).filter(a => !a.startsWith('eigen_')); let n = l.reduce((s, a) => s + gross(BILD[a]), 0);
+  for (const a of l.filter(a => !behalten.has(a)).sort((a, b) => BENUTZT[a] - BENUTZT[b])) { if (n <= PLATZ_BILDER) break; n -= gross(BILD[a]); BILD[a].close?.(); delete BILD[a]; }
+}
+export const daBilder = l => l.every(a => BILD[a]);
+let STUECKE = null;
+/** In welchem Bild liegt ein Kleidungsstück? */
+export function stueckAtlas(s) { if (!STUECKE) { STUECKE = {}; for (const n in TAFEL) if (n.startsWith('k_')) STUECKE[n.split('_').slice(1, 3).join('_')] = TAFEL[n][0]; } return STUECKE[s]; }
 /** Selbst Gemachtes (Torte, Eis) wie ein gerendertes Bild benutzen. Steht mit den Füßen auf (0, 0). */
 export function merkeBild(name, bild, w, h) { BILD[name] = bild; TAFEL[name] = [name, 0, 0, bild.width, bild.height, -w / 2, -h, w, h]; }
 export function behalteBild(art, leinwand, w, h) { merkeBild('eigen_' + art, leinwand, w, h); try { localStorage.setItem(PLATZ + '_bild_' + art, leinwand.toDataURL('image/png')); } catch (e) { /* kein Platz: nur bis zum Schließen */ } }
 export async function ladeEigene() { for (const art in stand.eigen) { const u = localStorage.getItem(PLATZ + '_bild_' + art), im = new Image(); if (!u || !await new Promise(f => { im.onload = () => f(true); im.onerror = () => f(false); im.src = u; })) { delete stand.eigen[art]; continue; } merkeBild('eigen_' + art, im, ...stand.eigen[art].l); } }
 export const gibt = name => !!TAFEL?.[name];
 export const geladen = name => !!(TAFEL?.[name] && BILD[TAFEL[name][0]]);
-const holt = new Set();
+const holt = new Set(); export const fehlbilder = new Set();             // für Tests: Bilder, die es nicht gibt
 /** Fehlt ein Bild doch einmal, bleibt die Stelle kurz leer und es wird nachgeladen, statt dass das Spiel stehen bleibt. */
-function ladeNach(a) { if (holt.has(a) || a.startsWith('eigen_')) return; holt.add(a); console.warn('nachgeladen', a); ladeBilder([a]).catch(() => {}).finally(() => setTimeout(() => holt.delete(a), 1500)); }
+function ladeNach(a) { if (LAEUFT[a] || holt.has(a) || a.startsWith('eigen_')) return; holt.add(a); console.warn('nachgeladen', a); ladeBilder([a]).catch(() => {}).finally(() => setTimeout(() => holt.delete(a), 1500)); }
 /** Zeichnet ein Bild an seiner gerenderten Lage (relativ zum aktuellen Nullpunkt). */
 export function male(name, dx = 0, dy = 0) {
-  const t = TAFEL[name]; if (!t) return; if (!BILD[t[0]]) return ladeNach(t[0]); ctx.drawImage(BILD[t[0]], t[1], t[2], t[3], t[4], t[5] + dx, t[6] + dy, t[7], t[8]);
+  const t = TAFEL[name]; if (!t) { fehlbilder.add(name); return; } if (!BILD[t[0]]) return ladeNach(t[0]); ctx.drawImage(BILD[t[0]], t[1], t[2], t[3], t[4], t[5] + dx, t[6] + dy, t[7], t[8]);
 }
 export const lage = name => { const t = TAFEL[name]; return { x: t[5], y: t[6], w: t[7], h: t[8] }; };
 
 /* ---------- Ton ---------- */
 export const AC = new (window.AudioContext || window.webkitAudioContext)();
 export const haupt = AC.createGain(); haupt.gain.value = .9; haupt.connect(AC.destination);
-const PUFFER = {}; let stimme = null, sprechNr = 0;
+const PUFFER = {}; let stimme = null, sprechNr = 0, stumm = false, pruefer = id => id;
+/** Wie weit der Raum links und rechts über die Bühne reicht (daten/raeume.js: weit). Vor dem Bauen des Raums setzen. */
+export const setzeWeite = (w = 600) => { WEIT = w; XL = 210 - w; XR = 1390 + w; };
+/** Uhren, die stehen bleiben, solange das Spiel im Hintergrund ist. */
+const uhren = new Set(), stelle = u => { u.seit = performance.now(); u.t = setTimeout(() => { uhren.delete(u); u.f(); }, u.rest); };
+function uhr(f, ms, raum = false) { const u = { f, rest: ms, raum }; uhren.add(u); if (!document.hidden) stelle(u); return u; }
+const weg = u => { clearTimeout(u.t); uhren.delete(u); };
+/** Wie setTimeout, aber nur für den jetzigen Raum: Beim Raumwechsel verfällt es. */
+export const imRaum = (f, ms) => uhr(f, ms, true);
+export const raumEnde = () => { for (const u of [...uhren]) if (u.raum) weg(u); stille(); };
+export const raumUhren = () => [...uhren].filter(u => u.raum).length;                 // für Tests
+/** Den laufenden Satz und alle, die noch warten, beenden. */
+export function stille() { sprechNr++; if (stimme) { const alt = stimme; stimme = null; alt.onended = null; alt.stop(); alt.fertig(); } }
+/** Während des Raumwechsels spricht niemand. */
+export const schweige = an => { stumm = an; if (an) stille(); };
+/** f(id): der passende Satz oder null, siehe saetze.js */
+export const setzePruefer = f => { pruefer = f; };
 export const sprachlog = [];                            // für Tests: was wurde wirklich abgespielt
 export function tonAn() { if (AC.state !== 'running') AC.resume().catch(() => {}); }
-document.addEventListener('visibilitychange', () => { document.hidden ? AC.suspend() : AC.resume().catch(() => {}); });
-const hole = id => PUFFER[id] ||= fetch(`ton/${id}.mp3`).then(r => { if (!r.ok) throw Error(id); return r.arrayBuffer(); }).then(b => new Promise((ja, nein) => AC.decodeAudioData(b, ja, nein))).catch(e => { delete PUFFER[id]; throw e; });
-export const ladeStimmen = async () => { const l = (await ladeJson('ton/liste.json')).filter(id => !/^(wort|laut)_/.test(id)); await Promise.all(Array.from({ length: 12 }, async () => { while (l.length) await hole(l.shift()).catch(() => {}); })); };   // Wörter der Filzschule kommen erst, wenn sie gebraucht werden
-export const ladeStimme = ids => Promise.all(ids.map(id => hole(id).catch(() => {})));
+document.addEventListener('visibilitychange', () => { for (const u of uhren) if (document.hidden) { clearTimeout(u.t); u.rest = Math.max(0, u.rest - (performance.now() - u.seit)); } else stelle(u); document.hidden ? AC.suspend() : AC.resume().catch(() => {}); });
+/* Stimmen: Gemerkt werden nur die kleinen MP3-Daten, ausgepackt nur die zuletzt gesprochenen Sätze. */
+const ROH = {}, OFFEN = 10;
+const roh = id => ROH[id] ||= hole(`ton/${id}.mp3`, 2).then(b => b.arrayBuffer()).catch(e => { delete ROH[id]; throw e; });
+const offen = id => { const p = PUFFER[id] || roh(id).then(b => new Promise((ja, nein) => AC.decodeAudioData(b.slice(0), ja, nein))).catch(e => { delete PUFFER[id]; throw e; }); delete PUFFER[id]; PUFFER[id] = p; for (const a of Object.keys(PUFFER).slice(0, -OFFEN)) delete PUFFER[a]; return p; };
+export const ladeStimmen = async zuerst => { const l = [...new Set([...zuerst, ...Object.keys(DATEIEN).filter(p => p.startsWith('ton/')).map(p => p.slice(4, -4)).filter(id => !/^(wort|laut)_/.test(id))])]; await Promise.all([0, 1, 2, 3].map(async () => { while (l.length) await roh(l.shift()).catch(() => {}); })); };   // Wörter der Filzschule kommen erst, wenn sie gebraucht werden
+export const ladeStimme = ids => Promise.all(ids.map(id => roh(id).catch(() => {})));
 export const spricht = () => !!stimme;
 /** Spricht einen oder mehrere Sätze. leise=true: nur, wenn gerade niemand spricht. */
 export async function sage(ids, leise = false) {
-  if (leise && stimme) return false;
-  const nr = ++sprechNr; if (stimme) { const alt = stimme; stimme = null; alt.onended = null; alt.stop(); alt.fertig(); }   // unterbrochen: wer darauf wartet, macht trotzdem weiter
-  for (const id of [].concat(ids)) {
-    const buf = await hole(id).catch(() => null); if (!buf || nr !== sprechNr) return false;
-    await new Promise(fertig => { const q = AC.createBufferSource(); q.buffer = buf; q.connect(haupt); const w = setTimeout(fertig, buf.duration * 1000 + 1500);   // Notausgang: Ist der Ton gestört, meldet sich das Ende nie
-      q.onended = q.fertig = () => { clearTimeout(w); fertig(); }; q.start(); stimme = q; sprachlog.push(id); });
+  if (stumm || (leise && stimme)) return false; ids = [].concat(ids).map(pruefer).filter(Boolean); if (!ids.length) return false;
+  stille(); const nr = sprechNr;   // unterbrochen: wer darauf wartet, macht trotzdem weiter
+  for (const id of ids) {
+    const buf = await offen(id).catch(() => null); if (!buf || nr !== sprechNr) return false;
+    await new Promise(fertig => { const q = AC.createBufferSource(); q.buffer = buf; q.connect(haupt); const w = uhr(fertig, buf.duration * 1000 + 1500);   // Notausgang: Ist der Ton gestört, meldet sich das Ende nie
+      q.onended = q.fertig = () => { weg(w); fertig(); }; q.start(); stimme = q; sprachlog.push(id); });
     if (nr !== sprechNr) return false; stimme = null;
   }
   return true;

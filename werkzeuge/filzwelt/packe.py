@@ -84,11 +84,62 @@ def schloss():
         art=n[8];flaeche(n,76,art=='w',als='eigenes_'+n[8:]);a,m=lies(n);k=m['k'];x,y,g=(1100,300,300) if art=='w' else (1250,960,280);mu.append(('eigenes_t_'+n[8:],a.crop([round(v*k) for v in(x,y,x+g,y+g)]).resize((190,190),Image.LANCZOS),dict(x=0,y=0,k=1.)))
     atlas('schloss_dinge',[('eigenes_'+n[8:],a,m) for n,a,m in stuecke(namen('schloss_d_'))]+mu,82,2048);[atlas(k,stuecke(namen(k+'_')),breite=1024) for k in SCHLOSSKATZEN];atlas('katzen_schloss',[ganz(k) for k in SCHLOSSKATZEN],breite=1024)
     wunschbilder();knopf('krone_d_schloss','schloss');knopf('strand_d_palme3','palme')
+def wiese():
+    """Einhornwiese: vier Bereiche nebeneinander zu einer langen Wiese ohne Naht."""
+    from scipy import ndimage as nd
+    V=eval(re.search(r'^VERSATZ=(.*)$',open('wiese_teile.py').read(),re.M)[1]);X0,X1=800+V[0]-960,800+V[3]+960;P={'_auf':[]};L=[]
+    for n in [n for n in T if n.startswith('einhornwiese_')]:del T[n]
+    for k,v in enumerate(V):
+        q=json.load(open(f'{R}einhornwiese{k+1}_punkte.json'));P.update({n:[round(p[0]+v,1),*p[1:]] for n,p in q.items() if n[0]!='_'});P.update({n:q[n] for n in('_fuss','_horizont')})
+        for n in namen(f'einhornwiese{k+1}_d_'):a,m=zu(*lies(n));d=n.split('_d_')[1];L.append(('einhornwiese_d_'+d,a,dict(m,x=m['x']+(v if re.sub(r'_\d$','',d) in q else 0))))
+    P['_folge']=sorted([n for n in P if n[0]!='_'],key=lambda n:P[n][2]);a,m=lies('einhornwiese_vorne')
+    for n,c,o in(('pilz',(0,0,a.width//2,a.height),0),('blumen',(a.width//2,0,a.width,a.height),a.width//2)):L.append(('einhornwiese_vorne_'+n,*zu(a.crop(c),dict(m,x=m['x']+o/m['k']))))
+    atlas('einhornwiese_dinge',L,82);B=[]
+    for k in range(4):a,m=lies(f'einhornwiese{k+1}_boden');B.append(np.array(gras_heilen(a)).astype('float32'))
+    q=m['k'];oben=int(np.where((B[0][...,3]>5).any(1))[0][0])-6;B=[b[oben:] for b in B];h,w=B[0].shape[:2]
+    lic=np.median([nd.gaussian_filter(b[...,:3].mean(-1),(25,90)) for b in B],0);aus=np.clip(np.where(lic>25,np.median(lic,1,keepdims=True)/np.maximum(lic,1),1),.75,1.35);aus=nd.gaussian_filter(aus,(30,60))[...,None]   # gleichmäßiges Licht
+    W=round((X1-X0)*q);G_=np.zeros((h,W,4),'float32');r=np.random.default_rng(1);korn=nd.gaussian_filter(r.standard_normal((h,W)),(2.5,1.5));korn/=korn.std();gross_=nd.gaussian_filter(r.standard_normal((h,W)),30);gross_/=gross_.std();xs=np.arange(W)/q+X0
+    for k,v in enumerate(V):
+        b=B[k].copy();b[...,:3]=np.clip(b[...,:3]*aus,0,255);s=round((v+m['x']-X0)*q);a0,a1=max(0,s),min(W,s+w);teil_=b[:,a0-s:a1-s]
+        if k:g=(V[k-1]+v)/2+800;f=np.clip(((xs[None,a0:a1]-g)/150+.45*korn[:,a0:a1]+.5*gross_[:,a0:a1])*1.2+.5,0,1)[...,None];G_[:,a0:a1]=G_[:,a0:a1]*(1-f)+teil_*f
+        else:G_[:,a0:a1]=teil_
+    def streifen(name,im,x,y,k_,n=4,rgb=False,q_=76):
+        for i in range(n):
+            a0,a1=round(im.width*i/n),min(im.width,round(im.width*(i+1)/n)+3);c=im.crop((a0,0,a1,im.height));c=c.convert('RGB') if rgb else c;sichere(c,Z+f'{name}_{i}.webp',quality=q_,alpha_quality=88);eintrag(f'{name}_{i}',f'{name}_{i}',0,0,c,dict(x=x+a0/k_,y=y,k=k_))
+    streifen('einhornwiese_boden',Image.fromarray(G_.round().astype('uint8')),X0,m['y']+oben/q,q);a,m=lies('einhornwiese_wand');a=a.crop((0,0,a.width,round((720-m['y'])*m['k'])));streifen('einhornwiese_wand',a,m['x'],m['y'],m['k'],rgb=True,q_=78);return P
+def reiten():
+    """Einhornreiten: Reitweg, Hügelband, Hindernisse, dazu Bilder der Wiese für den Wegrand (Fuß auf 0, 0)."""
+    from scipy import ndimage as nd
+    a,m=lies('reit_boden');v=np.array(a).astype('float32');oben=int(np.where((v[...,3]>250).mean(1)>.5)[0][0]);v=v[oben:];g=nd.gaussian_filter1d(v[...,:3].mean(-1).mean(0),160);v[...,:3]=np.clip(v[...,:3]*(np.median(g)/g)[None,:,None],0,255)   # überall gleich hell
+    a=Image.fromarray(v.round().astype('uint8'));y=m['y']+oben/m['k'];h_=round(a.width/2)
+    for i,(x0,x1) in enumerate(((0,h_+2),(h_,a.width))):c=a.crop((x0,0,x1,a.height));n=f'reit_boden_{i}';sichere(c,Z+n+'.webp',quality=76,alpha_quality=88);eintrag(n,n,0,0,c,dict(x=m['x']+x0/m['k'],y=y,k=m['k']))
+    a,m=lies('reit_huegel');a=a.crop((0,0,a.width,round((640-m['y'])*m['k'])));b=a.getbbox()[1];a=a.crop((0,b,a.width,a.height));sichere(a,Z+'reit_huegel.webp',quality=76,alpha_quality=88);eintrag('reit_huegel','reit_huegel',0,0,a,dict(m,y=m['y']+b/m['k']))
+    L=stuecke(namen('reit_d_'))
+    for k,ns in((1,'baum3 schilf pilz blumen'),(3,'baum baum2 heu'),(4,'zaun blumen2 startbogen')):
+        P_=json.load(open(f'{R}einhornwiese{k}_punkte.json'))
+        for n in ns.split():a,m=zu(*lies(f'einhornwiese{k}_d_{n}'));L.append(('reit_d_'+n,*kleiner(a,dict(m,x=m['x']-P_[n][0],y=m['y']-P_[n][1]),1 if n=='startbogen' else .75)))
+    a,m=lies('einhornwiese_vorne')
+    for n,c in(('pilz',(0,0,a.width//2,a.height)),('blumen',(a.width//2,0,a.width,a.height))):b,q=zu(a.crop(c),m);L.append(('reit_d_vorn_'+n,b,dict(q,x=-b.width/2/q['k'],y=-b.height/q['k'])))
+    atlas('reit_dinge',L,84,2048);knopf('einhornwiese2_d_stall_1','stall')
+def knaeuel_(n,hoch):
+    """Das rote Wollknäuel, Fuß auf (0, 0), hoch Bühnenpunkte groß."""
+    a,m=zu(*lies('zimmer_ball_0'));k=a.height/hoch;return (n,a,dict(m,k=k,x=-a.width/2/k,y=-hoch))
+def katzen_klein():atlas('katzen_klein',[ganz(k) for k in ['tiger']+KATZEN]+[knaeuel_('spiel_wolle',84)],breite=1024)
+def pflege():
+    """Katzenpflege: Sachen, Zotteln in jeder Fellfarbe, dazu Hand, Knäuel und Nochmal-Pfeil aus anderen Spielen."""
+    katzen_klein()
+    atlas('pflege_dinge',stuecke([n for n in namen('pflege_d_') if n!='pflege_d_ablage'])+[('pflege_d_ablage',*kleiner(*zu(*lies('pflege_d_ablage')),.72))]+[('pflege_z_'+n[9:],*zu(*lies(n))) for n in namen('pflege_z_')]+[knaeuel_('pflege_d_wolle',120)]+[('pflege_d_'+n,*zu(*lies('reit_d_'+n))) for n in('hand','nochmal')],84,2048)
+if sys.argv[1:]==['pflege']:                                                     # nur die Katzenpflege und ihren Eingang neu packen
+    J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);pflege();atlas('katzenkorb_dinge',stuecke(namen('katzenkorb_d_')));J['punkte']['katzenkorb_punkte']=json.load(open(R+'katzenkorb_punkte.json'));[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));import dateien;dateien.main();sys.exit()
+if sys.argv[1:]==['reiten']:                                                     # nur das Reitspiel neu packen
+    J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);reiten();[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));import dateien;dateien.main();sys.exit()
+if sys.argv[1:]==['wiese']:                                                      # nur die Einhornwiese neu packen
+    J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);J['punkte']['einhornwiese_punkte']=wiese();[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));import dateien;dateien.main();sys.exit()
 if sys.argv[1:]==['inseln']:                                                     # nur die Inselbilder neu packen
     J=json.load(open(Z+'bilder.json'));T.update(J['bilder']);inseln();schloss();J['punkte'].update({n:json.load(open(R+n+'.json')) for n in['schlosshalle_punkte']+[k+'_gelenke' for k in SCHLOSSKATZEN]});[j.result() for j in JOBS];J['bilder']=T;json.dump(J,open(Z+'bilder.json','w'),separators=(',',':'));sys.exit()
-inseln();schloss()
+inseln();schloss();WIESE=wiese();reiten();pflege()
 for n in('wand','boden','mitte','vorne'):flaeche('zimmer_'+n,80,n=='wand')
-for r in RAEUME+ORTE:
+for r in [r for r in RAEUME+ORTE if r!='einhornwiese']:
     for n in('wand','boden','vorne'):flaeche(f'{r}_{n}',78,n=='wand')
     atlas(r+'_dinge',stuecke(namen(r+'_d_')))
 flaeche('haus_himmel',74,True,'#cfe3ea');flaeche('haus_wiese',76);flaeche('haus_rahmen',82);atlas('haus_dinge',stuecke(namen('haus_d_')))
@@ -104,7 +155,7 @@ atlas('eis_dinge',stuecke([n for n in namen('eis_d_') if n not in('eis_d_theke',
 def lose(n,q,f=1):a,m=zu(*lies(q));a,m=kleiner(a,m,f);return (n,a,dict(m,x=-a.width/2/m['k'],y=-a.height/m['k']))
 for k in EINHORN:atlas(k,stuecke(namen(k+'_e_')),breite=1024)
 atlas('einhorn_dinge',stuecke(namen('einhorn_d_')+namen('einhorn_s_'))+[lose(n,{'einhorn_l_sattel':'wort_d_sattel','einhorn_l_fluegel':'wort_d_fluegel'}.get(n,n)) for n in namen('einhorn_l_')]+[lose('einhorn_l_buerste','ankleide_d_haarbuerste')]+[ganzes(k) for k in EINHORN],84,2048)
-wolle=zu(*lies('katzenzimmer_d_wolle'));wolle[1].update(x=-wolle[0].width/2/wolle[1]['k'],y=-wolle[0].height/wolle[1]['k']);atlas('katzen_klein',[ganz(k) for k in ['tiger']+KATZEN]+[('spiel_wolle',*wolle)],breite=1024)
+katzen_klein()
 L=[('se_'+n[6:],*kleiner(a,m,.4)) for n,a,m in stuecke([n for n in namen('eis_d_') if n[6:].startswith(('kugel','sosse','waffel','becher','streusel','kirsche','gummi'))])]
 for n,q in dict(tasche='boutique_d_tasche',stab='dachboden_d_stab',besen='dachboden_d_besen',eis='eisstand_d_schild',wagen='eisstand_d_wagen_1',stall='einhornwiese_d_stall_1',ei='fruehling_d_ei_rosa_0',sommer='sommer_d_blume_2',herbst='herbst_d_blatt_rot',winter='winter_d_flocke',baden='bad_d_wanne',kuchen='esszimmer_d_kuchen_0',musik='wohnzimmer_d_platte',schlafen='dachboden_d_mond_1',schaum='bad_d_schaum',ente='bad_d_ente',schule='wort_d_schulhaus').items():a,m=zu(*lies(q));L.append(('symbol_'+n,*kleiner(a,m,min(1,(520 if n in('wagen','stall') else 240)/max(a.size)))))
 atlas('symbole',L,breite=1024);kl=[n for n in namen('k_') if not inselk(n)];ALLE=open('kleider.py').read();teile=lambda q:[n for n in kl if f"'{'_'.join(n.split('_')[1:3])}':" in q];drei=teile(ALLE[ALLE.index('# ab hier Filzschule'):]);zwei=[n for n in teile(ALLE[ALLE.index(" 'kleid_blumen'"):]) if n not in drei];atlas('kleidung',stuecke([n for n in kl if n not in zwei+drei]));atlas('kleidung2',stuecke(zwei),breite=3000);atlas('kleidung3',stuecke(drei),breite=3000)
@@ -146,8 +197,10 @@ for n in('coin','key','house','dress','cat','cone','unicorn','sunflower'):
 a,_=zu(*lies('dachboden_d_besen'));a=a.rotate(-52,expand=True,resample=Image.BICUBIC);a=a.crop(a.getbbox());a.thumbnail((196,196),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_besen.webp',quality=88,method=6)
 a,_=zu(*lies('eigenes_d_farbeimer'));a.thumbnail((196,196),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_farbe.webp',quality=88,method=6)
 P={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(R+'*_gelenke.json')+glob.glob(R+'*_punkte.json')}
+P={n:q for n,q in P.items() if not re.match(r'einhornwiese\d',n)};P['einhornwiese_punkte']=WIESE
 P['haus_punkte']['zimmer_eigenes']=json.load(open(R+'baumhaus_fenster.json'))
 for j in JOBS:j.result()
 for n in('schein','schulhaus'):
     a,_=zu(*lies('wort_d_'+n));a.thumbnail((196,196),Image.LANCZOS);o=Image.new('RGBA',(200,200));o.alpha_composite(a,((200-a.width)//2,(200-a.height)//2));o.save(Z+'knopf_'+dict(schulhaus='schule').get(n,n)+'.webp',quality=88,method=6)
 json.dump({'bilder':T,'punkte':P},open(Z+'bilder.json','w'),separators=(',',':'));print('gesamt',sum(os.path.getsize(f) for f in glob.glob(Z+'*'))//1024,'KB')
+import dateien;dateien.main()

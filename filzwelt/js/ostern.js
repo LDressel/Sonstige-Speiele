@@ -1,5 +1,5 @@
 // Ostermarkt: versteckte Eier suchen. Was darin steckt, entscheidet fund.js.
-import { ctx, male, klang, sage, spricht } from './kern.js';
+import { imRaum, ctx, male, klang, sage, spricht } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, klemme, zufall } from './effekte.js';
 import { VERSTECKE, EIFARBEN } from '../daten/einhoerner.js';
@@ -13,7 +13,7 @@ export function macheOstern(raum, welt) {
   return {
     eier, verstecke, get uebrig() { return eier.filter(e => !e.auf).length; },
     tick(dt) {
-      zeit += dt; for (const e of eier) { e.f.tick(dt); if (e.auf) { const v = e.auf; e.auf += dt; if (v < .55 && e.auf >= .55) { klang.knack(); streue('punkt', e.x, e.y - 60, 6, { gross: .5 }); fund.gib(e.x, e.y); if (!eier.some(q => q.auf < .55)) setTimeout(() => { if (welt.szene === raum && !spricht()) sage('eier_alle'); }, 4200); } } else if ((e.stupsIn -= dt) < 0) { e.stupsIn = zufall(6, 14); e.f.v = 2.4; } }
+      zeit += dt; for (const e of eier) { e.f.tick(dt); if (e.auf) { const v = e.auf; e.auf += dt; if (v < .55 && e.auf >= .55) { klang.knack(); streue('punkt', e.x, e.y - 60, 6, { gross: .5 }); fund.gib(e.x, e.y); if (!eier.some(q => q.auf < .55)) imRaum(() => { if (welt.szene === raum && !spricht()) sage('eier_alle'); }, 4200); } } else if ((e.stupsIn -= dt) < 0) { e.stupsIn = zufall(6, 14); e.f.v = 2.4; } }
       fund.tick(dt);
     },
     figuren() {

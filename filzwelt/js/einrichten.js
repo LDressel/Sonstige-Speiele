@@ -1,5 +1,5 @@
 // Helenas eigenes Zimmer: Möbel als Dinge im Raum und die Auswahl zum Einrichten (Regal unten, Bilder links)
-import { ctx, male, lage, gibt, geladen, ladeBilder, PUNKTE, klang, sage, stand, speichere, sicht, aufLeinwand, behalteBild, B, H, WEIT } from './kern.js';
+import { ctx, male, lage, gibt, geladen, ladeBilder, PUNKTE, klang, sage, stand, speichere, sicht, aufLeinwand, behalteBild, B, H, WEIT, stille } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, klemme, zufall } from './effekte.js';
 import { kreis, papier } from './ankleide.js';
@@ -56,7 +56,7 @@ export function baueEinrichten(welt, zu) {
   return {
     an: false, get zieht() { return !!zug?.weit; }, get offen() { return auf > .02; }, orte, get wahl() { return wahl; }, get fach() { return fach; }, finde, kasten,
     zeige() { const S = istSchlosszimmer(raum().name); this.an = true; auf = .03; wahl = null; zug = null; fach = 2; blatt = 0; for (const p of raum().leute()) if (p.an) raum().stellen.loese(p); for (const k of raum().katzen) k.runter?.(); klang.fanfare(); sage(S && !stand.gesehen.schlosseinrichten ? ['eig_schloss', 'eig_ziehen'] : heim(raum().name).m.length ? 'eig_weiter' : ['eig_start', 'eig_ziehen']); if (S) stand.gesehen.schlosseinrichten = 1; zu(true); },
-    schliesse() { if (!this.an) return; this.an = false; if (zug?.o) { if (zug.neu) raum().gibAb(zug.o); else zug.o.amFinger = false; } zug = null; wahl = null; if (raum().name === 'eigenes') fotografiere(raum()); zu(false); },
+    schliesse() { if (!this.an) return; this.an = false; stille(); if (zug?.o) { if (zug.neu) raum().gibAb(zug.o); else zug.o.amFinger = false; } zug = null; wahl = null; if (raum().name === 'eigenes') fotografiere(raum()); zu(false); },
     tick(dt) { zeit += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); for (const k in druck) druck[k].tick(dt); },
     male() {
       ctx.save(); ctx.globalAlpha = auf; const tief = (1 - auf) * 240, L = (B - sicht.breite) / 2;

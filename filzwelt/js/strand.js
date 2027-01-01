@@ -1,5 +1,5 @@
 // Palmeninsel, Strand: auf Palmen klettern, ins Wasser springen, angeln.
-import { ctx, male, lage, klang, sage, stand, speichere } from './kern.js';
+import { imRaum, ctx, male, lage, klang, sage, stand, speichere } from './kern.js';
 import { Feder, schatten } from './figuren.js';
 import { streue, steige, maleTeilchen, mitFeder, klemme, zufall, glatt, gibMuenzen, verdiene } from './effekte.js';
 import { maleBoot, malePuppe, maleWellen } from './boot.js';
@@ -32,13 +32,13 @@ export function baueStrand(welt) {
   const auswerfen = (x, y) => { a.x = klemme(x, 1090, 1540); a.y = klemme(y, 640, 985); a.z = 'wartet'; a.t = zufall(...ANGELN.warten); a.verpasst = 0; klang.plopp(); ringe.push({ x: a.x, y: a.y, t: 0, klein: 1 }); if (!stand.gesehen.angelwarten) { stand.gesehen.angelwarten = 1; sage('angel_warte'); } };
   function fange() {
     const topf = FAENGE.flatMap(f => f.n === letzte || runde.filter(r => r === f.n).length > 1 ? [] : Array(f.oft).fill(f)), f = topf[Math.random() * topf.length | 0]; letzte = f.n; runde.push(f.n); welt.getan('angeln'); a.z = 'zieht'; a.t = 1.5; a.f.v = -7; klang.platsch(); ringe.push({ x: a.x, y: a.y, t: 0, klein: 1 }); for (let i = 0; i < 8; i++) steige('tropfen', a.x + zufall(-50, 50), a.y - 40);
-    if (!f.tier && abgelegt.length >= ABLAGE.length) abgelegt.shift(); const frei = ABLAGE.find(p => !abgelegt.some(o => o.x === p[0])) || ABLAGE[0]; fluege.push({ n: f.n, t: 0, von: [a.x, a.y], nach: f.tier ? [EIMER[0], EIMER[1] - 120] : frei, tier: f.tier }); sage('fang_' + f.n); if (runde.length >= ANGELN.runde) setTimeout(() => { if (welt.szene === sz) fertig(); }, 2600);
+    if (!f.tier && abgelegt.length >= ABLAGE.length) abgelegt.shift(); const frei = ABLAGE.find(p => !abgelegt.some(o => o.x === p[0])) || ABLAGE[0]; fluege.push({ n: f.n, t: 0, von: [a.x, a.y], nach: f.tier ? [EIMER[0], EIMER[1] - 120] : frei, tier: f.tier }); sage('fang_' + f.n); if (runde.length >= ANGELN.runde) imRaum(() => { if (welt.szene === sz) fertig(); }, 2600);
   }
-  function fertig() { const n = angelLohn(new Set(runde).size); runde.length = 0; verdiene(n); h.p.froh = 4; klang.fanfare(); angelWeg(); geh(h, ...PLATZ.helena); sage(['angel_fertig']).then(() => { if (welt.szene !== sz) return; gibMuenzen(n, 700, 420); setTimeout(() => { if (welt.szene === sz && eimer.length) sage('angel_eimer', true); }, n * 1100 + 1500); }); }
+  function fertig() { const n = angelLohn(new Set(runde).size); runde.length = 0; verdiene(n); h.p.froh = 4; klang.fanfare(); angelWeg(); geh(h, ...PLATZ.helena); sage(['angel_fertig']).then(() => { if (welt.szene !== sz) return; gibMuenzen(n, 700, 420); imRaum(() => { if (welt.szene === sz && eimer.length) sage('angel_eimer', true); }, n * 1100 + 1500); }); }
   function frei() { const o = eimer.pop(); if (!o) return; eimerF.v = 4; klang.plopp(); fluege.push({ n: o.n, t: 0, von: [EIMER[0], EIMER[1] - 120], nach: [zufall(1200, 1480), zufall(740, 930)], weg: 1 }); }
   function allesFrei() { while (eimer.length) frei(); }
   const sz = {
-    name: 'palmeninsel', eigen: true, leute, palmen, angel: a, eimer, abgelegt, runde, orte: { SCHILD, BOOT, EIMER, ANGEL },
+    name: 'palmeninsel', eigen: true, get mittendrin() { return a.z !== 'aus' || !['steht', 'geht'].includes(h.z); }, leute, palmen, angel: a, eimer, abgelegt, runde, orte: { SCHILD, BOOT, EIMER, ANGEL },
     betritt() { const neu = !stand.gesehen.palmeninsel; stand.gesehen.palmeninsel = 1; h.p.winke(2.5); klang.wasser(); sage(neu ? 'palm_hallo' : 'palm_kurz'); },
     verlasse() { for (const f of leute) f.p.getragen = null; },
     tick(dt) {

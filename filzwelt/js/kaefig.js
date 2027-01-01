@@ -1,5 +1,5 @@
 // Käfig von Nahem: passenden Schlüssel ins Schloss ziehen, drehen, Einhorn befreien
-import { ctx, klang, sage, stand, speichere, male, PUNKTE, B, H } from './kern.js';
+import { ctx, klang, sage, stand, speichere, male, PUNKTE, B, H, stille } from './kern.js';
 import { Feder } from './figuren.js';
 import { streue, klemme } from './effekte.js';
 import { kreis } from './ankleide.js';
@@ -16,7 +16,7 @@ export function baueKaefig(welt) {
   return {
     an: false, get offen() { return auf > .02; }, get phase() { return phase; }, get wer() { return wer; }, loch, haken,
     zeige(n) { wer = n; this.an = true; phase = 'zu'; t = 0; zug = null; w = 0; fehl = 0; auf = Math.max(auf, .03); sage(da(form()) ? 'kaefig_ziehen' : ['schloss_' + form(), 'kaefig_fehlt']); },
-    schliesse() { this.an = false; zug = null; },
+    schliesse() { if (this.an && phase !== 'auf') stille(); this.an = false; zug = null; },
     tick(dt) { zeit += dt; t += dt; auf += ((this.an ? 1 : 0) - auf) * Math.min(1, dt * 9); f.kaefig.tick(dt); f.schloss.tick(dt); for (const k in druck) druck[k].tick(dt); if (phase === 'auf' && t > 3.4 && this.an) { this.an = false; if (welt.szene.einhorn?.wer === wer) welt.szene.einhorn.befreit(); } },
     male() {
       ctx.save(); ctx.globalAlpha = Math.min(1, auf); ctx.fillStyle = 'rgba(255,240,230,.8)'; ctx.fillRect(-400, 0, B + 800, H); { const g = ctx.createRadialGradient(CX, 640, 60, CX, 640, 640); g.addColorStop(0, 'rgba(255,236,190,.95)'); g.addColorStop(1, 'rgba(255,236,190,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, B, H); }

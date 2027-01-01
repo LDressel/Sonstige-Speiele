@@ -1,5 +1,5 @@
 // Eisstand-Minispiel: Eis nach Bild bauen (Gäste) oder frei ausdenken
-import { ctx, male, lage, klang, sage, stand, speichere, B, H, aufLeinwand, merkeBild, behalteBild } from './kern.js';
+import { imRaum, ctx, male, lage, klang, sage, stand, speichere, B, H, aufLeinwand, merkeBild, behalteBild } from './kern.js';
 import { baueEigenes } from './sachen.js';
 import { Feder, BISS0, BISS } from './figuren.js';
 import { streue, steige, maleTeilchen, maleMittig, mitFeder, glatt, gibMuenzen, verdiene, zufall } from './effekte.js';
@@ -45,7 +45,7 @@ export function baueEis(welt) {
     if (nr++ >= 0) tausche(0); b = leer(); fehler = 0; if (nr >= warte.length) return ende(); gast = warte[nr]; e = nr === 0 && wunsch ? wunsch.eis : bestellung(S); phase = 'kommt'; t = 0; klang.ring();
     const p = puppe(gast); if (p) { p.froh = 0; p.sicht = 'vorn'; }
   }
-  function ende() { phase = 'ende'; t = 0; gast = null; stand.eis++; verdiene(S.muenzen); klang.fanfare(); h.froh = 8; sage('eis_ende').then(() => { if (!laeuft) return; gibMuenzen(S.muenzen, 800, 420); setTimeout(() => { if (laeuft && !frei) { phase = 'nochmal'; sage('eis_wieder'); } }, S.muenzen * 1100 + 1800); }); }
+  function ende() { phase = 'ende'; t = 0; gast = null; stand.eis++; verdiene(S.muenzen); klang.fanfare(); h.froh = 8; sage('eis_ende').then(() => { if (!laeuft) return; gibMuenzen(S.muenzen, 800, 420); imRaum(() => { if (laeuft && !frei) { phase = 'nochmal'; sage('eis_wieder'); } }, S.muenzen * 1100 + 1800); }); }
   function lege(n) {                                                             // Zutat ist angekommen
     if (n === 'waffel' || n === 'becher') { b.g = n; klang.plumps(.4); } else if (n.startsWith('wanne')) { b.k.push(n.slice(6)); klang.plumps(.5); } else if (n.startsWith('dose')) { const s = n === 'dose' ? true : 'gummi'; b.streusel = b.streusel === s ? false : s; klang.klimper(); } else { const s = n.slice(8); b.sosse = b.sosse === s ? null : s; klang.blubb(); }
     hoch.v = 3; const y = spitze(); streue(n.startsWith('dose') ? 'punkt' : 'stern', MEIN[0], y, 6, { gross: .6 });
@@ -78,7 +78,7 @@ export function baueEis(welt) {
     klang.huepf(ok ? .8 : .5); flug = { o, n: o.n, ok, t: 0, x: o.x, y: o.y - 70, zx: MEIN[0], zy: b.g || o.n === 'waffel' || o.n === 'becher' ? spitze() : MEIN[1] - 80 };
   }
   const sz = {
-    name: 'eis', eigen: true, DINGE, offen: () => offen(), get phase() { return phase; }, get bestellung() { return e; }, get eis() { return b; }, get frei() { return frei; }, get gast() { return gast; }, FK,
+    name: 'eis', eigen: true, get mittendrin() { return !frei && phase !== 'nochmal'; }, DINGE, offen: () => offen(), get phase() { return phase; }, get bestellung() { return e; }, get eis() { return b; }, get frei() { return frei; }, get gast() { return gast; }, FK,
     betritt() { sage(stand.gesehen.eis ? 'raum_eis' : ['raum_eis', 'eis_start']).then(() => { if (laeuft && phase === 'gruss' && !frei) naechster(); }); },
     verlasse() { laeuft = false; h.probeOrt = null; for (const p of welt.puppen) p.miene = null; satt_(); },
     tick(dt) {
@@ -86,10 +86,10 @@ export function baueEis(welt) {
       if (phase === 'gruss' && t > 9 && !frei) naechster();
       if (flug) { flug.t += dt / (flug.ok ? .42 : .7); if (flug.t >= 1) { const f = flug; flug = null; if (f.ok) lege(f.n); } }
       if (phase === 'kommt' && t > .9) { phase = 'bestellt'; t = 0; gastF.v = 2; const w = nr === 0 && wunsch; sage(w ? 'eis_wunsch' : S.reihe && !stand.gesehen.eisreihe ? 'eis_reihe' : 'eis_bitte_' + (1 + nr % 3)); if (S.reihe) { stand.gesehen.eisreihe = 1; speichere(); } }
-      if (phase === 'fertig' && !richtig && t > .55 + .6) { phase = 'falsch'; t = 0; fehler++; klang.mampf(); if (p) { p.froh = 0; p.miene = 'kopf_kau'; setTimeout(() => p.miene &&= 'kopf_zu', 500); setTimeout(() => p.miene = null, 2300); } setTimeout(() => { if (laeuft && phase === 'falsch') { klang.quietsch(); sage('eis_falsch_' + (1 + fehler % 3), true); } }, 500); }
+      if (phase === 'fertig' && !richtig && t > .55 + .6) { phase = 'falsch'; t = 0; fehler++; klang.mampf(); if (p) { p.froh = 0; p.miene = 'kopf_kau'; imRaum(() => p.miene &&= 'kopf_zu', 500); imRaum(() => p.miene = null, 2300); } imRaum(() => { if (laeuft && phase === 'falsch') { klang.quietsch(); sage('eis_falsch_' + (1 + fehler % 3), true); } }, 500); }
       if (phase === 'falsch') { if (t > .5 && t < 2 && Math.random() < dt * 9) steige('dampf', 330 + zufall(-90, 90), 400); if (t > 2.6) { phase = 'bestellt'; t = 0; b = leer(); klang.plumps(.7); streue('punkt', 430, 760, 9); if (S.reihe && fehler > 1) sage('eis_reihe'); } }
-      if (phase === 'fertig' && richtig && t > .55 + .6) { phase = 'dank'; t = 0; klang.mampf(); gastF.v = 3; if (p) { p.miene = 'kopf_kau'; setTimeout(() => { p.miene = null; p.froh = 2.4; p.huepf(380); }, 1300); } streue('herz', 340, 420, 10, { v: 240 }); const w = nr === 0 && wunsch; if (!w) sage('eis_danke_' + (1 + nr % 3)); else welt.getan('eis', gast); }
-      if (phase === 'dank' && t > 2.3 && !welt.freude.an) { phase = 'geht'; t = 0; }
+      if (phase === 'fertig' && richtig && t > .55 + .6) { phase = 'dank'; t = 0; klang.mampf(); gastF.v = 3; if (p) { p.miene = 'kopf_kau'; imRaum(() => { p.miene = null; p.froh = 2.4; p.huepf(380); }, 1300); } streue('herz', 340, 420, 10, { v: 240 }); const w = nr === 0 && wunsch; if (!w) sage('eis_danke_' + (1 + nr % 3)); else welt.getan('eis', gast); }
+      if (phase === 'dank' && t > 2.3) { phase = 'geht'; t = 0; }
       if (phase === 'geht' && t > .7) naechster();
       if (phase === 'bestellt' && fehler >= 2 && Math.random() < dt * 8) { const n0 = offen()[0]; if (n0 && !DINGE.some(o => o.n === n0) && hole(n0) >= 0) wkf.v = 2; const o = DINGE.find(o => o.n === n0); if (o) steige('stern', o.x + zufall(-50, 50), o.y - 90); }
     },

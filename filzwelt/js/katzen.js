@@ -1,5 +1,5 @@
 // Gekaufte Katzen leben im Haus: sitzen, hüpfen, mit Wolle spielen, schlafen, gestreichelt werden
-import { ctx, male, klang, stand, XL, XR } from './kern.js';
+import { imRaum, ctx, male, klang, stand, XL, XR } from './kern.js';
 import { Katze, Feder, schatten } from './figuren.js';
 import { streue, steige, zufall, klemme } from './effekte.js';
 import { KATZEN, KATZENPLAETZE, KATZENZIMMER } from '../daten/katzen.js';
@@ -38,7 +38,7 @@ export class Heimkatze extends Katze {
   }
   tipp() {
     streue('herz', this.x, this.y - 170 * this.mass, 6, { v: 90, hoch: 130, g: 40, dauer: 1.7 }); klang.schnurren(); this.laune = Math.max(this.laune, 4);
-    if (this.schlaf > 0) { this.f.stauch.v = 1.4; if (++this.stups > 1) { this.stups = 0; this.schlaf = 0; this.f.stauch.v = 3; klang.miau(); } } else { this.streicheln(); if (Math.random() < .4) setTimeout(klang.miau, 800); }
+    if (this.schlaf > 0) { this.f.stauch.v = 1.4; if (++this.stups > 1) { this.stups = 0; this.schlaf = 0; this.f.stauch.v = 3; klang.miau(); } } else { this.streicheln(); if (Math.random() < .4) imRaum(klang.miau, 800); }
   }
   male() {
     if (this.getragen) { this.zu = 0; ctx.save(); const [x, y] = this.getragen; ctx.translate(x, y); ctx.rotate(Math.sin(this.uhr * 7) * .1); ctx.translate(-x, -y); super.male(); ctx.restore(); return; }

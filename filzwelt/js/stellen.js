@@ -1,6 +1,6 @@
 // Figuren hochheben und an Möbel oder andere Stellen setzen
 import { istHeim } from './heim.js';
-import { klang, sage, stand, XL, XR } from './kern.js';
+import { imRaum, klang, sage, stand, XL, XR } from './kern.js';
 import { streue, steige, klemme, zufall } from './effekte.js';
 import { STELLEN } from '../daten/stellen.js';
 import { verzaubere } from './geraete.js';
@@ -18,7 +18,7 @@ export function macheStellen(raum, welt) {
     if (s.pose === 'steh') { const ty = s.drauf ? t + .6 : Math.max(t + 26, 800); p.platz = { x: klemme(px, XL - 80, XR + 80), y: s.drauf ? y + h * .45 : ty, tiefe: ty, m: mz(Math.max(ty, 800)) }; }
     else if (s.pose === 'sitz') p.platz = { x: px, y: py, tiefe: t + (s.vor || .6), m: mz(Math.max(t, 790)) }; else if (s.pose === 'rein') { const q = s.auf ? kasten(s.auf) : null; p.platz = { x: q ? q[0] + q[2] * s.x : px, y: q ? q[1] + q[3] * s.y : py, tiefe: (s.auf ? tiefe(s.auf) : t) - .4, m: mz(Math.max(t, 790)) }; }
     else if (s.frei) p.platz = { x: px, y: py, tiefe: t + .6, m: mz(Math.max(t, 790)) * .8 }; else if (s.pose === 'liegt') p.platz = { x: s.ort[0], y: s.ort[1], tiefe: s.ort[2], m: mz(860) * .84 }; else p.platz = { x: px, y: y + h * .5, tiefe: 905, m: mz(850), flug: 1 };
-    if (leise) { klang.plumps(.2); p.froh = 2; return; } klang[s.klang](TASTEN.includes(s.klang) ? 0 : .5); streue('stern', p.platz.x, p.platz.y - 60, 7); p.froh = s.pose === 'liegt' ? 0 : 3; if (s.satz) sage(s.satz, false); welt.getan('ding', raum.name, n); if (s.pose === 'liegt') welt.getan('ding', raum.name, 'lampe'); if (s.nimmt && raum.sachen && !p.hand) setTimeout(() => { if (p.an?.n === n && raum.sachen) raum.sachen.gib(raum.sachen.neuesDing(s.nimmt, p.platz.x, p.platz.y - 200), p); }, 1500);
+    if (leise) { klang.plumps(.2); p.froh = 2; return; } klang[s.klang](TASTEN.includes(s.klang) ? 0 : .5); streue('stern', p.platz.x, p.platz.y - 60, 7); p.froh = s.pose === 'liegt' ? 0 : 3; if (n === 'kamin' || s.satz === 's_kamin') { const o = raum.nach[n]; if (o && !o.z) o.z = 1; } if (s.satz) sage(s.satz === 's_thron' && p.wer === 'lewin' ? 's_thron_lewin' : s.satz); welt.getan('ding', raum.name, n); if (s.pose === 'liegt') welt.getan('ding', raum.name, 'lampe'); if (s.nimmt && raum.sachen && !p.hand) imRaum(() => { if (p.an?.n === n && raum.sachen) raum.sachen.gib(raum.sachen.neuesDing(s.nimmt, p.platz.x, p.platz.y - 200), p); }, 1500);
   }
   const heim = a => { if (a?.s.pose === 'flug') { const o = raum.nach[a.n]; o.neu = null; o.f.v = 2; } };
   function loese(p) { const a = p.an; if (!a) return; heim(a); if (a.s.ende) klang[a.s.ende](); const y = klemme(Math.max(p.platz.tiefe + 40, 885), 870, 1000), x = klemme(p.platz.x, XL + 15, XR - 15); p.an = null; p.platz = null; p.x = x; p.y = y; p.f.stauch.v = 3; }
